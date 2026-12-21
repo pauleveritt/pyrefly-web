@@ -73,24 +73,20 @@ configuration to see every component error.
 
 Pyrefly follows tdom's rules for turning a component tag into a call:
 
-- An attribute whose value is a single interpolation, such as `count={n}` or
-  `count="{n}"`, passes the expression `n`, with its type.
-- Any other value, such as `kind="primary"` or `label="Hi {name}"`, passes a
-  `str`. Write `count={3}`, not `count="3"`, to pass an `int`. An interpolation
-  with a conversion or a format spec, such as `{n!r}` or `{n:.2f}`, also passes
-  a `str`, except that `{f:callback}` passes the result of calling `f()`.
-- A bare attribute such as `disabled` passes `True`.
+- A value that is a single interpolation, such as `count={n}` or `count="{n}"`,
+  passes `n` with its type, and a bare attribute such as `disabled` passes
+  `True`. Any other value, such as `kind="primary"`, `label="Hi {name}"` or
+  `{n:.2f}`, passes a `str`: write `count={3}`, not `count="3"`, to pass an `int`.
 - Attribute names are lowercased and converted from kebab-case to snake_case, so
-  `data-id` passes `data_id`.
+  `data-id` matches a parameter named `data_id`.
 - An interpolation in place of an attribute, such as `<{Comp} {attrs} />`,
-  passes the items of the mapping `attrs` as keyword arguments. `None` passes
-  nothing.
-- tdom converts `class`, `style`, `data` and `aria` values before the call:
-  `class` and `style` pass a `str`, and a `data` or `aria` mapping becomes
-  `data-*` or `aria-*` attributes.
-- The content between the opening and closing tags is passed as `children`,
-  but only if the component declares a parameter named `children`. A
-  self-closing tag (`<{Comp} />`) passes an empty template.
+  passes the items of the mapping `attrs` as keyword arguments.
+- The content between the opening and closing tags is passed as a `Template`
+  named `children`, but only if the component declares a parameter with that
+  name.
+
+Pyrefly also follows the conversions tdom makes before the call, such as joining
+a `class` list into a `str` and calling `{f:callback}`.
 
 Components can be functions, classes, callable objects or `functools.partial`
 objects. A class is checked against its constructor.
@@ -107,8 +103,6 @@ objects. A class is checked against its constructor.
   processor's `provided_attrs`, are not visible to Pyrefly and are reported as
   missing.
 - The keys of a `data` or `aria` mapping are not checked.
-- The content passed as `children` is not checked against the component's
-  `children` annotation.
 - Attributes on plain HTML elements, such as `<div class={x}>`, are not checked
   against HTML rules, but their interpolated expressions are still type-checked.
 
