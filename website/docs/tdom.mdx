@@ -97,6 +97,10 @@ objects. A class is checked against its constructor.
 
 - Pyrefly checks components only in modules that import `tdom`. A module that
   builds component t-strings but passes them to tdom elsewhere is not checked.
+  In a module that imports `tdom`, every t-string is read as HTML, so `<` before
+  an interpolated callable is checked as a component.
+- For an overloaded component, Pyrefly passes `children` if any overload
+  declares it, while tdom decides from the implementation's signature.
 - A duplicated attribute is reported as an error, although tdom uses the last
   value. A repeated `class` or `style` is merged, as tdom does.
 - Arguments that a tdom extension adds at runtime, such as a custom component
