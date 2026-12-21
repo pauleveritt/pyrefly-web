@@ -130,6 +130,11 @@ let docsSidebar = [
                 id: 'django',
                 label: 'Django Support',
             },
+            {
+                type: 'doc' as const,
+                id: 'tdom',
+                label: 'tdom Support',
+            },
         ],
     },
     {
