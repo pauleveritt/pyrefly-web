@@ -13,8 +13,12 @@
 
 use pyrefly_python::sys_info::PythonVersion;
 use ruff_text_size::Ranged;
+use ruff_text_size::TextSize;
 
+use crate::state::lsp::ReferenceOptions;
+use crate::state::require::Require;
 use crate::test::util::TestEnv;
+use crate::test::util::mk_multi_file_state_with_env;
 use crate::testcase;
 
 /// A 3.14 environment with a minimal `tdom` stub to import.
@@ -437,7 +441,7 @@ html(t"<{G} {attrs} />")
 );
 
 // As in HTML, an unquoted value runs until whitespace or `>`, so in `a={n}/>` the
-// value is `{n}/` and tdom passes a `str`. (tdom then rejects the unclosed tag.)
+// value is `{n}/`. tdom rejects this tag as unclosed; the `str` error is reported instead.
 testcase!(
     test_tdom_hole_then_slash_is_str,
     env(),
@@ -597,6 +601,19 @@ html(t"<{C} {get_attrs!r} />")  # E: Expected argument after ** to be a mapping
 "#,
 );
 
+// tdom passes a bare `class` as `True`, unless another `class` has a value.
+testcase!(
+    test_tdom_bare_class_then_value,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def K(**kwargs: str) -> Template: ...
+html(t"<{K} class class='x' />")
+html(t"<{K} style />")  # E: Keyword argument `style` with type `Literal[True]`
+"#,
+);
+
 // tdom merges a repeated `class` or `style` into one `str`.
 testcase!(
     test_tdom_class_style_duplicates_merge,
@@ -749,6 +766,44 @@ def f(flag: bool) -> None:
 "#,
 );
 
+testcase!(
+    test_tdom_union_callee_checks_each_member,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def A(*, n: int) -> Template: ...
+def B(*, n: str) -> Template: ...
+def f(flag: bool) -> None:
+    comp = A if flag else B
+    html(t"<{comp} n={1.5} />")  # E: parameter `n` with type `int`  # E: parameter `n` with type `str`
+"#,
+);
+
+// Pyrefly decides `children` by the overloads, and tdom by the implementation.
+testcase!(
+    bug = "tdom passes `children` here, as the implementation declares it",
+    test_tdom_overload_children_mixed,
+    env(),
+    r#"
+from string.templatelib import Template
+from typing import overload
+from tdom import html
+@overload
+def O(*, a: int) -> Template: ...
+@overload
+def O(*, b: str, children: Template) -> Template: ...
+def O(*, a: int = 0, b: str = "", children: Template = t"") -> Template: ...
+html(t"<{O} a={5} />")  # E: No matching overload
+@overload
+def P(*, a: int, children: Template) -> Template: ...
+@overload
+def P(*, b: str, children: Template) -> Template: ...
+def P(*, a: int = 0, b: str = "", children: Template = t"") -> Template: ...
+html(t"<{P} a={5}>x</{P}>")
+"#,
+);
+
 // tdom passes the tag's content as a `Template`.
 testcase!(
     test_tdom_children_is_template,
@@ -838,6 +893,61 @@ html(t"<title/><{N} a={'bad'} />")  # E: not assignable to parameter `a`
 "#,
 );
 
+// Python's HTML parser also reads the content of these elements as text.
+testcase!(
+    test_tdom_lt_hole_in_other_raw_text_elements,
+    env(),
+    r#"
+from tdom import html
+hint = "h"
+html(t"<xmp><{hint}></xmp>")
+html(t"<iframe><{hint}></iframe>")
+html(t"<noembed><{hint}></noembed>")
+html(t"<noframes><{hint}></noframes>")
+"#,
+);
+
+// A quoted attribute value of a plain element may contain `>` and `<`.
+testcase!(
+    test_tdom_quoted_gt_in_plain_element,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def N(*, a: int) -> Template: ...
+hint = "h"
+html(t'<a title="x > <{hint}>">k</a>')
+html(t"<a title='>'><{N} a={'bad'} /></a>")  # E: not assignable to parameter `a`
+"#,
+);
+
+// As in Python's HTML parser, `--!>` ends a comment, and so does `<!-->` when no
+// later `-->` or `--!>` does.
+testcase!(
+    test_tdom_comment_terminators,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def N(*, a: int) -> Template: ...
+html(t"<!-- a --!><{N} a={'bad'} />")  # E: not assignable to parameter `a`
+html(t"<!--><{N} a={'bad'} />")  # E: not assignable to parameter `a`
+"#,
+);
+
+// In a module that imports tdom, a t-string that is not HTML may still contain `<{x}`.
+// A value that is not callable is not a component.
+testcase!(
+    test_tdom_non_callable_after_lt_is_text,
+    env(),
+    r#"
+from tdom import html
+limit = 10
+q = t"SELECT * FROM t WHERE a <{limit} AND b >{limit}"
+r = t"a <{limit} b={undefined}>"  # E: Could not find name `undefined`
+"#,
+);
+
 testcase!(
     test_tdom_component_after_script_checked,
     env(),
@@ -875,7 +985,7 @@ from tdom import html
 def KW(**kwargs: int) -> Template: ...
 def G(*, name: str) -> Template: ...
 html(t"<{KW} @click='go' />")  # E: Keyword argument `@click` with type
-html(t"<{KW} x-on:click='go' />")  # E: Keyword argument `x_on:click` with type
+html(t"<{KW} x-on:click='go' />")  # E: Keyword argument `x-on:click` with type
 html(t"<{KW} .prop='p' />")  # E: Keyword argument `.prop` with type
 html(t"<{G} name='a' x-on:click='go' />")  # E: Unexpected keyword argument
 "#,
@@ -904,6 +1014,54 @@ def F(*, a: bool, b: str) -> Template: ...
 html(t"<{Two} a='1' / b={2} />")
 html(t"<{F} a/b='x' />")
 html(t"<{Two} a='1' // b={'bad'} />")  # E: not assignable to parameter `b`
+"#,
+);
+
+// tdom converts a kebab-case name to snake_case only to match a named parameter. A
+// name passed to `**kwargs` keeps its hyphens.
+testcase!(
+    test_tdom_kebab_name_kept_for_kwargs,
+    env(),
+    r#"
+from string.templatelib import Template
+from typing import TypedDict, Unpack
+from tdom import html
+TD = TypedDict("TD", {"data-id": str})
+def U(**kw: Unpack[TD]) -> Template: ...
+def C(*, first_name: str, **kw: int) -> Template: ...
+html(t'<{U} data-id="x" />')
+html(t'<{C} first-name="x" other-thing={1} />')
+"#,
+);
+
+// tdom rejects an attribute named `children`, which would clash with the content.
+testcase!(
+    test_tdom_children_attribute_rejected,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Ch(*, children: Template) -> Template: ...
+def KW(**kw: object) -> Template: ...
+html(t"<{Ch} children={1}>x</{Ch}>")  # E: `children` cannot be an attribute
+html(t"<{KW} Children='x' />")  # E: `children` cannot be an attribute
+html(t"<{KW} children={undefined} />")  # E: `children` cannot be an attribute  # E: Could not find name `undefined`
+"#,
+);
+
+// tdom passes the object for an empty format spec, and a `str` for a debug specifier.
+testcase!(
+    test_tdom_empty_spec_and_debug_specifier,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def N(*, n: int) -> Template: ...
+def T(*, title: str) -> Template: ...
+name = 7
+html(t"<{N} n={5:} />")
+html(t"<{T} title={name=} />")
+html(t"<{N} n={name=} />")  # E: Argument `str` is not assignable to parameter `n`
 "#,
 );
 
@@ -978,4 +1136,46 @@ html(t"<{Box}>x</{Box}>")
             ("bad-argument-type", "Box"),
         ]
     );
+}
+
+/// Find-references on a dataclass field lists an attribute in a template only where its
+/// name has an exact source range, and never lists the callee as `children`.
+#[test]
+fn test_tdom_dataclass_field_references() {
+    let code = r#"
+from dataclasses import dataclass
+from string.templatelib import Template
+from tdom import html
+@dataclass
+class Card:
+    title: str
+    children: Template
+html(t'<{Card} title="x">kids</{Card}>')
+html(t'<{Card}\ttitle="y">kids</{Card}>')
+"#;
+    let (handles, state) =
+        mk_multi_file_state_with_env(env(), &[("main", code)], Require::Exports, true);
+    let transaction = state.transaction();
+    let references = |field: &str| {
+        let position =
+            TextSize::try_from(code.find(&format!("    {field}:")).unwrap() + 4).unwrap();
+        let mut ranges = transaction.find_local_references(
+            &handles["main"],
+            position,
+            ReferenceOptions::all(true),
+        );
+        ranges.sort_by_key(|range| range.start());
+        ranges
+            .iter()
+            .map(|range| {
+                (
+                    code[..usize::from(range.start())].lines().count(),
+                    &code[*range],
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    // The escape in the second template leaves `title` there without an exact range.
+    assert_eq!(references("title"), [(7, "title"), (9, "title")]);
+    assert_eq!(references("children"), [(8, "children")]);
 }

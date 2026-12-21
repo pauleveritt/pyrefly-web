@@ -19,14 +19,21 @@
 //!   when tdom passes its value as-is or computes the value from it: a callee, a
 //!   spread, a `callback` value, or a lone attribute value. The caller infers every
 //!   other expression exactly once.
-//! - tdom passes the tag's content, a `Template`, as `children` exactly when the
-//!   callable declares a parameter named `children`. A union callee is called once
-//!   per member, because each member makes that decision on its own.
+//! - tdom decides each parameter name, and whether to pass the tag's content as a
+//!   `Template` named `children`, from the callable's named parameters. A union
+//!   callee is therefore called once per member.
+//! - The call machinery indexes a keyword's name as a reference to the parameter
+//!   it names. Only an attribute name with an exact source range is passed as a
+//!   named keyword. Any other attribute, and the `children` that tdom adds, is
+//!   passed in a `**` mapping of its own, which is not indexed.
 
+use pyrefly_config::error_kind::ErrorKind;
 use pyrefly_types::callable::Callable;
 use pyrefly_types::callable::Param;
 use pyrefly_types::callable::Params;
 use pyrefly_types::literal::Lit;
+use pyrefly_types::typed_dict::AnonymousTypedDictInner;
+use pyrefly_types::typed_dict::TypedDictField;
 use pyrefly_types::types::Type;
 use pyrefly_util::owner::Owner;
 use ruff_python_ast::ConversionFlag;
@@ -35,6 +42,7 @@ use ruff_python_ast::ExprTString;
 use ruff_python_ast::Identifier;
 use ruff_python_ast::InterpolatedElement;
 use ruff_python_ast::InterpolatedStringElement;
+use ruff_python_ast::InterpolatedStringFormatSpec;
 use ruff_python_ast::name::Name;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
@@ -43,8 +51,8 @@ use starlark_map::small_set::SmallSet;
 
 use crate::alt::answers::LookupAnswer;
 use crate::alt::answers_solver::AnswersSolver;
-use crate::alt::call::CallStyle;
 use crate::alt::call::CallTarget;
+use crate::alt::call::CallTargetLookup;
 use crate::alt::call::TargetWithTParams;
 use crate::alt::callable::CallKeyword;
 use crate::alt::callable::CallValue;
@@ -58,11 +66,19 @@ struct TdomTag<'a> {
     attrs: Vec<TdomAttr<'a>>,
 }
 
+/// The name of an attribute, lowercased as tdom does, with its source range.
+struct TdomName {
+    name: Name,
+    range: TextRange,
+    /// Whether `range` is exactly the name's text. It is not when the literal text
+    /// around the name has an escape, which gives every byte the literal's range.
+    exact: bool,
+}
+
 /// One attribute of a component tag.
 enum TdomAttr<'a> {
-    /// `name=value` or a bare `name`. The name is already converted to the parameter
-    /// name tdom matches, and its range is the attribute name's source range.
-    Named(Identifier, TdomValue<'a>),
+    /// `name=value` or a bare `name`.
+    Named(TdomName, TdomValue<'a>),
     /// An interpolation in attribute-name position, as in `<{Comp} {attrs}>`, with the
     /// value tdom computes from it. tdom passes the items of a mapping as keyword
     /// arguments, and nothing for `None`.
@@ -71,6 +87,9 @@ enum TdomAttr<'a> {
     /// attribute's range. tdom expands the mapping into `data-*` or `aria-*`
     /// attributes, whose names are not known statically.
     OpaqueSpread(TextRange),
+    /// An attribute named `children`, with its name's range. tdom rejects it because
+    /// it would clash with the content. Its value is not consumed.
+    Children(TextRange),
 }
 
 /// The value tdom passes for an attribute.
@@ -118,7 +137,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             self.stdlib
                 .dict(str_ty.clone(), self.heap.mk_any_explicit()),
         );
-        // Owns the types computed from interpolations, which the keyword arguments borrow.
+        // Owns the types computed from interpolations, which the call values borrow.
         let computed: Owner<Type> = Owner::new();
         for tag in &tags {
             let callee_ty = self.expr_infer(tag.callee, errors);
@@ -141,14 +160,14 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 TdomValue::Type(ty, _) => ty.clone(),
                 TdomValue::Str(_) => str_ty.clone(),
             };
-            let kws: Vec<CallKeyword> = tag
+            // Each attribute's name, `None` for a mapping, and the value passed for it.
+            let attrs: Vec<(Option<&TdomName>, CallValue)> = tag
                 .attrs
                 .iter()
-                .map(|attr| match attr {
-                    TdomAttr::Named(name, value) => CallKeyword {
-                        range: name.range.cover(value.range()),
-                        arg: Some(name),
-                        value: CallValue::Plain(match value {
+                .filter_map(|attr| match attr {
+                    TdomAttr::Named(name, value) => Some((
+                        Some(name),
+                        CallValue::Plain(match value {
                             TdomValue::Expr(e) => TypeOrExpr::Expr(e),
                             TdomValue::Callback(e) => {
                                 TypeOrExpr::Type(computed.push(value_ty(value)), e.range())
@@ -156,64 +175,130 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                             TdomValue::Type(ty, range) => TypeOrExpr::Type(ty, *range),
                             TdomValue::Str(range) => TypeOrExpr::Type(&str_ty, *range),
                         }),
-                    },
+                    )),
                     // tdom passes nothing for a `None` spread, so only the rest of its type
                     // is checked.
-                    TdomAttr::Spread(value) => CallKeyword {
-                        range: value.range(),
-                        arg: None,
-                        value: CallValue::Plain(TypeOrExpr::Type(
+                    TdomAttr::Spread(value) => Some((
+                        None,
+                        CallValue::Plain(TypeOrExpr::Type(
                             computed.push(self.narrow_is_not(&value_ty(value), &Type::None)),
                             value.range(),
                         )),
-                    },
-                    TdomAttr::OpaqueSpread(range) => CallKeyword {
-                        range: *range,
-                        arg: None,
-                        value: CallValue::Plain(TypeOrExpr::Type(&opaque_ty, *range)),
-                    },
+                    )),
+                    TdomAttr::OpaqueSpread(range) => {
+                        Some((None, CallValue::Plain(TypeOrExpr::Type(&opaque_ty, *range))))
+                    }
+                    TdomAttr::Children(range) => {
+                        self.error(
+                            errors,
+                            *range,
+                            ErrorKind::UnexpectedKeyword,
+                            "`children` cannot be an attribute: tdom passes a component's \
+                             content as `children`"
+                                .to_owned(),
+                        );
+                        None
+                    }
                 })
                 .collect();
-            let children_name = Identifier::new(Name::new_static("children"), callee_range);
-            let children = CallKeyword {
-                range: callee_range,
-                arg: Some(&children_name),
-                value: CallValue::Plain(TypeOrExpr::Type(&template_ty, callee_range)),
-            };
-            let target = self.as_call_target_or_error(
-                callee_ty,
-                CallStyle::FreeForm,
-                callee_range,
-                errors,
-                None,
-            );
-            self.call_component(target, &kws, &children, callee_range, errors);
+            match self.as_call_target(callee_ty) {
+                CallTargetLookup::Ok(target) => {
+                    self.report_call_deprecation(&target, callee_range, errors, None);
+                    self.call_component(*target, &attrs, &template_ty, callee_range, errors);
+                }
+                // A t-string in a module that imports tdom need not be HTML, as in
+                // `t"a <{limit}"`, so a callee that cannot be called is not a component.
+                CallTargetLookup::Error(..) | CallTargetLookup::CircularCall(_) => {
+                    for (_, value) in &attrs {
+                        value.infer(self, errors);
+                    }
+                }
+            }
         }
         consumed
     }
 
-    /// Call a component's target with the keyword arguments from its tag, adding
-    /// `children` when tdom passes it. tdom decides that for each callable, so each
-    /// member of a union is called on its own, with the arguments inferred once.
-    fn call_component<'k>(
+    /// Call a component's target with the arguments from its tag, adding `children`
+    /// when tdom passes it. tdom decides each parameter name and `children` for each
+    /// callable, so each member of a union is called on its own, with the values
+    /// inferred once.
+    fn call_component<'v>(
         &self,
         target: CallTarget,
-        kws: &[CallKeyword<'k>],
-        children: &CallKeyword<'k>,
+        attrs: &[(Option<&TdomName>, CallValue<'v>)],
+        template_ty: &Type,
         range: TextRange,
         errors: &ErrorCollector,
     ) {
         if let CallTarget::Union(targets) = target {
             let call = CallWithTypes::new();
-            let kws = call.vec_call_keyword(kws, self, errors);
+            let attrs: Vec<_> = attrs
+                .iter()
+                .map(|(name, value)| (*name, call.call_value(*value, name.is_none(), self, errors)))
+                .collect();
             for target in targets {
-                self.call_component(target, &kws, children, range, errors);
+                self.call_component(target, &attrs, template_ty, range, errors);
             }
             return;
         }
-        let mut kws = kws.to_vec();
-        if self.accepts_children(&target) {
-            kws.push(children.clone());
+        let mut params = SmallSet::new();
+        self.collect_named_params(&target, &mut params);
+        let names: Owner<Identifier> = Owner::new();
+        let mappings: Owner<Type> = Owner::new();
+        // A keyword passed in a `**` mapping of its own, which is not indexed.
+        let mapping_keyword = |name: Name, ty: Type, range: TextRange| CallKeyword {
+            range,
+            arg: None,
+            value: CallValue::Plain(TypeOrExpr::Type(
+                mappings.push(self.heap.mk_anonymous_typed_dict(AnonymousTypedDictInner {
+                    fields: vec![(
+                        name,
+                        TypedDictField {
+                            ty,
+                            required: true,
+                            read_only_reason: None,
+                        },
+                    )],
+                })),
+                range,
+            )),
+        };
+        let mut kws: Vec<CallKeyword> = attrs
+            .iter()
+            .map(|(name, value)| {
+                let Some(name) = name else {
+                    return CallKeyword {
+                        range: value.range(),
+                        arg: None,
+                        value: *value,
+                    };
+                };
+                // tdom converts a name to snake_case only to match a named parameter, and
+                // passes any other name to `**kwargs` as written.
+                let snake = Name::new(name.name.replace('-', "_"));
+                let id = if params.contains(&snake) {
+                    snake
+                } else {
+                    name.name.clone()
+                };
+                let range = name.range.cover(value.range());
+                if name.exact {
+                    CallKeyword {
+                        range,
+                        arg: Some(names.push(Identifier::new(id, name.range))),
+                        value: *value,
+                    }
+                } else {
+                    mapping_keyword(id, value.infer(self, errors), range)
+                }
+            })
+            .collect();
+        if params.contains("children") {
+            kws.push(mapping_keyword(
+                Name::new_static("children"),
+                template_ty.clone(),
+                range,
+            ));
         }
         self.call_infer_with_callee_range(
             target,
@@ -230,38 +315,50 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         );
     }
 
-    /// Whether tdom passes `children` to this call target: it declares a parameter
-    /// named `children` that can be passed by keyword. A union or intersection passes
-    /// it if any member does.
-    fn accepts_children(&self, target: &CallTarget) -> bool {
-        let has_children = |sig: &Callable| match &sig.params {
-            Params::List(params) | Params::Partial(params) => {
-                params.items().iter().any(|param| match param {
-                    Param::Pos(name, ..) | Param::KwOnly(name, ..) => name.as_str() == "children",
-                    Param::PosOnly(..) | Param::Varargs(..) | Param::Kwargs(..) => false,
-                })
+    /// Add the parameters of a call target that tdom can pass by name, its
+    /// positional-or-keyword and keyword-only parameters, to `params`. For overloads
+    /// and intersections, add those of every member.
+    fn collect_named_params(&self, target: &CallTarget, params: &mut SmallSet<Name>) {
+        let mut add = |sig: &Callable| match &sig.params {
+            Params::List(list) | Params::Partial(list) => {
+                params.extend(list.items().iter().filter_map(|param| match param {
+                    Param::Pos(name, ..) | Param::KwOnly(name, ..) => Some(name.clone()),
+                    Param::PosOnly(..) | Param::Varargs(..) | Param::Kwargs(..) => None,
+                }))
             }
-            Params::Ellipsis | Params::Materialization | Params::ParamSpec(..) => false,
+            Params::Ellipsis | Params::Materialization | Params::ParamSpec(..) => {}
         };
         match target {
-            CallTarget::Callable(TargetWithTParams(_, sig)) => has_children(sig),
+            CallTarget::Callable(TargetWithTParams(_, sig)) => add(sig),
             CallTarget::Function(TargetWithTParams(_, func))
-            | CallTarget::BoundMethod(_, TargetWithTParams(_, func)) => {
-                has_children(&func.signature)
-            }
+            | CallTarget::BoundMethod(_, TargetWithTParams(_, func)) => add(&func.signature),
             CallTarget::FunctionOverload(funcs, _)
-            | CallTarget::BoundMethodOverload(_, funcs, _) => funcs
-                .iter()
-                .any(|TargetWithTParams(_, func)| has_children(&func.signature)),
-            CallTarget::Class(cls, ..) => self
-                .constructor_to_callable(cls)
-                .toplevel_callable_signatures()
-                .any(|(sig, _)| has_children(sig)),
-            CallTarget::Union(targets) => targets.iter().any(|t| self.accepts_children(t)),
-            CallTarget::Intersect(members) => {
-                members.iter().any(|m| self.accepts_children(&m.target))
+            | CallTarget::BoundMethodOverload(_, funcs, _) => {
+                for TargetWithTParams(_, func) in funcs {
+                    add(&func.signature);
+                }
             }
-            CallTarget::TypedDict(_) | CallTarget::Any(_) | CallTarget::Never(_) => false,
+            CallTarget::Class(cls, ..) => {
+                for (sig, _) in self
+                    .constructor_to_callable(cls)
+                    .toplevel_callable_signatures()
+                {
+                    add(sig);
+                }
+            }
+            // `call_component` splits a union callee, but an intersection may have a
+            // union member.
+            CallTarget::Union(targets) => {
+                for target in targets {
+                    self.collect_named_params(target, params);
+                }
+            }
+            CallTarget::Intersect(members) => {
+                for member in members {
+                    self.collect_named_params(&member.target, params);
+                }
+            }
+            CallTarget::TypedDict(_) | CallTarget::Any(_) | CallTarget::Never(_) => {}
         }
     }
 }
@@ -282,8 +379,18 @@ impl Ranged for HtmlAtom<'_> {
     }
 }
 
-/// The elements whose content is text up to their end tag, as tdom parses them.
-const RAW_TEXT_ELEMENTS: [&[u8]; 4] = [b"script", b"style", b"textarea", b"title"];
+/// The elements whose content Python's HTML parser, which tdom uses, reads as text
+/// up to their end tag.
+const RAW_TEXT_ELEMENTS: [&[u8]; 8] = [
+    b"script",
+    b"style",
+    b"xmp",
+    b"iframe",
+    b"noembed",
+    b"noframes",
+    b"textarea",
+    b"title",
+];
 
 /// Whether `atoms` starts with the ASCII text `text`, ignoring case.
 fn starts_with_ignore_case(atoms: &[HtmlAtom], text: &[u8]) -> bool {
@@ -304,26 +411,67 @@ fn starts_with_tag_name(atoms: &[HtmlAtom], name: &[u8]) -> bool {
         )
 }
 
+/// The index of the `>` that ends the plain tag whose content starts at `k`, or the
+/// end of `atoms`. As in HTML, a `>` in a quoted attribute value does not end it.
+fn plain_tag_end(atoms: &[HtmlAtom], mut k: usize) -> usize {
+    let mut after_eq = false;
+    while let Some(atom) = atoms.get(k) {
+        match atom {
+            HtmlAtom::Ch(b'>', _) => break,
+            HtmlAtom::Ch(b'=', _) => after_eq = true,
+            HtmlAtom::Ch(quote @ (b'"' | b'\''), _) if after_eq => {
+                k += 1;
+                while k < atoms.len() && !matches!(atoms[k], HtmlAtom::Ch(c, _) if c == *quote) {
+                    k += 1;
+                }
+                after_eq = false;
+            }
+            HtmlAtom::Ch(c, _) if c.is_ascii_whitespace() => {}
+            HtmlAtom::Ch(..) | HtmlAtom::Hole(_) => after_eq = false,
+        }
+        k += 1;
+    }
+    k
+}
+
+/// The index just past the comment whose `<!--` starts at `k`. As in Python's HTML
+/// parser, a comment ends at the first `-->` or `--!>`, or else at a `>` or `->`
+/// right after `<!--`.
+fn comment_end(atoms: &[HtmlAtom], k: usize) -> usize {
+    let start = k + 4;
+    let ending_at = |i: usize, ends: [&[u8]; 2]| {
+        ends.iter()
+            .find(|end| starts_with_ignore_case(&atoms[i..], end))
+            .map(|end| i + end.len())
+    };
+    (start..atoms.len())
+        .find_map(|i| ending_at(i, [b"-->", b"--!>"]))
+        .or_else(|| ending_at(start, [b">", b"->"]))
+        .unwrap_or(atoms.len())
+}
+
 /// The value tdom passes for a lone interpolation: the object as-is, the result of
-/// calling it for the `callback` format spec, or a `str` for any other conversion or
-/// format spec. An interpolation whose value is passed as-is or called is consumed.
+/// calling it for the `callback` format spec, or a `str` for a conversion, any other
+/// non-empty format spec, or a debug specifier (`{x=}`). An interpolation whose
+/// value is passed as-is or called is consumed.
 fn hole_value<'a>(
     interp: &'a InterpolatedElement,
     consumed: &mut SmallSet<TextRange>,
 ) -> TdomValue<'a> {
-    let is_callback = interp
+    let is_callback = |spec: &InterpolatedStringFormatSpec| match &*spec.elements {
+        [InterpolatedStringElement::Literal(lit)] => &*lit.value == "callback",
+        _ => false,
+    };
+    let spec = interp
         .format_spec
-        .as_ref()
-        .is_some_and(|spec| match &*spec.elements {
-            [InterpolatedStringElement::Literal(lit)] => &*lit.value == "callback",
-            _ => false,
-        });
-    match (interp.conversion, &interp.format_spec) {
-        (ConversionFlag::None, None) => {
+        .as_deref()
+        .filter(|spec| !spec.elements.is_empty());
+    match (interp.conversion, spec, &interp.debug_text) {
+        (ConversionFlag::None, None, None) => {
             consumed.insert(interp.expression.range());
             TdomValue::Expr(&interp.expression)
         }
-        (ConversionFlag::None, Some(_)) if is_callback => {
+        (ConversionFlag::None, Some(spec), None) if is_callback(spec) => {
             consumed.insert(interp.expression.range());
             TdomValue::Callback(&interp.expression)
         }
@@ -337,7 +485,7 @@ fn hole_value<'a>(
 ///
 /// As in HTML, `<` starts a tag only when it is immediately followed by `/`, `!`,
 /// an ASCII letter, or an interpolation; otherwise it is text. Comments and the
-/// content of a `<script>`, `<style>`, `<textarea>` or `<title>` element are text.
+/// content of a raw-text element such as `<script>` are text.
 fn parse_components(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>) {
     let mut atoms: Vec<HtmlAtom> = Vec::new();
     for e in x.value.elements() {
@@ -378,26 +526,18 @@ fn parse_components(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>) 
                 tags.push(tag);
                 k = next_k;
             }
-            // A comment may contain `>`, so skip to its `-->`.
             Some(HtmlAtom::Ch(b'!', _)) if starts_with_ignore_case(&atoms[k..], b"<!--") => {
-                k += 4;
-                while k < atoms.len() && !starts_with_ignore_case(&atoms[k..], b"-->") {
-                    k += 1;
-                }
-                k += 3;
+                k = comment_end(&atoms, k);
             }
-            // A close tag or a plain element: skip to its `>`. Interpolations inside
+            // A close tag or a plain element: skip past its `>`. Interpolations inside
             // a plain element, as in `<div title={x}>`, stay unconsumed.
             Some(HtmlAtom::Ch(c, _)) if *c == b'/' || c.is_ascii_alphabetic() || *c == b'!' => {
                 let raw_text = RAW_TEXT_ELEMENTS
                     .iter()
                     .find(|name| starts_with_tag_name(&atoms[k + 1..], name));
-                k += 1;
-                while k < atoms.len() && !matches!(atoms[k], HtmlAtom::Ch(b'>', _)) {
-                    k += 1;
-                }
-                let self_closing = matches!(atoms.get(k - 1), Some(HtmlAtom::Ch(b'/', _)));
-                k += 1;
+                let gt = plain_tag_end(&atoms, k + 1);
+                let self_closing = matches!(atoms.get(gt - 1), Some(HtmlAtom::Ch(b'/', _)));
+                k = gt + 1;
                 // Skip a raw-text element's content up to its end tag, which the next
                 // iteration skips as a close tag.
                 if let Some(name) = raw_text
@@ -417,7 +557,6 @@ fn parse_components(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>) 
             }
         }
     }
-
     (tags, consumed)
 }
 
@@ -463,14 +602,14 @@ fn parse_tag<'a>(
             Some(HtmlAtom::Ch(..)) => {
                 // As in HTML, a name runs until whitespace, a quote, `>`, `/` or `=`.
                 let name_start = k;
-                let mut name = Vec::new();
+                let mut name_bytes = Vec::new();
                 while let Some(HtmlAtom::Ch(c, _)) = atoms.get(k)
                     && !(c.is_ascii_whitespace() || matches!(c, b'"' | b'\'' | b'>' | b'/' | b'='))
                 {
-                    name.push(*c);
+                    name_bytes.push(*c);
                     k += 1;
                 }
-                if name.is_empty() {
+                if name_bytes.is_empty() {
                     // A character that cannot start a name: skip to the end of the tag.
                     while k < atoms.len() && !matches!(atoms[k], HtmlAtom::Ch(b'>', _)) {
                         k += 1;
@@ -479,87 +618,108 @@ fn parse_tag<'a>(
                     break;
                 }
                 let name_range = span(name_start, k);
-                // tdom lowercases a name and converts it from kebab-case before matching
-                // parameters.
-                let name = Identifier::new(
-                    Name::new(decode(name).to_lowercase().replace('-', "_")),
-                    name_range,
-                );
+                let name = TdomName {
+                    // An exact range has one source byte per name byte, and a literal's
+                    // range is longer than its decoded text.
+                    exact: name_range.len().to_usize() == name_bytes.len(),
+                    name: Name::new(decode(name_bytes).to_lowercase()),
+                    range: name_range,
+                };
                 while is_ws(atoms.get(k)) {
                     k += 1;
                 }
-                if !matches!(atoms.get(k), Some(HtmlAtom::Ch(b'=', _))) {
-                    // A bare flag, as in `disabled`, passes `True`.
-                    let value = TdomValue::Type(Lit::Bool(true).to_implicit_type(), name_range);
-                    attrs.push(TdomAttr::Named(name, value));
-                    continue;
-                }
-                k += 1;
-                while is_ws(atoms.get(k)) {
+                // The value's atoms and source range, or `None` for a bare attribute.
+                let value = if matches!(atoms.get(k), Some(HtmlAtom::Ch(b'=', _))) {
                     k += 1;
-                }
-                // As in HTML, a quoted value runs to its closing quote and an unquoted
-                // value runs until whitespace or `>`.
-                let quote_start = k;
-                let quote = match atoms.get(k) {
-                    Some(HtmlAtom::Ch(q @ (b'"' | b'\''), _)) => {
+                    while is_ws(atoms.get(k)) {
                         k += 1;
-                        Some(*q)
                     }
-                    _ => None,
-                };
-                let ends_value = |c: u8| match quote {
-                    Some(q) => c == q,
-                    None => c.is_ascii_whitespace() || c == b'>',
-                };
-                let value_start = k;
-                while let Some(atom) = atoms.get(k)
-                    && !matches!(atom, HtmlAtom::Ch(c, _) if ends_value(*c))
-                {
-                    k += 1;
-                }
-                let run = &atoms[value_start..k];
-                if quote.is_some() && k < atoms.len() {
-                    k += 1;
-                }
-                let range = if quote.is_some() {
-                    span(quote_start, k)
-                } else if k > value_start {
-                    span(value_start, k)
-                } else {
-                    // An empty unquoted value (`count=>`) has no text of its own.
-                    name_range
-                };
-                let text: Vec<u8> = run
-                    .iter()
-                    .filter_map(|atom| match atom {
-                        HtmlAtom::Ch(c, _) => Some(*c),
-                        HtmlAtom::Hole(..) => None,
-                    })
-                    .collect();
-                let value = match (name.id.as_str(), run) {
-                    // tdom turns a `class` or `style` value into a `str`, merging a repeated
-                    // one into the first, and expands a `data` or `aria` mapping into
-                    // attributes. Their interpolations stay unconsumed.
-                    ("class" | "style", _) => {
-                        if attrs
-                            .iter()
-                            .any(|a| matches!(a, TdomAttr::Named(n, _) if n.id == name.id))
-                        {
-                            continue;
+                    // As in HTML, a quoted value runs to its closing quote and an unquoted
+                    // value runs until whitespace or `>`.
+                    let quote_start = k;
+                    let quote = match atoms.get(k) {
+                        Some(HtmlAtom::Ch(q @ (b'"' | b'\''), _)) => {
+                            k += 1;
+                            Some(*q)
                         }
-                        TdomValue::Str(range)
+                        _ => None,
+                    };
+                    let ends_value = |c: u8| match quote {
+                        Some(q) => c == q,
+                        None => c.is_ascii_whitespace() || c == b'>',
+                    };
+                    let value_start = k;
+                    while let Some(atom) = atoms.get(k)
+                        && !matches!(atom, HtmlAtom::Ch(c, _) if ends_value(*c))
+                    {
+                        k += 1;
                     }
-                    ("data" | "aria", [HtmlAtom::Hole(_)]) => {
+                    let run = &atoms[value_start..k];
+                    if quote.is_some() && k < atoms.len() {
+                        k += 1;
+                    }
+                    let range = if quote.is_some() {
+                        span(quote_start, k)
+                    } else if k > value_start {
+                        span(value_start, k)
+                    } else {
+                        // An empty unquoted value (`count=>`) has no text of its own.
+                        name_range
+                    };
+                    Some((run, range))
+                } else {
+                    None
+                };
+                let bare = || TdomValue::Type(Lit::Bool(true).to_implicit_type(), name_range);
+                let value = match (name.name.as_str(), value) {
+                    ("children", _) => {
+                        attrs.push(TdomAttr::Children(name_range));
+                        continue;
+                    }
+                    // tdom turns a `class` or `style` value into a `str`, merging a repeated
+                    // one into the first, and passes a bare one as `True` unless another has
+                    // a value. Their interpolations stay unconsumed.
+                    ("class" | "style", value) => {
+                        let value = match value {
+                            Some((_, range)) => TdomValue::Str(range),
+                            None => bare(),
+                        };
+                        let first = attrs.iter_mut().find_map(|attr| match attr {
+                            TdomAttr::Named(n, v) if n.name == name.name => Some(v),
+                            _ => None,
+                        });
+                        match first {
+                            // A `class` or `style` is passed as a type only when it is bare.
+                            Some(first @ TdomValue::Type(..)) => *first = value,
+                            Some(_) => {}
+                            None => attrs.push(TdomAttr::Named(name, value)),
+                        }
+                        continue;
+                    }
+                    // A bare attribute, as in `disabled`, passes `True`.
+                    (_, None) => bare(),
+                    ("data" | "aria", Some(([HtmlAtom::Hole(_)], range))) => {
                         attrs.push(TdomAttr::OpaqueSpread(name_range.cover(range)));
                         continue;
                     }
-                    (_, [HtmlAtom::Hole(interp)]) => hole_value(interp, consumed),
-                    // Text with interpolations, which stay unconsumed, joins into a `str`.
-                    // tdom also decodes character references such as `&amp;`, so text with
-                    // `&` is known only to be a `str`.
-                    _ if text.len() < run.len() || text.contains(&b'&') => TdomValue::Str(range),
-                    _ => TdomValue::Type(Lit::Str(decode(text).into()).to_implicit_type(), range),
+                    (_, Some(([HtmlAtom::Hole(interp)], _))) => hole_value(interp, consumed),
+                    (_, Some((run, range))) => {
+                        let text: Vec<u8> = run
+                            .iter()
+                            .filter_map(|atom| match atom {
+                                HtmlAtom::Ch(c, _) => Some(*c),
+                                HtmlAtom::Hole(..) => None,
+                            })
+                            .collect();
+                        // Text with interpolations, which stay unconsumed, joins into a
+                        // `str`. tdom also decodes character references such as `&amp;`,
+                        // so text with `&` is known only to be a `str`.
+                        if text.len() < run.len() || text.contains(&b'&') {
+                            TdomValue::Str(range)
+                        } else {
+                            TdomValue::Type(Lit::Str(decode(text).into()).to_implicit_type(), range)
+                        }
+                    }
                 };
                 attrs.push(TdomAttr::Named(name, value));
             }

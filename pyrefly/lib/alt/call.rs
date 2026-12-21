@@ -1171,7 +1171,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         }
     }
 
-    fn report_call_deprecation(
+    pub(crate) fn report_call_deprecation(
         &self,
         target: &CallTarget,
         range: TextRange,

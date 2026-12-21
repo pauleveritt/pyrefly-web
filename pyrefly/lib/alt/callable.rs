@@ -299,7 +299,7 @@ impl CallWithTypes {
         }
     }
 
-    fn call_value<'a, 'b: 'a, Ans: LookupAnswer>(
+    pub(crate) fn call_value<'a, 'b: 'a, Ans: LookupAnswer>(
         &'a self,
         value: CallValue<'b>,
         unpacked: bool,
