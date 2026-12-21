@@ -422,7 +422,7 @@ def page() -> None:
 "#,
 );
 
-// --- Known gaps -----------------------------------------------------------------
+// --- Values tdom computes before the call ------------------------------------------
 
 testcase!(
     test_tdom_spread_attrs,
@@ -730,9 +730,9 @@ html(t"<{Card}>x</{Card}>")
 "#,
 );
 
-// A union callee gets one decision about `children` for all its members.
+// tdom decides for each callable whether to pass `children`, so each member of a
+// union callee is checked on its own.
 testcase!(
-    bug = "tdom decides per member whether to pass `children`",
     test_tdom_children_union_mixed,
     env(),
     r#"
@@ -740,9 +740,48 @@ from string.templatelib import Template
 from tdom import html
 def A(*, children: Template) -> Template: ...
 def B() -> Template: ...
+def C(*, n: int, children: Template) -> Template: ...
 def f(flag: bool) -> None:
     comp = A if flag else B
-    html(t"<{comp}>x</{comp}>")  # E: Unexpected keyword argument `children`
+    html(t"<{comp}>x</{comp}>")
+    other = A if flag else C
+    html(t"<{other}>x</{other}>")  # E: Missing argument `n`
+"#,
+);
+
+// tdom passes the tag's content as a `Template`.
+testcase!(
+    test_tdom_children_is_template,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Box(*, children: str) -> Template: ...
+html(t"<{Box}>x</{Box}>")  # E: Argument `Template` is not assignable to parameter `children`
+"#,
+);
+
+testcase!(
+    test_tdom_no_explicit_any_use_for_children,
+    env().enable_explicit_any_use_error(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Card(*, children: Template) -> Template: ...
+html(t"<{Card}>x</{Card}>")
+"#,
+);
+
+// A component reached through a variable or an alias is checked as the component.
+testcase!(
+    test_tdom_component_alias,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Card(*, title: str, children: Template) -> Template: ...
+Alias = Card
+html(t"<{Alias} title={1}>x</{Alias}>")  # E: not assignable to parameter `title`
 "#,
 );
 
@@ -779,6 +818,23 @@ n = 5
 html(t"<style>a <{n} b</style>")
 html(t"<TEXTAREA><{n}</TEXTAREA>")
 html(t"<title>x <{n}</title>")
+"#,
+);
+
+// Only an element named exactly `script`, `style`, `textarea` or `title` has text
+// content, and only its own end tag ends that text. `<title/>` closes itself.
+testcase!(
+    test_tdom_raw_text_needs_exact_tag_name,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def N(*, a: int) -> Template: ...
+n = 5
+html(t"<title-x><{N} a={'bad'} /></title-x>")  # E: not assignable to parameter `a`
+html(t"<style-foo><{N} a={'bad'} /></style-foo>")  # E: not assignable to parameter `a`
+html(t"<title>x</titlex><{n}</title>")
+html(t"<title/><{N} a={'bad'} />")  # E: not assignable to parameter `a`
 "#,
 );
 
@@ -836,6 +892,21 @@ html(t"<{B} x-on:click='go' b={'bad'} />")  # E: not assignable to parameter `b`
 "#,
 );
 
+// As in HTML, a `/` that is not part of `/>` is skipped and the tag goes on.
+testcase!(
+    test_tdom_stray_slash_in_tag,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Two(*, a: str, b: int) -> Template: ...
+def F(*, a: bool, b: str) -> Template: ...
+html(t"<{Two} a='1' / b={2} />")
+html(t"<{F} a/b='x' />")
+html(t"<{Two} a='1' // b={'bad'} />")  # E: not assignable to parameter `b`
+"#,
+);
+
 // tdom decodes character references such as `&amp;`, so the exact text is unknown
 // and the value is typed `str`.
 testcase!(
@@ -874,7 +945,9 @@ fn test_tdom_attribute_error_spans() {
 from string.templatelib import Template
 from tdom import html
 def Greeting(*, name: str, count: int) -> Template: ...
-html(t"<{Greeting} name='Ada' color='red' count='3' hidden extra={1} />")
+def Box(*, children: int) -> Template: ...
+html(t"<{Greeting} name='Ada' color='red' count='3' hidden naïve='x' extra={1} />")
+html(t"<{Box}>x</{Box}>")
 "#;
     let mut env = env();
     env.add("main", code);
@@ -900,7 +973,9 @@ html(t"<{Greeting} name='Ada' color='red' count='3' hidden extra={1} />")
             ("unexpected-keyword", "color"),
             ("bad-argument-type", "'3'"),
             ("unexpected-keyword", "hidden"),
+            ("unexpected-keyword", "naïve"),
             ("unexpected-keyword", "extra"),
+            ("bad-argument-type", "Box"),
         ]
     );
 }

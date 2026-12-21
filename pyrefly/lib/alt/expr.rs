@@ -1758,19 +1758,16 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             Expr::TString(x) => {
                 // In a module that imports tdom, type-check each HTML-component
                 // invocation (`<{Comp} attr={v} ...>`) as the call `Comp(attr=v, ...)`
-                // (see `tdom.rs`). Gated on `template()` so pre-3.14 still gets the
-                // version error below.
-                if let Some(template) = self.stdlib.template() {
-                    if !self.check_tdom_components(x, errors) {
-                        x.visit(&mut |x| {
-                            self.expr_infer(x, errors);
-                        });
+                // (see `tdom.rs`), which infers some interpolations. Infer the rest here.
+                let inferred = self.check_tdom_components(x, errors);
+                x.visit(&mut |e| {
+                    if !inferred.contains(&e.range()) {
+                        self.expr_infer(e, errors);
                     }
+                });
+                if let Some(template) = self.stdlib.template() {
                     self.heap.mk_class_type(template.clone())
                 } else {
-                    x.visit(&mut |x| {
-                        self.expr_infer(x, errors);
-                    });
                     self.error(
                         errors,
                         x.range,

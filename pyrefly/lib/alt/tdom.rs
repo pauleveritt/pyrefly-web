@@ -17,18 +17,18 @@
 //!   every run of text it decodes is whole UTF-8.
 //! - An interpolation is consumed, meaning inferred while checking its tag, only
 //!   when tdom passes its value as-is or computes the value from it: a callee, a
-//!   spread, a `callback` value, or a lone attribute value. The final pass over the
-//!   t-string infers every other expression exactly once.
-//! - tdom passes the tag's content as `children` exactly when the resolved call
-//!   target declares a parameter named `children`. We type that value `Any`: the
-//!   user never writes it, and `Any` is assignable to any `children` annotation.
+//!   spread, a `callback` value, or a lone attribute value. The caller infers every
+//!   other expression exactly once.
+//! - tdom passes the tag's content, a `Template`, as `children` exactly when the
+//!   callable declares a parameter named `children`. A union callee is called once
+//!   per member, because each member makes that decision on its own.
 
 use pyrefly_types::callable::Callable;
 use pyrefly_types::callable::Param;
 use pyrefly_types::callable::Params;
 use pyrefly_types::literal::Lit;
 use pyrefly_types::types::Type;
-use pyrefly_util::visit::Visit;
+use pyrefly_util::owner::Owner;
 use ruff_python_ast::ConversionFlag;
 use ruff_python_ast::Expr;
 use ruff_python_ast::ExprTString;
@@ -43,11 +43,12 @@ use starlark_map::small_set::SmallSet;
 
 use crate::alt::answers::LookupAnswer;
 use crate::alt::answers_solver::AnswersSolver;
+use crate::alt::call::CallStyle;
 use crate::alt::call::CallTarget;
-use crate::alt::call::CallTargetLookup;
 use crate::alt::call::TargetWithTParams;
 use crate::alt::callable::CallKeyword;
 use crate::alt::callable::CallValue;
+use crate::alt::callable::CallWithTypes;
 use crate::alt::expr::TypeOrExpr;
 use crate::error::collector::ErrorCollector;
 
@@ -98,21 +99,27 @@ impl Ranged for TdomValue<'_> {
 
 impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// Type-check the tdom component invocations inside a t-string, in a module that
-    /// imports tdom. Returns `true` if the t-string contains a component, in which case
-    /// every interpolation has been inferred here; otherwise returns `false` and the
-    /// caller infers the interpolations.
-    pub(crate) fn check_tdom_components(&self, x: &ExprTString, errors: &ErrorCollector) -> bool {
-        if !self.bindings().imports_tdom() {
-            return false;
-        }
-        let Some((tags, consumed)) = parse_components(x) else {
-            return false;
+    /// imports tdom. Returns the ranges of the expressions inferred here; the caller
+    /// infers every other expression in the t-string.
+    pub(crate) fn check_tdom_components(
+        &self,
+        x: &ExprTString,
+        errors: &ErrorCollector,
+    ) -> SmallSet<TextRange> {
+        // Before Python 3.14 there is no `Template`, and a t-string is an error.
+        let (true, Some(template)) = (self.bindings().imports_tdom(), self.stdlib.template())
+        else {
+            return SmallSet::new();
         };
+        let (tags, consumed) = parse_components(x);
+        let template_ty = self.heap.mk_class_type(template.clone());
         let str_ty = self.heap.mk_class_type(self.stdlib.str().clone());
-        let any_ty = self.heap.mk_any_explicit();
-        let opaque_ty = self
-            .heap
-            .mk_class_type(self.stdlib.dict(str_ty.clone(), any_ty.clone()));
+        let opaque_ty = self.heap.mk_class_type(
+            self.stdlib
+                .dict(str_ty.clone(), self.heap.mk_any_explicit()),
+        );
+        // Owns the types computed from interpolations, which the keyword arguments borrow.
+        let computed: Owner<Type> = Owner::new();
         for tag in &tags {
             let callee_ty = self.expr_infer(tag.callee, errors);
             let callee_range = tag.callee.range();
@@ -134,22 +141,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 TdomValue::Type(ty, _) => ty.clone(),
                 TdomValue::Str(_) => str_ty.clone(),
             };
-            // The types of the spreads and callback values, in attribute order. tdom
-            // passes nothing for a `None` spread, so only the rest of its type is checked.
-            let computed_tys: Vec<Type> = tag
-                .attrs
-                .iter()
-                .filter_map(|attr| match attr {
-                    TdomAttr::Spread(value) => {
-                        Some(self.narrow_is_not(&value_ty(value), &Type::None))
-                    }
-                    TdomAttr::Named(_, value @ TdomValue::Callback(_)) => Some(value_ty(value)),
-                    TdomAttr::Named(..) | TdomAttr::OpaqueSpread(_) => None,
-                })
-                .collect();
-            let mut computed_tys = computed_tys.iter();
-            let children;
-            let mut kws: Vec<CallKeyword> = tag
+            let kws: Vec<CallKeyword> = tag
                 .attrs
                 .iter()
                 .map(|attr| match attr {
@@ -158,19 +150,20 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                         arg: Some(name),
                         value: CallValue::Plain(match value {
                             TdomValue::Expr(e) => TypeOrExpr::Expr(e),
-                            TdomValue::Callback(e) => TypeOrExpr::Type(
-                                computed_tys.next().expect("one type per callback"),
-                                e.range(),
-                            ),
+                            TdomValue::Callback(e) => {
+                                TypeOrExpr::Type(computed.push(value_ty(value)), e.range())
+                            }
                             TdomValue::Type(ty, range) => TypeOrExpr::Type(ty, *range),
                             TdomValue::Str(range) => TypeOrExpr::Type(&str_ty, *range),
                         }),
                     },
+                    // tdom passes nothing for a `None` spread, so only the rest of its type
+                    // is checked.
                     TdomAttr::Spread(value) => CallKeyword {
                         range: value.range(),
                         arg: None,
                         value: CallValue::Plain(TypeOrExpr::Type(
-                            computed_tys.next().expect("one type per spread"),
+                            computed.push(self.narrow_is_not(&value_ty(value), &Type::None)),
                             value.range(),
                         )),
                     },
@@ -181,52 +174,74 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     },
                 })
                 .collect();
-            let accepts_children = match self.as_call_target(callee_ty.clone()) {
-                CallTargetLookup::Ok(target) => self.accepts_children(&target),
-                // The call reports that the callee is not callable.
-                CallTargetLookup::Error(..) | CallTargetLookup::CircularCall(_) => false,
+            let children_name = Identifier::new(Name::new_static("children"), callee_range);
+            let children = CallKeyword {
+                range: callee_range,
+                arg: Some(&children_name),
+                value: CallValue::Plain(TypeOrExpr::Type(&template_ty, callee_range)),
             };
-            if accepts_children {
-                children = Identifier::new(Name::new_static("children"), callee_range);
-                // The empty range keeps this value out of the callee's LSP type trace.
-                kws.push(CallKeyword {
-                    range: callee_range,
-                    arg: Some(&children),
-                    value: CallValue::Plain(TypeOrExpr::Type(
-                        &any_ty,
-                        TextRange::empty(TextSize::new(0)),
-                    )),
-                });
-            }
-            self.freeform_call_infer(
+            let target = self.as_call_target_or_error(
                 callee_ty,
-                &[],
-                &kws,
+                CallStyle::FreeForm,
                 callee_range,
-                callee_range,
-                None,
                 errors,
+                None,
             );
+            self.call_component(target, &kws, &children, callee_range, errors);
         }
-        // Infer every other expression, including those in format specs, as the
-        // caller does for a t-string without components.
-        x.visit(&mut |e| {
-            if !consumed.contains(&e.range()) {
-                self.expr_infer(e, errors);
+        consumed
+    }
+
+    /// Call a component's target with the keyword arguments from its tag, adding
+    /// `children` when tdom passes it. tdom decides that for each callable, so each
+    /// member of a union is called on its own, with the arguments inferred once.
+    fn call_component<'k>(
+        &self,
+        target: CallTarget,
+        kws: &[CallKeyword<'k>],
+        children: &CallKeyword<'k>,
+        range: TextRange,
+        errors: &ErrorCollector,
+    ) {
+        if let CallTarget::Union(targets) = target {
+            let call = CallWithTypes::new();
+            let kws = call.vec_call_keyword(kws, self, errors);
+            for target in targets {
+                self.call_component(target, &kws, children, range, errors);
             }
-        });
-        true
+            return;
+        }
+        let mut kws = kws.to_vec();
+        if self.accepts_children(&target) {
+            kws.push(children.clone());
+        }
+        self.call_infer_with_callee_range(
+            target,
+            &[],
+            &kws,
+            range,
+            Some(range),
+            errors,
+            errors,
+            errors,
+            None,
+            None,
+            None,
+        );
     }
 
     /// Whether tdom passes `children` to this call target: it declares a parameter
     /// named `children` that can be passed by keyword. A union or intersection passes
     /// it if any member does.
     fn accepts_children(&self, target: &CallTarget) -> bool {
-        let has_children = |sig: &Callable| {
-            matches!(&sig.params, Params::List(plist) | Params::Partial(plist) if plist.items().iter().any(|p| matches!(
-                p,
-                Param::Pos(name, ..) | Param::KwOnly(name, ..) if name.as_str() == "children"
-            )))
+        let has_children = |sig: &Callable| match &sig.params {
+            Params::List(params) | Params::Partial(params) => {
+                params.items().iter().any(|param| match param {
+                    Param::Pos(name, ..) | Param::KwOnly(name, ..) => name.as_str() == "children",
+                    Param::PosOnly(..) | Param::Varargs(..) | Param::Kwargs(..) => false,
+                })
+            }
+            Params::Ellipsis | Params::Materialization | Params::ParamSpec(..) => false,
         };
         match target {
             CallTarget::Callable(TargetWithTParams(_, sig)) => has_children(sig),
@@ -279,6 +294,16 @@ fn starts_with_ignore_case(atoms: &[HtmlAtom], text: &[u8]) -> bool {
             .all(|(a, t)| matches!(a, HtmlAtom::Ch(c, _) if c.eq_ignore_ascii_case(t)))
 }
 
+/// Whether `atoms` starts with the tag name `name`, ignoring case. As in HTML, a tag
+/// name ends at whitespace, `/` or `>`.
+fn starts_with_tag_name(atoms: &[HtmlAtom], name: &[u8]) -> bool {
+    starts_with_ignore_case(atoms, name)
+        && matches!(
+            atoms.get(name.len()),
+            Some(HtmlAtom::Ch(c, _)) if c.is_ascii_whitespace() || matches!(c, b'/' | b'>')
+        )
+}
+
 /// The value tdom passes for a lone interpolation: the object as-is, the result of
 /// calling it for the `callback` format spec, or a `str` for any other conversion or
 /// format spec. An interpolation whose value is passed as-is or called is consumed.
@@ -286,9 +311,13 @@ fn hole_value<'a>(
     interp: &'a InterpolatedElement,
     consumed: &mut SmallSet<TextRange>,
 ) -> TdomValue<'a> {
-    let is_callback = interp.format_spec.as_ref().is_some_and(|spec| {
-        matches!(&*spec.elements, [InterpolatedStringElement::Literal(lit)] if &*lit.value == "callback")
-    });
+    let is_callback = interp
+        .format_spec
+        .as_ref()
+        .is_some_and(|spec| match &*spec.elements {
+            [InterpolatedStringElement::Literal(lit)] => &*lit.value == "callback",
+            _ => false,
+        });
     match (interp.conversion, &interp.format_spec) {
         (ConversionFlag::None, None) => {
             consumed.insert(interp.expression.range());
@@ -304,13 +333,12 @@ fn hole_value<'a>(
 
 /// Scan a t-string as HTML and return its component tags, including nested and
 /// sibling ones, plus the ranges of the expressions they consume (callees and the
-/// interpolations that `hole_value` consumes). Returns `None` when there is no
-/// component.
+/// interpolations that `hole_value` consumes).
 ///
 /// As in HTML, `<` starts a tag only when it is immediately followed by `/`, `!`,
 /// an ASCII letter, or an interpolation; otherwise it is text. Comments and the
 /// content of a `<script>`, `<style>`, `<textarea>` or `<title>` element are text.
-fn parse_components(x: &ExprTString) -> Option<(Vec<TdomTag<'_>>, SmallSet<TextRange>)> {
+fn parse_components(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>) {
     let mut atoms: Vec<HtmlAtom> = Vec::new();
     for e in x.value.elements() {
         match e {
@@ -361,22 +389,24 @@ fn parse_components(x: &ExprTString) -> Option<(Vec<TdomTag<'_>>, SmallSet<TextR
             // A close tag or a plain element: skip to its `>`. Interpolations inside
             // a plain element, as in `<div title={x}>`, stay unconsumed.
             Some(HtmlAtom::Ch(c, _)) if *c == b'/' || c.is_ascii_alphabetic() || *c == b'!' => {
-                let raw_text = RAW_TEXT_ELEMENTS.iter().find(|name| {
-                    starts_with_ignore_case(&atoms[k + 1..], name)
-                        && !matches!(atoms.get(k + 1 + name.len()), Some(HtmlAtom::Ch(c, _)) if c.is_ascii_alphanumeric())
-                });
+                let raw_text = RAW_TEXT_ELEMENTS
+                    .iter()
+                    .find(|name| starts_with_tag_name(&atoms[k + 1..], name));
                 k += 1;
                 while k < atoms.len() && !matches!(atoms[k], HtmlAtom::Ch(b'>', _)) {
                     k += 1;
                 }
+                let self_closing = matches!(atoms.get(k - 1), Some(HtmlAtom::Ch(b'/', _)));
                 k += 1;
                 // Skip a raw-text element's content up to its end tag, which the next
                 // iteration skips as a close tag.
-                if let Some(name) = raw_text {
+                if let Some(name) = raw_text
+                    && !self_closing
+                {
                     while k < atoms.len()
                         && !(matches!(atoms[k], HtmlAtom::Ch(b'<', _))
                             && matches!(atoms.get(k + 1), Some(HtmlAtom::Ch(b'/', _)))
-                            && starts_with_ignore_case(&atoms[k + 2..], name))
+                            && starts_with_tag_name(&atoms[k + 2..], name))
                     {
                         k += 1;
                     }
@@ -388,11 +418,7 @@ fn parse_components(x: &ExprTString) -> Option<(Vec<TdomTag<'_>>, SmallSet<TextR
         }
     }
 
-    if tags.is_empty() {
-        None
-    } else {
-        Some((tags, consumed))
-    }
+    (tags, consumed)
 }
 
 /// Parse the attributes of one component tag, starting just after its callee.
@@ -422,13 +448,13 @@ fn parse_tag<'a>(
                 k += 1;
                 break;
             }
+            // `/>` closes the tag. As in HTML, any other `/` is skipped.
             Some(HtmlAtom::Ch(b'/', _)) => {
-                // Self-closing `/>`.
                 k += 1;
                 if matches!(atoms.get(k), Some(HtmlAtom::Ch(b'>', _))) {
                     k += 1;
+                    break;
                 }
-                break;
             }
             Some(HtmlAtom::Hole(interp)) => {
                 attrs.push(TdomAttr::Spread(hole_value(interp, consumed)));
