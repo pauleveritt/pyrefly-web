@@ -39,6 +39,7 @@ mod special_calls;
 mod specials;
 mod sqlalchemy;
 mod subscript;
+mod tdom;
 pub(crate) mod traits;
 mod type_level_dsl;
 mod type_lookup;

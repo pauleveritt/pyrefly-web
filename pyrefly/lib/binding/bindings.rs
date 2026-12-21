@@ -612,6 +612,8 @@ pub(crate) struct Bindings {
     unused_imports: Vec<UnusedImport>,
     unused_variables: Vec<UnusedVariable>,
     pytest_info: Option<PytestBindingInfo>,
+    /// See `Bindings::imports_tdom`.
+    imports_tdom: bool,
     /// Literal setter names and their receiver ranges, retained only for IDE operations.
     setattr_name_literals: Vec<(Identifier, TextRange)>,
     /// See `Bindings::linked_definitions`.
@@ -746,6 +748,8 @@ pub(crate) struct BindingsBuilder<'a> {
     unused_variables: Vec<UnusedVariable>,
     django_relation_classes: Vec<DjangoRelationClass>,
     pytest_info: Option<crate::binding::pytest::PytestBindingInfo>,
+    /// Set when the binder visits an import of `tdom` or one of its submodules.
+    pub(crate) imports_tdom: bool,
     /// Names that a function or class body declares `global`.
     global_declarations: SmallSet<Name>,
     /// See `Bindings::environment_definitions`.
@@ -999,6 +1003,13 @@ impl Bindings {
     pub(crate) fn pytest_info(&self) -> Option<&PytestBindingInfo> {
         self.pytest_info.as_ref()
     }
+
+    /// Whether any import statement in this module, at any nesting level, imports `tdom` or one
+    /// of its submodules. tdom component checking runs only in such modules.
+    pub(crate) fn imports_tdom(&self) -> bool {
+        self.imports_tdom
+    }
+
     /// Returns the yield and yield-from indices for a lambda at the given range,
     /// or empty slices if the lambda has no yields.
     pub(crate) fn lambda_yield_keys(
@@ -1496,6 +1507,7 @@ impl Bindings {
             unused_variables: Vec::new(),
             django_relation_classes: Vec::new(),
             pytest_info,
+            imports_tdom: false,
             global_declarations: SmallSet::new(),
             environment_definitions: SmallMap::new(),
             environment_names: SmallSet::new(),
@@ -1706,6 +1718,7 @@ impl Bindings {
             unused_imports: builder.unused_imports,
             unused_variables: builder.unused_variables,
             pytest_info: builder.pytest_info,
+            imports_tdom: builder.imports_tdom,
             setattr_name_literals: builder.setattr_name_literals.unwrap_or_default(),
             linked_definitions: builder.linked_definitions.unwrap_or_default(),
             lambda_yield_keys: builder.lambda_yield_keys,

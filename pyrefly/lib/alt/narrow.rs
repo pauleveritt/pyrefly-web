@@ -710,7 +710,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     }
 
     /// Narrow a type by removing values identity-equal to `right` (`is not` semantics).
-    fn narrow_is_not(&self, ty: &Type, right: &Type) -> Type {
+    pub(crate) fn narrow_is_not(&self, ty: &Type, right: &Type) -> Type {
         self.distribute_over_union(ty, |t| match (t, right) {
             (_, right) if Self::is_identity_literal(right) && Self::literal_equal(t, right) => {
                 self.heap.mk_never()

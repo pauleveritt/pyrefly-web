@@ -1756,12 +1756,21 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 }
             }
             Expr::TString(x) => {
-                x.visit(&mut |x| {
-                    self.expr_infer(x, errors);
-                });
+                // In a module that imports tdom, type-check each HTML-component
+                // invocation (`<{Comp} attr={v} ...>`) as the call `Comp(attr=v, ...)`
+                // (see `tdom.rs`). Gated on `template()` so pre-3.14 still gets the
+                // version error below.
                 if let Some(template) = self.stdlib.template() {
+                    if !self.check_tdom_components(x, errors) {
+                        x.visit(&mut |x| {
+                            self.expr_infer(x, errors);
+                        });
+                    }
                     self.heap.mk_class_type(template.clone())
                 } else {
+                    x.visit(&mut |x| {
+                        self.expr_infer(x, errors);
+                    });
                     self.error(
                         errors,
                         x.range,
