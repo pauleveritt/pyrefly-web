@@ -1,3 +1,24 @@
+> [!IMPORTANT]
+> **This is pyrefly-web, an unofficial build of Pyrefly. It is not affiliated
+> with or supported by the Pyrefly project.** It adds type checking for
+> [tdom](https://github.com/t-strings/tdom) components in t-strings, and is
+> meant to be upstreamed. Report problems at
+> [pauleveritt/pyrefly-web](https://github.com/pauleveritt/pyrefly-web/issues),
+> not upstream.
+>
+> Install a release without a Rust toolchain. Replace `<tag>` with a tag from the
+> [releases page](https://github.com/pauleveritt/pyrefly-web/releases):
+>
+> ```
+> uv tool install pyrefly-web --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
+> ```
+>
+> It installs the `pyrefly` command, so uninstall the official `pyrefly` from
+> the same environment first. `pyrefly --version` shows the upstream version it
+> is based on. Give your project a `pyrefly.toml` or a `[tool.pyrefly]` table in
+> `pyproject.toml`: without one, Pyrefly uses a minimal preset that reports
+> unknown attributes but not missing or wrongly typed ones.
+
 # Pyrefly: A fast type checker and language server for Python with powerful IDE features
 
 [![pyrefly](https://img.shields.io/endpoint?url=https://pyrefly.org/badge.json)](https://github.com/pyrefly-org/pyrefly)
