@@ -10,19 +10,20 @@ strip = false
 include = ["rust-toolchain"]
 
 [project.urls]
-homepage = "https://pyrefly.org"
-documentation = "https://pyrefly.org/en/docs/"
+homepage = "https://github.com/pauleveritt/pyrefly-web"
+issues = "https://github.com/pauleveritt/pyrefly-web/issues"
+upstream = "https://github.com/pyrefly-org/pyrefly"
 
 [project]
-name = "pyrefly"
-description = "A fast type checker and language server for Python with powerful IDE features"
-dynamic = ["version"]
+name = "pyrefly-web"
+description = "Unofficial Pyrefly build that type-checks tdom components. Not affiliated with the Pyrefly project."
+version = "1.6.0.dev5+web.1"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}
 keywords = ["typechecker", "typechecking"]
 classifiers = [
-  "Development Status :: 5 - Production/Stable",
+  "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
