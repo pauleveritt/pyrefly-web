@@ -1,0 +1,145 @@
+name: "Web: Release pyrefly-web wheels"
+
+# Builds the unofficial pyrefly-web wheels, smoke-tests each one on the
+# machine that built it, and attaches them to a GitHub prerelease. Users
+# install from that release with --find-links, so they need no Rust toolchain.
+#
+# Pushing a web-v<version> tag releases; the tag must match the version in
+# pyrefly/pyproject.toml. Running the workflow by hand only builds and tests.
+
+on:
+  push:
+    tags: [ 'web-v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Retry downloads of crates and Rust toolchains, inside maturin's containers
+  # too, more often than the default of 3 attempts.
+  CARGO_NET_RETRY: 10
+  RUSTUP_MAX_RETRIES: 10
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Read the version
+        id: version
+        run: |
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyrefly/pyproject.toml", "rb"))["project"]["version"])')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check the tag matches the version
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "web-v$VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match pyproject.toml version $VERSION"
+            exit 1
+          fi
+
+  build:
+    needs: check-version
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - os: macos-15
+            target: aarch64
+            # macOS ARM64 uses 16 KiB pages.
+            jemalloc_lg_page: "14"
+          - os: macos-15-intel
+            target: x86_64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            manylinux: auto
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            manylinux: auto
+            # aarch64-linux builds need JEMALLOC_SYS_WITH_LG_PAGE=16, or they segfault.
+            # See https://github.com/pyrefly-org/pyrefly/issues/380
+            jemalloc_lg_page: "16"
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set jemalloc page size
+        if: ${{ matrix.platform.jemalloc_lg_page }}
+        shell: bash
+        run: echo "JEMALLOC_SYS_WITH_LG_PAGE=${{ matrix.platform.jemalloc_lg_page }}" >> "$GITHUB_ENV"
+      - name: Set windows cargo home
+        if: ${{ runner.os == 'Windows' }}
+        shell: pwsh
+        run: echo "CARGO_HOME=C:\\cargo" >> $env:GITHUB_ENV
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          manylinux: ${{ matrix.platform.manylinux }}
+          args: --release --out dist
+          working-directory: pyrefly
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Smoke-test the wheel
+        shell: bash
+        env:
+          VERSION: ${{ needs.check-version.outputs.version }}
+        run: |
+          pip install pyrefly/dist/*.whl
+          python .github/web/smoke_test.py "$VERSION"
+      - name: Upload wheel
+        uses: actions/upload-artifact@v6
+        with:
+          name: wheels-${{ matrix.platform.target }}
+          path: pyrefly/dist
+
+  release:
+    needs: [ check-version, build ]
+    if: ${{ github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - name: Create the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check-version.outputs.version }}
+        run: |
+          url="https://github.com/$GH_REPO/releases/expanded_assets/$GITHUB_REF_NAME"
+          notes=$(printf '%s\n' \
+            "An unofficial build of Pyrefly that type-checks tdom components. It is not affiliated with or supported by the Pyrefly project." \
+            "" \
+            "Install it without a Rust toolchain:" \
+            "" \
+            '```' \
+            "uv tool install pyrefly-web --find-links $url" \
+            '```')
+          gh release create "$GITHUB_REF_NAME" dist/*.whl --prerelease \
+            --title "pyrefly-web $VERSION (unofficial)" --notes "$notes"
+      - name: Check GitHub kept the wheel file names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          diff <(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | sort) \
+               <(cd dist && printf '%s\n' * | sort)
