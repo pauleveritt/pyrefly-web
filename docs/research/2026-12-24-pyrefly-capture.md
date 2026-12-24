@@ -7,7 +7,7 @@ Date: 2026-12-24. Repository: a local checkout of `pyrefly-org/pyrefly`. Branche
 The work ran over several days, and its working notes were condensed more than once along the way. This record is therefore rebuilt from durable sources, not from recollection:
 
 - the commit history of `tdom`, `web` and the backup branch `tdom-pre-recut`;
-- the plan, spec and draft files under `docs/superpowers/`;
+- the plan, spec and draft files kept as local planning notes;
 - the task log for the packaging work;
 - the progress reports the work wrote as each step finished.
 
@@ -90,7 +90,7 @@ It skips comments and the content of raw-text elements: `script`, `style`, `text
 
 ### 2.2 Records written alongside the branch
 
-These files sit under `docs/superpowers/`. That folder is excluded from git in the local checkout, so the files exist only on disk.
+These files are local planning notes, kept outside git, so they exist only on disk in the local checkout.
 
 - `plans/2026-12-20-tdom-upstream-readiness.md`: the nine-task plan that produced the current branch. It records decisions D1 to D6, which are in section 3.
 - `drafts/2026-12-20-tdom-upstream-texts.md`: an outline for an upstream issue and PR. Pyrefly's `AI_POLICY.md` requires issue and PR text written by a person, so it is a set of notes for the owner to rewrite, not text to post. Its mypy_primer section is an empty placeholder until CI runs.
@@ -365,9 +365,9 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 | `pyrefly/lib/alt/tdom.rs` module documentation | The checker's invariants, stated in four points. |
 | `pyrefly/lib/test/tdom_components.rs` | 81 tests, including bug-marked gaps and a find-references test. |
 | `website/docs/tdom.mdx` | User-facing rules and Limitations. |
-| `docs/superpowers/plans/2026-12-20-tdom-upstream-readiness.md` | Nine-task plan, decisions D1 to D6. |
-| `docs/superpowers/drafts/2026-12-20-tdom-upstream-texts.md` | Issue and PR outline; the owner must rewrite it. |
-| `docs/superpowers/specs/2026-12-21-pyrefly-web-design.md`, `docs/superpowers/plans/2026-12-24-pyrefly-web.md` | pyrefly-web design and plan, including Review Focus and the maintenance steps. |
-| `.superpowers/sdd/2026-12-24-pyrefly-web/progress.md` | Packaging task log: rulings, review findings, deferred items. |
+| `plans/2026-12-20-tdom-upstream-readiness.md` (local) | Nine-task plan, decisions D1 to D6. |
+| `drafts/2026-12-20-tdom-upstream-texts.md` (local) | Issue and PR outline; the owner must rewrite it. |
+| `specs/2026-12-21-pyrefly-web-design.md`, `plans/2026-12-24-pyrefly-web.md` (local) | pyrefly-web design and plan, including Review Focus and the maintenance steps. |
+| Packaging task log (local) | Packaging task log: rulings, review findings, deferred items. |
 | tdom checkout at `210d68b`; local branch `paul/wip-before-sync-2026-12-20` | The tdom version the rules were measured against, and the saved local work. |
 | Upstream references: #168, #2295, #4726, discussion #854, #5309, #5972; `AI_POLICY.md` | Upstream context and constraints. |
