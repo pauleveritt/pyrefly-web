@@ -10,7 +10,7 @@
 > [releases page](https://github.com/pauleveritt/pyrefly-web/releases):
 >
 > ```
-> uv tool install pyrefly-web --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
+> uv tool install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
 > ```
 >
 > It installs the `pyrefly` command, so uninstall the official `pyrefly` from

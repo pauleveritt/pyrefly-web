@@ -132,7 +132,7 @@ jobs:
             "Install it without a Rust toolchain:" \
             "" \
             '```' \
-            "uv tool install pyrefly-web --find-links $url" \
+            "uv tool install pyrefly-web --no-index --find-links $url" \
             '```')
           gh release create "$GITHUB_REF_NAME" dist/*.whl --prerelease \
             --title "pyrefly-web $VERSION (unofficial)" --notes "$notes"
