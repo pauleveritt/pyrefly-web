@@ -59,14 +59,16 @@ The owner stated the purpose: **help agents running on small models write good C
 
 ### 2.3 The checker in Pyrefly
 
-**Base.** The branch was cut from `spike/tdom-intrinsics` at `dd25880867`. That earlier spike checks plain HTML elements in tdom t-strings against a schema module, `tdom.intrinsics`, in which each tag is a function taking keyword arguments typed by a TypedDict. `spike/tdom-intrinsics` has since gained 18 more commits that `spike/tdom-css` does not contain.
+**Base.** The branch was cut from `spike/tdom-intrinsics` at `dd25880867`. That earlier spike checks plain HTML elements in tdom t-strings against a schema module, `tdom.intrinsics`, in which each tag is a function taking keyword arguments typed by a TypedDict. `spike/tdom-intrinsics` has since gained 19 more commits that `spike/tdom-css` does not contain, the last of which adds that spike's record.
 
-**Scope.** The checker covers only the `style` attribute of plain (non-component) elements, in modules that import tdom. It does not check:
+**Later integration.** A local `integration` branch ports this spike onto the newer generated element schema and plain-element checker. The generated CSS block is inserted into that schema, and the global `style` type accepts `CSSProperties`. In balanced markup, a `style` whose text or keys are known statically is checked as CSS on any plain element, before the element's own schema call. The results in section 4 were measured on `spike/tdom-css` and were not re-measured on `integration`.
+
+**Scope.** In modules that import tdom, the checker covers the `style` attribute of plain (non-component) elements, and on this branch only of elements that have a usable function in the schema: an element with no schema entry gets no CSS check. The `integration` port lifts that restriction for a `style` known statically. Neither version checks:
 - the contents of a `<style>` element, which the HTML scanner skips as raw text;
 - `class=` values;
 - `style` passed to a component, which is typed as a plain `str` because tdom turns a component's style mapping into a string.
 
-**Activation.** The checker is inert unless `tdom.intrinsics` declares a `css_properties` function. The published tdom 0.1.20 has no `tdom.intrinsics` module at all, so the generated schema file (section 2.4) is copied by hand into an installed tdom package. Runs need Python 3.14 (for t-strings) and a `--python-interpreter-path` that points at the interpreter with that install. `css_vocabulary` is optional: without it, only names, unknown units and numbers are checked.
+**Activation.** The checker is inert unless `tdom.intrinsics` declares a `css_properties` function. The published tdom 0.1.20 has no `tdom.intrinsics` module at all, so the generated schema file (section 2.4) is copied by hand into an installed tdom package. Runs need Python 3.14 (for t-strings) and a `--python-interpreter-path` that points at the interpreter with that install. `css_vocabulary` is optional. Without it, property names, unknown units, bare numbers and Python-type problems (a `bool`, or `None` inside CSS text) are still checked, but keywords are not validated, a known unit is not checked against the property's kinds, and unit advice defaults to `px`.
 
 **Where it hooks in.** `pyrefly/lib/alt/tdom.rs` scans each t-string into HTML atoms. On a plain element, a `style` attribute written as text in the tag becomes its own CSS value variant that keeps the raw atoms and their source ranges. The element check hands `style` to the CSS module first. If that module cannot see the value statically, the value falls back to the schema's declared `style` type, like any other attribute. Helpers that turn string literals, f-strings and tag text into ranged atoms were added to `tdom.rs` and are shared.
 
@@ -276,7 +278,7 @@ All of these used a single small, fast language model, at one sampling run each,
 | On freshly written components, the checker found 1 real CSS mistake and 0 CSS false positives | Measured | Two files holding 30 components (15 using style dicts, 15 using style strings). The mistake: a variable typed `"center" | "flex-start"` fed to `text-align`, caught through the literal union type. |
 | A manual read-through found no CSS mistakes the checker missed | Verified (by reading) | Same 30 components. A single reader, not an exhaustive audit. |
 | A port of 8 React components written with camelCase style keys and bare numbers came out correct: 0 errors, and 0 mistakes on reading | Measured | 8 components. The prompt explained tdom's dict form. React habits did not carry over. |
-| Small models make few CSS mistakes when writing fresh code. The checker's value lies in rare slips and in the fix loop. | Inferred | From the rows above; small n |
+| The sampled model made few CSS mistakes in this small fresh-code run. In this sample, the checker's value lay in one rare slip and in the fix loop. | Inferred | From the rows above; small n |
 | Fix loop: given only the 15 error lines from the corpus, the model fixed all 15 correctly in one pass, and a re-check reported 0 errors | Measured | n = 15, one pass, one run. Each diff was inspected and every fix was semantically right. |
 | The old bool message ("Use `None` to omit the property") pointed at a wrong fix. The model reasoned past it. | Measured (one instance) | Led to `35f9de9d24`. The new message was not re-tested with the model. |
 | With the `basic` preset, the two files of fresh components show 0 errors | Measured | The 30 components only; the React port was not run under `basic`. The new kinds are not in `basic`. |
@@ -307,7 +309,7 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 | The same run found the reverse gap: in 29 properties (43 items), the vocabulary has a kind marker whose lone sample css-tree rejects. Examples: `box-shadow` and `text-shadow` with a lone length, `rotate` with a lone number, and `font` with six kinds. | Measured | Kinds were unchanged by the later fixes. Consequence: the checker lets a lone length through for `box-shadow`, and the message "Valid values include: `none`, or a length" for `box-shadow` still names an incomplete value. |
 | Keyword sets agree, except `text-autospace` (mdn-data lacks its `<autospace>` type, so that property is left open), `path-length` (css-tree lists `0`), and the 9 deliberate extras over 5 properties | Measured | Function arguments excluded. The tenth hand-added keyword, `word-break: break-word`, is not an extra because mdn-data already has it. |
 | In 64 properties the "Valid values include" list contained keywords that are not complete values alone (797 keywords). The worst were `box-shadow`, `text-shadow` and `scrollbar-color`, each listing about 190 color names. | Measured | Before `1984a06f7b` |
-| After the fix, the fragment marking agrees with css-tree except `container` (css-tree accepts `size` as a container name) | Measured | After `1984a06f7b` |
+| After the fix, the fragment marking agrees with css-tree except for `container` (css-tree accepts `size` as a container name) and the nine deliberate extra keywords, which css-tree rejects alone because its grammars lack them | Measured | After `1984a06f7b` |
 | `CSSProperties` number types are unchanged by the fragment and comma fixes | Verified | Diff of the regenerated schema |
 
 ### 4.6 Speed
@@ -372,7 +374,7 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 - A held-out fix-loop benchmark on code the checker was not tuned against, and comparisons between message wordings.
 - The evaluation size the review recommended (section 4.3): 50 to 100 components, two or three models, a real-page set, and precision and recall per mistake class.
 - Fine-tuning. Section 7 covers the assessment.
-- Rebasing onto the 18 later commits of `spike/tdom-intrinsics`.
+- Rebasing `spike/tdom-css` itself. The CSS work was instead ported by hand onto the newer intrinsics line on the local `integration` branch.
 
 **Not verified**
 - Speed after round 2, and any timing with a release build after round 1.
@@ -403,11 +405,11 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 - Decide the preset question first. Satyrn Canvas should make sure its agent loop runs with the CSS kinds enabled, whatever upstream decides.
 - Replace the hand-tuned corpus as the main measure with a held-out set and a grammar-driven fuzzer. Keep the corpus as a regression test, and make its runner compare message text as well as (line, kind).
 - Add a color kind marker and deprecation hints.
-- Rebase onto the current intrinsics work before building further.
+- Build further work on the `integration` port rather than repeating the port from this spike's old base.
 - Plan the `class=` and `.css` symbol-source work as its own spike if Satyrn Canvas agents style through classes.
 
 **Skip, or defer**
-- Fine-tuning a model on grammar-generated data. It is feasible, since every example could be verified by css-tree, tdom rendering and the checker, and mdn-data is CC0. But the evidence says the bottleneck is visibility (the preset) and not the model's CSS knowledge. Grammar-sampled values also look unnatural. Use the generator for fuzzing and benchmarking first, and fine-tune only if a target model fails that benchmark.
+- Fine-tuning a model on grammar-generated data. It is feasible, since every example could be verified by css-tree, tdom rendering and the checker, and mdn-data is CC0. But in this one-model sample the visible blocker was that the `basic` preset hid the diagnostics; the run does not show that CSS knowledge is not a bottleneck for other models. Grammar-sampled values also look unnatural. Use the generator for fuzzing and benchmarking first, and fine-tune only if a target model fails that benchmark.
 - Linting `.css` files for their own sake. Biome, Stylelint and csskit already do it. If `.css` files come in, treat them as a symbol source for templates.
 - MPL-2.0 Rust dependencies, unless the fork's licensing allows them. biome_css_parser, raffia and swc_css_parser are permissive syntax-only options.
 

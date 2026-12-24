@@ -13,7 +13,7 @@ The work ran on 2026-12-21, from about 02:17 to 05:54 UTC, plus a short follow-u
 - the files on the branch, chiefly `tdom-spike/INTRINSICS.md`, `pyrefly/lib/alt/tdom.rs` and the test files;
 - the proposal `reports/HTML schema for tdom intrinsic tags.md` and four research notes under `research_notes/HTML schema for tdom intrinsic tags/`. Both folders are untracked and live only on disk in the main checkout.
 
-The branch HEAD, `94d17d9fd7`, is the commit the final report names, so the branch and the last report describe the same state. Where a number in the working record and the branch disagree, the branch is used and the difference is stated where the number appears.
+The implementation HEAD, `94d17d9fd7`, is the commit the final report names, so the code and the last report describe the same state. The branch HEAD after it adds only this record. Where a number in the working record and the branch disagree, the branch is used and the difference is stated where the number appears.
 
 For this record, these checks were re-run read-only:
 
@@ -81,8 +81,8 @@ The `tdom` base branch was being reworked by separate, parallel work while the s
 
 | Branch | Base | Content |
 |---|---|---|
-| `spike/tdom-intrinsics-v1` | `f9be0d15ad` (the older `tdom` history, now on `tdom-pre-recut`) | Round 1. `c93cb60ffd`: the checker. `dd25880867`: a hand-written 19-tag schema, demo and write-up. |
-| `spike/tdom-intrinsics-v2` | `613be20ab0` (`tdom` after its squash) | Round 2. The round 1 work rebased with the base's `:callback`, comment and class-merging work. Then `8776b964db`, `a3766d8c67`, `281c1f628f`, `948d881e4b` and `60fd4cb0d3`: required attributes, spreads, tag-named errors, a generated ARIA vocabulary and the role-overload experiment. |
+| `spike/tdom-intrinsics-v1` | `9e6bbf2616` (the older `tdom` history, on `tdom-pre-recut`) | Round 1. `ee9f79af13`: the checker. `a0f4c2e8fe`: a hand-written 19-tag schema, demo and write-up. |
+| `spike/tdom-intrinsics-v2` | `4343b933a4` (`tdom` after its squash, before the branch history was rewritten; the same content on today's `tdom` is `613be20ab0`) | Round 2. The round 1 work rebased with the base's `:callback`, comment and class-merging work. Then `8776b964db`, `a3766d8c67`, `281c1f628f`, `948d881e4b` and `60fd4cb0d3`: required attributes, spreads, tag-named errors, a generated ARIA vocabulary and the role-overload experiment. |
 | `spike/tdom-intrinsics` | `cf0834e550` | Round 3: a fresh port onto the current base, then the review fixes and the next round. |
 
 Between `613be20ab0` and `cf0834e550`, `tdom` gained four commits. Two of them, `46272e492a` and `cf0834e550`, are docs-only.
@@ -120,7 +120,7 @@ All of this lives in `pyrefly/lib/alt/tdom.rs`. Its module documentation states 
 - *Names.* On an element, an attribute name is lowercased but keeps its hyphens, so `aria-label` matches a schema key. Components keep the base's snake-case rules.
 - *Literal values.* On an element, literal text is ASCII-lowercased before checking, because HTML matches enumerated values ignoring ASCII case and the schema spells them in lowercase. A free-text attribute accepts the text either way.
 - *Partial values.* Text that contains an interpolation or a `&` character reference is just `str`.
-- *Special names.* On an element, `class`, `style`, `data` and `aria` are ordinary keywords typed by the schema. Components keep the base's collapsing of these names.
+- *Special names.* On an element, `class`, `style`, `data` and `aria` are ordinary keywords typed by the schema. Components keep the base's collapsing of these names. The later CSS work, combined with this spike on the `integration` branch, checks a plain element's `style` as CSS first when its text or keys are known statically; any other `style` value still falls back to the schema, whose `style` type there also accepts `CSSProperties`.
 
 **Balance gating.** While scanning, the parser tracks open tags. A start tag that is neither void nor self-closing must be closed, innermost first, by an end tag with its name, or by `</{...}>` for a component. Elements are checked only in a t-string whose tags balance this way. tdom's parser rejects an unbalanced template, so such a string can never render, and skipping it hides no real error. This keeps non-HTML text such as `t"x <a AND {n}> 3"` from being treated as markup. Components are not gated this way; they keep the base's rule that a `<` before a non-callable value is text.
 
@@ -265,53 +265,53 @@ All rows assume a module that imports tdom, the generated schema installed as `t
 
 | Template | Expected diagnostic |
 |---|---|
-| `t'<a hreff="/x">'` | `unknown-html-attribute`: Unknown attribute `hreff` on `<a>`, underlining the name. |
-| `t'<a hreff={missing}>'` | `unknown-html-attribute` for `hreff`, and the value is still inferred, so `missing` is also reported as an unknown name. (test) |
-| `t'<div aria-lable="x">'` | `unknown-html-attribute` for `aria-lable`. |
-| `t'<div href="/x">'` | `unknown-html-attribute`: `href` is not declared on `div`. |
-| `t'<a data-id="7" hx-get="/h" @click="f" _="on click">'` | No error: framework names are not checked. |
+| `t'<a hreff="/x">x</a>'` | `unknown-html-attribute`: Unknown attribute `hreff` on `<a>`, underlining the name. |
+| `t'<a hreff={missing}>x</a>'` | `unknown-html-attribute` for `hreff`, and the value is still inferred, so `missing` is also reported as an unknown name. (test) |
+| `t'<div aria-lable="x">x</div>'` | `unknown-html-attribute` for `aria-lable`. |
+| `t'<div href="/x">x</div>'` | `unknown-html-attribute`: `href` is not declared on `div`. |
+| `t'<a data-id="7" hx-get="/h" @click="f" _="on click">x</a>'` | No error: framework names are not checked. |
 | `t'<A HREF={123}>x</A>'` | Checked as `a` with `href`: `int` is not assignable to `href`. (test) |
-| `t'<form method="put">'` | `bad-argument-type`: `Literal['put']` is not assignable to `method`, whose type lists dialog, get, post, `False` and `None`, "in `<form>`". |
-| `t'<form method="POST">'` | No error: literal text is compared ignoring ASCII case. |
+| `t'<form method="put">x</form>'` | `bad-argument-type`: `Literal['put']` is not assignable to `method`, whose type lists dialog, get, post, `False` and `None`, "in `<form>`". |
+| `t'<form method="POST">x</form>'` | No error: literal text is compared ignoring ASCII case. |
 | `t'<input type="emial" />'` | `bad-argument-type`: "`emial` is not a valid `type` on `<input>`", with details "Did you mean `email`?" and "`type` takes one of 22 keywords, such as …". |
 | `t'<input type="EMIAL">'` | The message shows the lowercased text, `emial`. (test) |
-| `t'<div role="buton">'` | `bad-argument-type`: "`buton` is not a valid `role` on `<div>`", with "Did you mean `button`?". |
-| `t'<div aria-live="loud">'` | `bad-argument-type` with the standard message, which lists all three values. Inferred from the eight-literal rule; the demo records only the kind. |
-| `t'<a href={flag}>'` with `flag: bool` | `bad-argument-type`: `href` takes `str` only, so `True` is not allowed. |
-| `t'<button aria-expanded={expanded}>'` with `expanded: bool` | `bad-argument-type`: ARIA true/false attributes take the strings. |
-| `t'<a aria-current={"page" if here else False}>'` | No error: `False` omits the attribute. |
-| `t'<div class={42}>'` | `bad-argument-type`. tdom also raises. |
+| `t'<div role="buton">x</div>'` | `bad-argument-type`: "`buton` is not a valid `role` on `<div>`", with "Did you mean `button`?". |
+| `t'<div aria-live="loud">x</div>'` | `bad-argument-type` with the standard message, which lists all three values. Inferred from the eight-literal rule; the demo records only the kind. |
+| `t'<a href={flag}>x</a>'` with `flag: bool` | `bad-argument-type`: `href` takes `str` only, so `True` is not allowed. |
+| `t'<button aria-expanded={expanded}>x</button>'` with `expanded: bool` | `bad-argument-type`: ARIA true/false attributes take the strings. |
+| `t'<a aria-current={"page" if here else False}>x</a>'` | No error: `False` omits the attribute. |
+| `t'<div class={42}>x</div>'` | `bad-argument-type`. tdom also raises. |
 | `t'<img src={src} />'` | `missing-argument`: Missing argument `alt` in `<img>`. |
 | `t'<img src={src} alt>'` | No error: a bare `alt` marks a decorative image. |
 | `t'<img src={src} alt={None} />'` | `bad-argument-type`: a required attribute does not accept `None`. |
 | `t'<img src="a.png" {none}>'` with a spread that is always `None` | `missing-argument` for `alt`: the spread passes nothing. (test) |
 | `t'<input disabled="disabled" required="">'` | No error. |
-| `t'<del title={1}>'` | Checked through `del_`: `int` is not assignable to `title`. (test) |
-| `t'<button {s}>'` with `s: str` | `bad-unpacking`: "Expected argument after ** to be a mapping, got: … in `<button>`". tdom raises too. |
-| `attrs = {"href": 1}`, then `t'<a {attrs}>'` | `bad-argument-type`: a dict literal is checked key by key, so `int` is not assignable to `href`. (test) |
-| `t'<a {m}>'` with `m: dict[str, int]` | No error: an opaque mapping. (test) |
-| `t'<a {attrs} href="y">'` with a `TypedDict` spread that has `href` | No error: the written attribute overrides the spread's key. |
+| `t'<del title={1}>x</del>'` | Checked through `del_`: `int` is not assignable to `title`. (test) |
+| `t'<button {s}>x</button>'` with `s: str` | `bad-unpacking`: "Expected argument after ** to be a mapping, got: … in `<button>`". tdom raises too. |
+| `attrs = {"href": 1}`, then `t'<a {attrs}>x</a>'` | `bad-argument-type`: a dict literal is checked key by key, so `int` is not assignable to `href`. (test) |
+| `t'<a {m}>x</a>'` with `m: dict[str, int]` | No error: an opaque mapping. (test) |
+| `t'<a {attrs} href="y">x</a>'` with a `TypedDict` spread that has `href` | No error: the written attribute overrides the spread's key. |
 | `t'<img {attrs}>'` with `attrs: dict[str, str]` | No error: an opaque mapping may supply `alt`. |
 | `t'<img class="a" class="b" src="x" alt="">'` | No error: repeats are checked apart and do not hide required attributes. |
-| `t'<a href="/x" href={1}>'` | The repeat is still type-checked: `Literal[1]` is not assignable to `href`. (test) |
+| `t'<a href="/x" href={1}>x</a>'` | The repeat is still type-checked: `Literal[1]` is not assignable to `href`. (test) |
 | `t'<input disabled={is_off:callback}>'` with `is_off` returning `bool` | No error: tdom calls the value and passes the result. (test) |
-| `t'<a href={label:callback}>'` with `label` returning `int` | `bad-argument-type`: `int` is not assignable to `href`. (test) |
-| `t'<a href={42:callback}>'` | "Expected a callable, got `Literal[42]`". (test) |
+| `t'<a href={label:callback}>x</a>'` with `label` returning `int` | `bad-argument-type`: `int` is not assignable to `href`. (test) |
+| `t'<a href={42:callback}>x</a>'` | "Expected a callable, got `Literal[42]`". (test) |
 | `t'<div role="checkbox" tabindex="0">Remember me</div>'` | `missing-argument`: Missing argument `aria-checked` in role `checkbox`. |
-| `t'<div role="CheckBox">'` | Checked as `checkbox`: Missing argument `aria-checked` in role `checkbox`. (test) |
+| `t'<div role="CheckBox">x</div>'` | Checked as `checkbox`: Missing argument `aria-checked` in role `checkbox`. (test) |
 | `t'<span role="generic" aria-label="Note">x</span>'` | `unknown-html-attribute`: Attribute `aria-label` is not supported by role `generic`. |
-| `t'<div role="checkbox" aria-checked="false" aria-pressed="false">'` | `unknown-html-attribute` for `aria-pressed` against role `checkbox`. |
+| `t'<div role="checkbox" aria-checked="false" aria-pressed="false">x</div>'` | `unknown-html-attribute` for `aria-pressed` against role `checkbox`. |
 | `t'<input type="checkbox" role="switch">'` | No error: the checkbox natively supplies `aria-checked`. |
 | `t'<input type="text" role="switch">'` | Also no error, because native states are listed per element without conditions. Inferred. |
-| `t'<div role={r} aria-checked="true">'` | Only the role's type is checked; there is no role call. |
+| `t'<div role={r} aria-checked="true">x</div>'` | Only the role's type is checked; there is no role call. |
 | An overloaded schema function, as in the role-overload probe | "No matching overload found for `<section>`". (test) |
-| `t'<my-widget foo="1">'` or SVG content | No error: no schema entry means not checked. |
+| `t'<my-widget foo="1">x</my-widget>'` or SVG content | No error: no schema entry means not checked. |
 | A comment such as `<!-- <a hreff="x"> -->` | No error: tags inside comments are ignored. (test) |
 | `<script>` content such as `if (a <b)` | No error: raw-text content is ignored. Tags after the end tag are still checked. (test) |
 | `t'<a hreff="x">'` alone, unclosed | No error: the t-string does not balance, so it is not markup. (test) |
 | `t"x <a AND {n}> 3"` | No error: the tags do not balance, so the string is text. |
 | `t"expected <img {n}> got"` with `n: int` | Known gap: still checked as HTML. From the code, expect a missing `alt` and a `bad-unpacking`. Inferred; not run in its current form. |
-| `t'<a hreff="x">'` in a module that never imports tdom | Nothing, because of the import gate. |
+| `t'<a hreff="x">x</a>'` in a module that never imports tdom | Nothing, because of the import gate. |
 | Any of the above with no `tdom.intrinsics` module | Nothing for elements; components are still checked. |
 
 ## 4. Decisions
@@ -561,7 +561,7 @@ Method: the owner's projects were copied to a scratch area, leaving the original
 | Record | What to check there |
 |---|---|
 | Commits `a5e0305252` to `94d17d9fd7` on `spike/tdom-intrinsics` | The final checker, schema, generators, fixes and write-up. Commit messages explain each reason. |
-| `spike/tdom-intrinsics-v1` (`c93cb60ffd`, `dd25880867`) | Round 1, including the tdom 0.1.20 runtime findings in its `INTRINSICS.md`. |
+| `spike/tdom-intrinsics-v1` (`ee9f79af13`, `a0f4c2e8fe`) | Round 1, including the tdom 0.1.20 runtime findings in its `INTRINSICS.md`. |
 | `spike/tdom-intrinsics-v2` (`8776b964db` to `60fd4cb0d3`) | Round 2, including the role-overload experiment and its verdict. |
 | `tdom-spike/INTRINSICS.md` | The final write-up: how it works, schema rules, results, policy, gaps, next steps and reproduction. Its demo count (17) is off by one; see 5.2. |
 | `pyrefly/lib/alt/tdom.rs` module documentation | The checker's invariants, including the element and role paths. |

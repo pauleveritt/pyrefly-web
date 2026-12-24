@@ -23,9 +23,9 @@ A second goal came later. The owner wanted a small audience to use the checker b
 
 **Why it matters to Satyrn Canvas.** Canvas renders its whole UI in Python with tdom, inside an ACP agent process, and shows it in a WKWebView shell. Agents, including small local models, write and edit those tdom components, panels for example. Three findings bear directly on that:
 
-- **A component mistake becomes a check-time error, not a broken page.** A wrong prop type, a missing prop or a misspelled attribute is reported before render, at the attribute that caused it, in the same wording as any Python call error. A tool loop can feed that back to a model.
+- **A component mistake becomes a check-time error, not a broken page.** A wrong prop type or a misspelled attribute is reported before render, at the offending value or name, and a missing prop at the component callee, in the same wording as any Python call error. A tool loop can feed that back to a model.
 - **Pyrefly's default preset hides most of these errors.** In a project with no Pyrefly configuration file, Pyrefly runs a minimal preset called `basic`. It reports unknown attributes, but not missing or wrongly typed ones. Canvas must give its projects a configuration, or pass a preset explicitly, or agents will never see most component errors. See 4.3.
-- **The checker only runs in modules that import tdom.** A component module that never imports tdom, which is common, is not checked. See 6.
+- **The checker only runs in modules that import tdom.** A component module that never imports tdom is not checked. See 6.
 
 ## 2. What was built
 
@@ -42,7 +42,7 @@ The branch is cut from `origin/main` at `6f9b1a4406`, after `main` was fast-forw
 | `ed213ff588` | Rename safety; tdom's naming, format-spec and parsing rules. |
 | `cf0834e550` | Docs: non-HTML t-strings and overloaded components. |
 
-Against `main`, the branch changes 12 files, adding 2,061 lines and removing 5. The older working history, 12 commits in small steps, is kept on the local branch `tdom-pre-recut`. The branch started from a feature written months earlier on another local branch. That code no longer compiled against current upstream and was ported to new API names, with no change in behavior. Three unrelated features from that older branch were deliberately left out: an overlay-check command, cross-reference export data and an `assert_never` error code. None of them is needed for tdom.
+Against `main`, the branch changes 12 files, adding 2,061 lines and removing 5. The older working history, 17 commits in small steps, is kept on the local branch `tdom-pre-recut`. The branch started from a feature written months earlier on another local branch. That code no longer compiled against current upstream and was ported to new API names, with no change in behavior. Three unrelated features from that older branch were deliberately left out: an overlay-check command, cross-reference export data and an `assert_never` error code. None of them is needed for tdom.
 
 **Where the pieces live:**
 
@@ -135,6 +135,8 @@ Permissions are read-only, except for the release job. Checkouts do not keep cre
 
 **Install.** Users install with `uv tool install pyrefly-web --no-index --find-links` and the release's `expanded_assets` page URL. The installer picks the wheel for the platform.
 
+**Publishing.** The fork is public at `github.com/pauleveritt/pyrefly-web`, with `web` as its default branch, so its front page shows the unofficial notice. Only `main` and `web` are pushed; `tdom`, the spikes and `integration` stay local. Of upstream's workflows, only the release workflow is registered on the fork; the others run only on pushes to `main`, pull requests or schedules, and a fork runs no schedules by default. The tag `web-v1.6.0.dev5+web.1` points at `d0470ecd91`, and its run built all five wheels, passed every smoke test and created the prerelease "pyrefly-web 1.6.0.dev5+web.1 (unofficial)" with the five wheels attached. The commit IDs in this record are those of the published history.
+
 **The README notice** says:
 
 - the build is unofficial, what it adds, and where to report problems;
@@ -198,7 +200,7 @@ The 15 tdom-repository errors break down as follows:
 - a genuine annotation bug in tdom's `processor_test.py`, near line 1953, where `**kws` is annotated as a `dict`;
 - a correct float-versus-int report;
 - `provided_attrs` extension-hook cases, as expected under decision 8;
-- three errors not related to components: a `super` call, an unsafe-overlap report and an `isinstance` call outside any t-string.
+- four errors not related to components: a `super` call, two unsafe-overlap reports and an `isinstance` call outside any t-string.
 
 Fixes along the way removed two reports. One was a real false positive on non-HTML text in `parser_utils_test`. The other was tdom's own deliberate test of a non-callable component, removed by decision 13.
 
@@ -238,8 +240,10 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 | The smoke test fails against official Pyrefly from PyPI: the version check fails, and the tdom check reports 0 errors. It passes 4 of 4 against the built wheel. | verified | n = 1 each |
 | The documented install command with `--no-index`, pointed at a local folder of wheels, installs a working `pyrefly`. | verified | n = 1, isolated tool folder |
 | The release workflow passes actionlint with shellcheck. A deliberately broken copy is rejected. | verified | n = 1 each |
-| GitHub keeps `+` in release file names. Tag URLs containing `+` resolve. uv and pip both read an `expanded_assets` page. | verified on other projects' public releases | n = 1 project each; not yet on a pyrefly-web release |
-| Linux, Windows and macOS x86-64 wheels build and pass the smoke test. | inferred | the workflow has never run |
+| GitHub keeps `+` in release file names. Tag URLs containing `+` resolve. uv and pip both read an `expanded_assets` page. | verified | on other projects' releases, then on the pyrefly-web release |
+| All five wheels build and pass the smoke test on their own runner: macOS arm64 and x86-64, Linux x86-64 and aarch64, Windows x86-64. | verified | n = 1 release run |
+| The macOS x86-64 build is by far the slowest job. | measured | n = 1; still building about 26 minutes after it started, when the other four had finished |
+| Installing from the published release works with both installers: `uv tool install` with `--no-index --find-links`, and `pip install` with the same two options in a Python 3.14 virtual environment. The pip install passes the smoke test 4 of 4, and the uv-installed `pyrefly` reports the missing `title` of a component. | verified | n = 1 each, macOS arm64 |
 
 ### 4.5 Upstream context, as searched at the time
 
@@ -276,15 +280,8 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 
 **Not done:**
 
-- *The fork is not published.* Plan Task 4 is pending and needs the owner's go-ahead at each step:
-  - create the GitHub fork;
-  - push `web` and `tdom`;
-  - make `web` the default branch;
-  - enable Actions, and disable the upstream workflows that cannot work in a fork;
-  - push the first tag, `web-v1.6.0.dev5+web.1`;
-  - confirm the install with both uv and pip.
 - *Nothing has gone upstream.* No issue or PR is open, and the drafts still need the owner's own wording.
-- *The mypy_primer result is unknown,* because CI has never run.
+- *The mypy_primer result is unknown,* because upstream CI has never run on this work. The fork's release workflow is separate and does not run it.
 - *An "extract into tdom component" refactoring was sketched but not built.* Pyrefly has about 22 refactorings and about 17 quick fixes, and none of them works inside f-strings or t-strings. The sketch:
   - accept only a complete HTML fragment;
   - reuse extract-function's parameter selection;
@@ -318,16 +315,16 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 
 **Not verified:**
 
-- Windows execution of anything.
-- Linux.
-- Every wheel except macOS arm64.
+- Running the checker on Windows or Linux beyond the release workflow's smoke test, and installing any wheel other than macOS arm64 from the release.
 - Editor features beyond hover, go-to-definition and find-references.
-- Attribute and tag names have no hover, definition or rename at all.
+- Editor support inside tags is partial. Hover and go-to-definition work on component callees, and hover on an attribute name showed `Template`. Exact-range attribute names are indexed for find-references and rename; escaped names and the synthesized `children` are deliberately not. Semantic tokens, inlay hints, signature help and completion inside tags were not exercised.
 
 **Related work elsewhere in the same checkout, not part of this record.** Two spike branches extend the checker:
 
 - `spike/tdom-intrinsics`: plain-HTML element and ARIA checking from generated schemas. It is based on `tdom` at `cf0834e550`.
-- `spike/tdom-css`: CSS checking. It is based on the older `main` and carries older copies of the tdom files, so combining it with the others needs a rebase first.
+- `spike/tdom-css`: CSS checking. It is based on the older `main` and carries older copies of the tdom files.
+
+A local `integration` branch combines `web` with both spikes. The CSS checker was ported by hand onto the newer parsed-tag model there, and recorded as a merge so that later CSS commits merge cleanly. Whether `integration` becomes what pyrefly-web releases is undecided.
 
 ## 7. What a rebuild should keep, change or skip (suggestions)
 
@@ -361,7 +358,7 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 |---|---|
 | Commits `5a45caefcd`, `613be20ab0`, `f0b8def0cc`, `46272e492a`, `ed213ff588`, `cf0834e550` on `tdom` | Checker, tests and docs. Commit messages explain the reasons. |
 | Commits `b525fa1c4c`, `cb90f7d4a0`, `a8e96ad813`, `3934d469c1` on `web` | Packaging, workflow, README, `--no-index`. |
-| Branch `tdom-pre-recut` | The earlier 12-step history, including the first error-span fix and the parsed-tag refactor. |
+| Branch `tdom-pre-recut` | The earlier 17-step history, including the first error-span fix and the parsed-tag refactor. |
 | `pyrefly/lib/alt/tdom.rs` module documentation | The checker's invariants, stated in four points. |
 | `pyrefly/lib/test/tdom_components.rs` | 81 tests, including bug-marked gaps and a find-references test. |
 | `website/docs/tdom.mdx` | User-facing rules and Limitations. |
