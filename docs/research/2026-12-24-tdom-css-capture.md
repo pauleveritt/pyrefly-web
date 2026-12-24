@@ -59,7 +59,7 @@ The owner stated the purpose: **help agents running on small models write good C
 
 ### 2.3 The checker in Pyrefly
 
-**Base.** The branch was cut from `spike/tdom-intrinsics` at `a0f4c2e8fe`. That earlier spike checks plain HTML elements in tdom t-strings against a schema module, `tdom.intrinsics`, in which each tag is a function taking keyword arguments typed by a TypedDict. `spike/tdom-intrinsics` has since gained 18 more commits that `spike/tdom-css` does not contain.
+**Base.** The branch was cut from `spike/tdom-intrinsics` at `dd25880867`. That earlier spike checks plain HTML elements in tdom t-strings against a schema module, `tdom.intrinsics`, in which each tag is a function taking keyword arguments typed by a TypedDict. `spike/tdom-intrinsics` has since gained 18 more commits that `spike/tdom-css` does not contain.
 
 **Scope.** The checker covers only the `style` attribute of plain (non-component) elements, in modules that import tdom. It does not check:
 - the contents of a `<style>` element, which the HTML scanner skips as raw text;
@@ -173,7 +173,7 @@ The schema has two TypedDicts, both keyed by kebab-case property name. Each is d
 - **Function arguments contribute nothing.** Neither keywords nor kinds inside a function call in a grammar reach the vocabulary.
 - **Leaf types.** The ten kind types map to kind markers. A leaf type that mdn-data names but does not define becomes the open-identifier marker, except `url`, `hex-color` and `dashed-ident`, which add nothing. `<x>` and `<y>` are treated as numbers; without that, `cursor` would be open and `cursor: hand` would pass.
 - **Named colors** come from expanding mdn-data's color grammar, so color properties carry the full list of named colors. That is why `color: redd` is caught and gets `red` as a suggestion.
-- **"Complete alone"** decides both the `+` fragment marker and the lone-number rule for `CSSProperties`. A term is complete alone if it is any branch of an alternation or of `||`. In juxtaposition or `&&`, a term counts only if every other term is optional. Nothing with a minimum repeat above one counts. A comma next to an omitted optional component is treated as omitted too (this is the comma fix from `1f50730d04`).
+- **"Complete alone"** decides both the `+` fragment marker and the lone-number rule for `CSSProperties`. A term is complete alone if it is any branch of an alternation or of `||`. In juxtaposition or `&&`, a term counts only if every other term is optional. Nothing with a minimum repeat above one counts. A comma next to an omitted optional component is treated as omitted too (this is the comma fix from `1984a06f7b`).
 - **`display` is forced to `str | None`** in `CSSProperties`. Its two-keyword combinations such as `inline flex` are left to the vocabulary check.
 - **Obsolete properties are kept.**
 - **A hand list adds keywords** that browsers accept but mdn-data may lack. It has 10 entries over 6 properties: `appearance: base-select`; `overlay` for `overflow`, `overflow-x` and `overflow-y`; `word-break: break-word`; and five legacy `writing-mode` values. The `word-break` entry is redundant, because mdn-data 2.39.0 already lists `break-word`. So 9 entries over 5 properties actually add something.
@@ -192,15 +192,15 @@ The schema's `style` type itself is a string, or `CSSProperties`, or a mapping f
 
 | Commit | Date | What |
 |---|---|---|
-| `a7385de002` | 2026-12-20 | Check CSS in `style` of plain elements. First `CSSProperties`, two error kinds. |
-| `dd24b2457e` | 2026-12-20 | Quiet four false positives. Shorten keyword errors. |
-| `4773d57846` | 2026-12-20 | Generated `CSSProperties`, corpus, round-1 findings, t-linter comparison. |
-| `94024554f2` | 2026-12-21 | Round 2 rebuild: `CSSVocabulary`, token-by-token checking, own module, ranged atoms. |
-| `b665799c40` | 2026-12-21 | Bool message names a real keyword. Corpus comment corrected. |
-| `bae364fa8b` | 2026-12-21 | Round-2 findings written into `CSS.md`. |
-| `1f50730d04` | 2026-12-21 | Only complete values are listed. css-tree cross-check script. Comma fix in the generator. |
+| `a2899c52ce` | 2026-12-20 | Check CSS in `style` of plain elements. First `CSSProperties`, two error kinds. |
+| `799b0eab68` | 2026-12-20 | Quiet four false positives. Shorten keyword errors. |
+| `acd5b51ae5` | 2026-12-20 | Generated `CSSProperties`, corpus, round-1 findings, t-linter comparison. |
+| `87a1f37276` | 2026-12-21 | Round 2 rebuild: `CSSVocabulary`, token-by-token checking, own module, ranged atoms. |
+| `35f9de9d24` | 2026-12-21 | Bool message names a real keyword. Corpus comment corrected. |
+| `2bb13ecd71` | 2026-12-21 | Round-2 findings written into `CSS.md`. |
+| `1984a06f7b` | 2026-12-21 | Only complete values are listed. css-tree cross-check script. Comma fix in the generator. |
 
-Across `a0f4c2e8fe..1f50730d04`, 15 files changed, with 3,618 insertions and 49 deletions. About 1,360 of the insertions are the generated schema.
+Across `dd25880867..1984a06f7b`, 15 files changed, with 3,618 insertions and 49 deletions. About 1,360 of the insertions are the generated schema.
 
 ---
 
@@ -239,12 +239,12 @@ Labels: **measured** means a number taken from a run; **verified** means checked
 
 ### 4.1 Planted-mistake corpus (`tdom-spike/css_demo.py`)
 
-The same corpus was used in both rounds: 14 marked lines holding 15 mistakes. Between `4773d57846` and `1f50730d04` only a comment changed. (`tdom-spike/CSS.md` says `widht` "is now a planted case" in round 2. That phrase is misleading: the `widht` line was in round 1, as one of the two misses.)
+The same corpus was used in both rounds: 14 marked lines holding 15 mistakes. Between `acd5b51ae5` and `1984a06f7b` only a comment changed. (`tdom-spike/CSS.md` says `widht` "is now a planted case" in round 2. That phrase is misleading: the `widht` line was in round 1, as one of the two misses.)
 
 | Claim | Label | n and conditions |
 |---|---|---|
-| Round 1 caught 12 of 14 marked lines (13 of 15 errors), with 0 false positives after fixes | Measured (reconstructed) | The first run had 4 false positives, fixed in `dd24b2457e`. Misses: `widht: {w}px` (text with interpolation holes), and `align-items: centre`. |
-| Round 2 caught all 14 marked lines (15 errors), with 0 false positives | Measured | Pyrefly printed 15 errors. Re-run after `1f50730d04` with the same result. |
+| Round 1 caught 12 of 14 marked lines (13 of 15 errors), with 0 false positives after fixes | Measured (reconstructed) | The first run had 4 false positives, fixed in `799b0eab68`. Misses: `widht: {w}px` (text with interpolation holes), and `align-items: centre`. |
+| Round 2 caught all 14 marked lines (15 errors), with 0 false positives | Measured | Pyrefly printed 15 errors. Re-run after `1984a06f7b` with the same result. |
 | "0 false positives" means no reported (line, kind) pair outside the expectations | Verified | `check_demo.py` compares only (line, kind) sets, so a wrong message, a wrong suggestion or a duplicate error of an expected kind would not show. The round-2 messages were read by hand in the fix-loop run (section 4.3). |
 | Every planted mistake renders without complaint in tdom 0.1.20 | Verified | `check_demo.py` renders each template |
 | The browser ignores what those templates render | Inferred | From CSS parsing rules and mdn-data. No browser was run (section 6). |
@@ -263,8 +263,8 @@ Examples of the messages produced, as they stand now:
 | Claim | Label | Conditions |
 |---|---|---|
 | 104 tdom tests pass at round 1 | Measured (reconstructed) | `cargo test -p pyrefly --lib tdom` |
-| 118 pass at round 2, 119 after `1f50730d04` | Measured | Same command. 36 of them are in `tdom_css.rs`. |
-| Format and lint pass | Verified | `python3 test.py --no-test --no-conformance --no-jsonschema` exited 0 before `b665799c40` and `1f50730d04`, and passed before `94024554f2` |
+| 118 pass at round 2, 119 after `1984a06f7b` | Measured | Same command. 36 of them are in `tdom_css.rs`. |
+| Format and lint pass | Verified | `python3 test.py --no-test --no-conformance --no-jsonschema` exited 0 before `35f9de9d24` and `1984a06f7b`, and passed before `87a1f37276` |
 | Full test suite and conformance | **Not run** | — |
 
 ### 4.3 Small-model evaluations (round 2)
@@ -278,9 +278,9 @@ All of these used a single small, fast language model, at one sampling run each,
 | A port of 8 React components written with camelCase style keys and bare numbers came out correct: 0 errors, and 0 mistakes on reading | Measured | 8 components. The prompt explained tdom's dict form. React habits did not carry over. |
 | Small models make few CSS mistakes when writing fresh code. The checker's value lies in rare slips and in the fix loop. | Inferred | From the rows above; small n |
 | Fix loop: given only the 15 error lines from the corpus, the model fixed all 15 correctly in one pass, and a re-check reported 0 errors | Measured | n = 15, one pass, one run. Each diff was inspected and every fix was semantically right. |
-| The old bool message ("Use `None` to omit the property") pointed at a wrong fix. The model reasoned past it. | Measured (one instance) | Led to `b665799c40`. The new message was not re-tested with the model. |
+| The old bool message ("Use `None` to omit the property") pointed at a wrong fix. The model reasoned past it. | Measured (one instance) | Led to `35f9de9d24`. The new message was not re-tested with the model. |
 | With the `basic` preset, the two files of fresh components show 0 errors | Measured | The 30 components only; the React port was not run under `basic`. The new kinds are not in `basic`. |
-| The held-out files give the same results after `1f50730d04` | Measured | Re-checked after the fragment fix |
+| The held-out files give the same results after `1984a06f7b` | Measured | Re-checked after the fragment fix |
 
 The review had recommended 50 to 100 components from two or three small models, plus valid inline styles taken from real pages, with precision and recall measured per mistake class. What was done is smaller: 38 components from one model, and no real-page set.
 
@@ -306,8 +306,8 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 | Kind false positives: none. For each kind, one sample string (length, percentage, number, integer, time, angle, frequency, resolution, flex, string, identifier) was tried alone, and no sample that css-tree accepts lacks a marker in the vocabulary. | Measured | 671 vocabularies (the `--*` entry is skipped) × 11 samples, one sample per kind |
 | The same run found the reverse gap: in 29 properties (43 items), the vocabulary has a kind marker whose lone sample css-tree rejects. Examples: `box-shadow` and `text-shadow` with a lone length, `rotate` with a lone number, and `font` with six kinds. | Measured | Kinds were unchanged by the later fixes. Consequence: the checker lets a lone length through for `box-shadow`, and the message "Valid values include: `none`, or a length" for `box-shadow` still names an incomplete value. |
 | Keyword sets agree, except `text-autospace` (mdn-data lacks its `<autospace>` type, so that property is left open), `path-length` (css-tree lists `0`), and the 9 deliberate extras over 5 properties | Measured | Function arguments excluded. The tenth hand-added keyword, `word-break: break-word`, is not an extra because mdn-data already has it. |
-| In 64 properties the "Valid values include" list contained keywords that are not complete values alone (797 keywords). The worst were `box-shadow`, `text-shadow` and `scrollbar-color`, each listing about 190 color names. | Measured | Before `1f50730d04` |
-| After the fix, the fragment marking agrees with css-tree except `container` (css-tree accepts `size` as a container name) | Measured | After `1f50730d04` |
+| In 64 properties the "Valid values include" list contained keywords that are not complete values alone (797 keywords). The worst were `box-shadow`, `text-shadow` and `scrollbar-color`, each listing about 190 color names. | Measured | Before `1984a06f7b` |
+| After the fix, the fragment marking agrees with css-tree except `container` (css-tree accepts `size` as a container name) | Measured | After `1984a06f7b` |
 | `CSSProperties` number types are unchanged by the fragment and comma fixes | Verified | Diff of the regenerated schema |
 
 ### 4.6 Speed
@@ -322,19 +322,19 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 
 | Problem | Root cause | Fix | Lesson for a rebuild |
 |---|---|---|---|
-| 4 false positives on the first corpus run: unitless `0`; `display: -webkit-box`; `-webkit-box-orient` | Zero is valid for any length. Vendor names and values are not all in mdn-data. | Accept zero; skip vendor-prefixed names and tokens the schema lacks (`dd24b2457e`) | Run a clean idiom corpus before calling anything done |
+| 4 false positives on the first corpus run: unitless `0`; `display: -webkit-box`; `-webkit-box-orient` | Zero is valid for any length. Vendor names and values are not all in mdn-data. | Accept zero; skip vendor-prefixed names and tokens the schema lacks (`799b0eab68`) | Run a clean idiom corpus before calling anything done |
 | A 66-item keyword list for `display` | Listing everything | Lead with one suggestion; cap at 12 | Design messages for the reader's context budget |
 | `grid-gap` would have been "unknown" | The generator dropped obsolete properties | Keep them | "Obsolete" in the data does not mean unsupported |
 | A message claimed tdom raises on a missing colon | An assumption, not a probe | The message now talks about the browser | Probe runtime behavior before writing a message that claims it |
-| The review found: a panic on non-ASCII text; `Any` reported as bool; hoisted style dicts rejected; `"200px"` advised for a duration; false positives on case, comments and `! important`; misses on most non-keyword grammars, multi-token values, interpolated text and f-strings | **One field type did two jobs**: the Python value type and the CSS grammar. There was also byte-offset arithmetic on text. | Split into `CSSProperties` and `CSSVocabulary`; check token by token; scan text as ranged atoms; blank comments rather than strip them (`94024554f2`) | Model "what Python value renders correctly" and "what CSS text is valid" separately from the start |
+| The review found: a panic on non-ASCII text; `Any` reported as bool; hoisted style dicts rejected; `"200px"` advised for a duration; false positives on case, comments and `! important`; misses on most non-keyword grammars, multi-token values, interpolated text and f-strings | **One field type did two jobs**: the Python value type and the CSS grammar. There was also byte-offset arithmetic on text. | Split into `CSSProperties` and `CSSVocabulary`; check token by token; scan text as ranged atoms; blank comments rather than strip them (`87a1f37276`) | Model "what Python value renders correctly" and "what CSS text is valid" separately from the start |
 | The first draft of the round-2 unit table had three unit names that are not CSS units | Written from memory | Removed before the round-2 commit; the table has 63 units | Check hand-written tables against the spec or mdn-data |
 | An empty `Literal[]` was generated | The grammar `0 | 1` has no keywords | Omit empty vocabularies | — |
 | An existing test broke when `style` started accepting number-valued mappings | Its fallback case relied on the narrower type | The test now uses `dict[str, list[str]]` | — |
 | False positives from review cases: `--a` dashed identifiers; `writing-mode: tb-rl`; `1e3`; `{ color: red }` | Missing token rules; legacy keywords absent from mdn-data | Token rules, the legacy keyword list, exponent parsing, a dedicated braces message | Fuzz with adversarial input, not only realistic input |
 | `widht` suggested `right` | Edit distance alone ranks `right` as close | Adjacent-letter swaps rank first | Common typos have shapes; rank for them |
-| The bool message steered the fix toward `None` | Advice written for the value, not for the author's intent | The message names a keyword and lists valid values (`b665799c40`) | Test messages by having a small model fix from them |
+| The bool message steered the fix toward `None` | Advice written for the value, not for the author's intent | The message names a keyword and lists valid values (`35f9de9d24`) | Test messages by having a small model fix from them |
 | The new bool message picks its keyword alphabetically (`collapse` for `visibility`) | Mechanical choice | **Not fixed** | Choose example values by meaning, or per property |
-| Value lists named fragments (`safe`, `first`, color names in `box-shadow`) | The vocabulary had no notion of "complete value alone" | `+` marker for fragments; the checker hides them from lists (`1f50730d04`) | An independent oracle (css-tree) finds what self-written tests cannot |
+| Value lists named fragments (`safe`, `first`, color names in `box-shadow`) | The vocabulary had no notion of "complete value alone" | `+` marker for fragments; the checker hides them from lists (`1984a06f7b`) | An independent oracle (css-tree) finds what self-written tests cannot |
 | The first cross-check reported about 5,900 "missing" keywords | css-tree flattens function syntax into sibling nodes, so the check walked into function arguments | The check skips terms between a function and its closing parenthesis | Learn the oracle's representation before trusting its diff |
 | `background: red` was marked a fragment | The generator treated a comma in a grammar as required | A comma next to an omitted optional component is also omitted | Grammar-notation details matter for "is this complete?" questions |
 | The default `pyrefly check` shows none of the CSS errors | The new kinds are not in `basic` | **Not fixed**; open question | Verify the out-of-the-box experience an agent actually gets |
@@ -428,7 +428,7 @@ The check compares the **generated vocabulary** with css-tree. It does not run t
 | Generator and generated schema | `tdom-spike/gen_css.py`, `tdom-spike/intrinsics.py` |
 | Corpus and runner | `tdom-spike/css_demo.py`, `tdom-spike/check_demo.py` |
 | Oracle cross-check | `tdom-spike/csstree_check.js` |
-| Commits | `a7385de002`, `dd24b2457e`, `4773d57846`, `94024554f2`, `b665799c40`, `bae364fa8b`, `1f50730d04` (base `a0f4c2e8fe`) |
+| Commits | `a2899c52ce`, `799b0eab68`, `acd5b51ae5`, `87a1f37276`, `35f9de9d24`, `2bb13ecd71`, `1984a06f7b` (base `dd25880867`) |
 | External data and tools | mdn-data 2.39.0 (npm), css-tree 3.2.1 (npm, bundles mdn-data 2.27.1), tdom 0.1.20 (PyPI), t-linter 0.11.0 |
 
 Where this record and the cited files differ, this record reflects the code on the branch.

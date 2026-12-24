@@ -1,6 +1,6 @@
 # Capture: checking plain HTML elements and ARIA roles in tdom t-strings
 
-Date: 2026-12-24. Repository: a local checkout of `pyrefly-org/pyrefly`. Branch: `spike/tdom-intrinsics`, with backups `spike/tdom-intrinsics-v1` and `spike/tdom-intrinsics-v2`. Base: `tdom` at `cde4a2acdb`.
+Date: 2026-12-24. Repository: a local checkout of `pyrefly-org/pyrefly`. Branch: `spike/tdom-intrinsics`, with backups `spike/tdom-intrinsics-v1` and `spike/tdom-intrinsics-v2`. Base: `tdom` at `cf0834e550`.
 
 This spike builds on the component checker recorded in `docs/research/2026-12-24-pyrefly-capture.md` (on `tdom` and `web`). That record covers the scanner, the parsed-tag model, per-character positions, the import gate, the `children` rules, rename safety and presets for components. None of that is repeated here; this record covers only what the spike added on top.
 
@@ -9,11 +9,11 @@ This spike builds on the component checker recorded in `docs/research/2026-12-24
 The work ran on 2026-12-21, from about 02:17 to 05:54 UTC, plus a short follow-up at 12:38 UTC. The record has two breaks, after round 1 and after round 3; the full history was read. The sources are:
 
 - the working messages and progress reports, including the full text of an independent deep review written partway through, and the logged commands and their output;
-- the commit history of `spike/tdom-intrinsics` (12 commits on top of `cde4a2acdb`) and its two backup branches;
+- the commit history of `spike/tdom-intrinsics` (12 commits on top of `cf0834e550`) and its two backup branches;
 - the files on the branch, chiefly `tdom-spike/INTRINSICS.md`, `pyrefly/lib/alt/tdom.rs` and the test files;
 - the proposal `reports/HTML schema for tdom intrinsic tags.md` and four research notes under `research_notes/HTML schema for tdom intrinsic tags/`. Both folders are untracked and live only on disk in the main checkout.
 
-The branch HEAD, `d6ad44a551`, is the commit the final report names, so the branch and the last report describe the same state. Where a number in the working record and the branch disagree, the branch is used and the difference is stated where the number appears.
+The branch HEAD, `94d17d9fd7`, is the commit the final report names, so the branch and the last report describe the same state. Where a number in the working record and the branch disagree, the branch is used and the difference is stated where the number appears.
 
 For this record, these checks were re-run read-only:
 
@@ -81,29 +81,29 @@ The `tdom` base branch was being reworked by separate, parallel work while the s
 
 | Branch | Base | Content |
 |---|---|---|
-| `spike/tdom-intrinsics-v1` | `9e6bbf2616` (the older `tdom` history, now on `tdom-pre-recut`) | Round 1. `ee9f79af13`: the checker. `a0f4c2e8fe`: a hand-written 19-tag schema, demo and write-up. |
-| `spike/tdom-intrinsics-v2` | `4343b933a4` (`tdom` after its squash) | Round 2. The round 1 work rebased with the base's `:callback`, comment and class-merging work. Then `8776b964db`, `a3766d8c67`, `281c1f628f`, `948d881e4b` and `60fd4cb0d3`: required attributes, spreads, tag-named errors, a generated ARIA vocabulary and the role-overload experiment. |
-| `spike/tdom-intrinsics` | `cde4a2acdb` | Round 3: a fresh port onto the current base, then the review fixes and the next round. |
+| `spike/tdom-intrinsics-v1` | `f9be0d15ad` (the older `tdom` history, now on `tdom-pre-recut`) | Round 1. `c93cb60ffd`: the checker. `dd25880867`: a hand-written 19-tag schema, demo and write-up. |
+| `spike/tdom-intrinsics-v2` | `613be20ab0` (`tdom` after its squash) | Round 2. The round 1 work rebased with the base's `:callback`, comment and class-merging work. Then `8776b964db`, `a3766d8c67`, `281c1f628f`, `948d881e4b` and `60fd4cb0d3`: required attributes, spreads, tag-named errors, a generated ARIA vocabulary and the role-overload experiment. |
+| `spike/tdom-intrinsics` | `cf0834e550` | Round 3: a fresh port onto the current base, then the review fixes and the next round. |
 
-Between `4343b933a4` and `cde4a2acdb`, `tdom` gained four commits. Two of them, `080e06d59a` and `cde4a2acdb`, are docs-only.
+Between `613be20ab0` and `cf0834e550`, `tdom` gained four commits. Two of them, `46272e492a` and `cf0834e550`, are docs-only.
 
 The final branch's 12 commits:
 
 | Commit | Content |
 |---|---|
-| `c754e42248` | The element checker, ported onto the current base, with tests, the new error kind and its docs entry. |
-| `f38ed39797` | Supporting files carried over from round 2: schema, ARIA generator, demo, role-overload probe, write-up. |
-| `0cc2c01275` | Fixes for the review's findings: repeat batching, spread overrides and `open-unpacking`, balance gating, case-insensitive values, `_` names, rewording by function identity, metadata lookup for speed, and a docs section. |
-| `b147dc636b` | The schema accepts valid static HTML: presence booleans as `""` or their own name, tristate `"undefined"`, all event handlers, microdata. |
-| `921a22b197` | `Omit = Literal[False] \| None` on every ordinary attribute, after the first real-code run. |
-| `64d10f3295` | The HTML part of the schema generated from `@markuplint/html-spec`. |
-| `03f481ba8e` | The role check: a second call per explicit role, with native states. |
-| `eef93b5236` | Generated `role_<name>` functions and per-element native ARIA states. |
-| `71b5acf079` | Short messages for a bad keyword among many. |
-| `c1ff6f3bdc` | Two LSP tests pinning IDE behaviour inside checked elements. |
-| `c7eb514157`, `d6ad44a551` | The round 3 write-up, and the full-suite result. |
+| `a5e0305252` | The element checker, ported onto the current base, with tests, the new error kind and its docs entry. |
+| `1fb3ef2d62` | Supporting files carried over from round 2: schema, ARIA generator, demo, role-overload probe, write-up. |
+| `42cbff9ffa` | Fixes for the review's findings: repeat batching, spread overrides and `open-unpacking`, balance gating, case-insensitive values, `_` names, rewording by function identity, metadata lookup for speed, and a docs section. |
+| `24ae3cbda3` | The schema accepts valid static HTML: presence booleans as `""` or their own name, tristate `"undefined"`, all event handlers, microdata. |
+| `2cc3551e8f` | `Omit = Literal[False] \| None` on every ordinary attribute, after the first real-code run. |
+| `72305ee111` | The HTML part of the schema generated from `@markuplint/html-spec`. |
+| `da7f79a223` | The role check: a second call per explicit role, with native states. |
+| `0a68a8d876` | Generated `role_<name>` functions and per-element native ARIA states. |
+| `339c80227b` | Short messages for a bad keyword among many. |
+| `e0ccbc73ab` | Two LSP tests pinning IDE behaviour inside checked elements. |
+| `5bc084deae`, `94d17d9fd7` | The round 3 write-up, and the full-suite result. |
 
-Against `cde4a2acdb`, the branch changes 25 files: 13,457 lines added and 139 removed, most of them data and generated schema. The Rust and docs changes are in:
+Against `cf0834e550`, the branch changes 25 files: 13,457 lines added and 139 removed, most of them data and generated schema. The Rust and docs changes are in:
 
 - `pyrefly/lib/alt/tdom.rs` (778 lines changed) and `pyrefly/lib/alt/expr.rs`;
 - `pyrefly/lib/error/collector.rs` and `pyrefly/lib/error/error.rs`;
@@ -357,7 +357,7 @@ Marks: **measured** means a number was recorded from a run. **Verified** means a
 |---|---|---|
 | Round 1: 12 of the new tests failed before the change (all of them expecting errors); the 10 no-false-positive tests passed before and after. | verified | round 1, 22 then 23 tests |
 | Round 2: 98 tdom tests passed, 65 component and 33 element. The round 2 write-up says 35 element tests; the branch has 33. | measured | n = 1 |
-| At the round 3 port (`c754e42248`): 114 tests passed, 81 component (79 `testcase!` and 2 plain tests) and 33 element. The working record split this as 79 and 35; the total agrees. | measured | n = 1 |
+| At the round 3 port (`a5e0305252`): 114 tests passed, 81 component (79 `testcase!` and 2 plain tests) and 33 element. The working record split this as 79 and 35; the total agrees. | measured | n = 1 |
 | Final: the last recorded run of the `tdom_` filter passed 128, before the two LSP tests were added. At HEAD, 130 tests match by static count (81 component, 47 element, 2 LSP). | measured (128); counted (130) | not re-run for this record |
 | Full suite, round 1: 12,826 passed, 1 failed, 3 ignored, 1 filtered out. | measured | n = 1 |
 | Full suite, round 2: 12,841 passed, 1 failed, 3 ignored, 1 filtered out. | measured | n = 1 |
@@ -560,8 +560,8 @@ Method: the owner's projects were copied to a scratch area, leaving the original
 
 | Record | What to check there |
 |---|---|
-| Commits `c754e42248` to `d6ad44a551` on `spike/tdom-intrinsics` | The final checker, schema, generators, fixes and write-up. Commit messages explain each reason. |
-| `spike/tdom-intrinsics-v1` (`ee9f79af13`, `a0f4c2e8fe`) | Round 1, including the tdom 0.1.20 runtime findings in its `INTRINSICS.md`. |
+| Commits `a5e0305252` to `94d17d9fd7` on `spike/tdom-intrinsics` | The final checker, schema, generators, fixes and write-up. Commit messages explain each reason. |
+| `spike/tdom-intrinsics-v1` (`c93cb60ffd`, `dd25880867`) | Round 1, including the tdom 0.1.20 runtime findings in its `INTRINSICS.md`. |
 | `spike/tdom-intrinsics-v2` (`8776b964db` to `60fd4cb0d3`) | Round 2, including the role-overload experiment and its verdict. |
 | `tdom-spike/INTRINSICS.md` | The final write-up: how it works, schema rules, results, policy, gaps, next steps and reproduction. Its demo count (17) is off by one; see 5.2. |
 | `pyrefly/lib/alt/tdom.rs` module documentation | The checker's invariants, including the element and role paths. |

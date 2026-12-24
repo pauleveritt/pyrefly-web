@@ -35,12 +35,12 @@ The branch is cut from `origin/main` at `6f9b1a4406`, after `main` was fast-forw
 
 | Commit | Content |
 |---|---|
-| `731c34922b` | The checker, with its tests. |
-| `4343b933a4` | A user docs page, "tdom Support". |
-| `5acbfcc8e7` | `children` passed as a `Template`; union callees checked per member; scanner fixes. |
-| `080e06d59a` | Docs: shorter attribute rules; `children` is a `Template`. |
-| `35a5513684` | Rename safety; tdom's naming, format-spec and parsing rules. |
-| `cde4a2acdb` | Docs: non-HTML t-strings and overloaded components. |
+| `5a45caefcd` | The checker, with its tests. |
+| `613be20ab0` | A user docs page, "tdom Support". |
+| `f0b8def0cc` | `children` passed as a `Template`; union callees checked per member; scanner fixes. |
+| `46272e492a` | Docs: shorter attribute rules; `children` is a `Template`. |
+| `ed213ff588` | Rename safety; tdom's naming, format-spec and parsing rules. |
+| `cf0834e550` | Docs: non-HTML t-strings and overloaded components. |
 
 Against `main`, the branch changes 12 files, adding 2,061 lines and removing 5. The older working history, 12 commits in small steps, is kept on the local branch `tdom-pre-recut`. The branch started from a feature written months earlier on another local branch. That code no longer compiled against current upstream and was ported to new API names, with no change in behavior. Three unrelated features from that older branch were deliberately left out: an overlay-check command, cross-reference export data and an `assert_never` error code. None of them is needed for tdom.
 
@@ -106,10 +106,10 @@ The local tdom checkout in the t-strings workspace was moved to upstream `main` 
 
 | Commit | Content |
 |---|---|
-| `44bb1e57fd` | `pyrefly/pyproject.toml`: the distribution is renamed `pyrefly-web`. Its description says it is unofficial and not affiliated with the Pyrefly project. Status is Alpha, and the URLs point to `pauleveritt/pyrefly-web`. A fixed version, `1.6.0.dev5+web.1`, replaces the version maturin would take from `Cargo.toml`. `pyrefly/python/pyrefly/__init__.py` now reads the version of the `pyrefly-web` distribution. Adds `.github/web/smoke_test.py`. |
-| `416053b9b8` | `.github/workflows/web_release.yml`: the release workflow. |
-| `3c35fb7682` | A notice at the top of `README.md`. It is also the package's long description, because `pyrefly/README.md` links to it. |
-| `ea4e60e104` | Both install commands gain `--no-index`. |
+| `b525fa1c4c` | `pyrefly/pyproject.toml`: the distribution is renamed `pyrefly-web`. Its description says it is unofficial and not affiliated with the Pyrefly project. Status is Alpha, and the URLs point to `pauleveritt/pyrefly-web`. A fixed version, `1.6.0.dev5+web.1`, replaces the version maturin would take from `Cargo.toml`. `pyrefly/python/pyrefly/__init__.py` now reads the version of the `pyrefly-web` distribution. Adds `.github/web/smoke_test.py`. |
+| `cb90f7d4a0` | `.github/workflows/web_release.yml`: the release workflow. |
+| `a8e96ad813` | A notice at the top of `README.md`. It is also the package's long description, because `pyrefly/README.md` links to it. |
+| `3934d469c1` | Both install commands gain `--no-index`. |
 
 **Packaging choices.**
 
@@ -326,7 +326,7 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 
 **Related work elsewhere in the same checkout, not part of this record.** Two spike branches extend the checker:
 
-- `spike/tdom-intrinsics`: plain-HTML element and ARIA checking from generated schemas. It is based on `tdom` at `cde4a2acdb`.
+- `spike/tdom-intrinsics`: plain-HTML element and ARIA checking from generated schemas. It is based on `tdom` at `cf0834e550`.
 - `spike/tdom-css`: CSS checking. It is based on the older `main` and carries older copies of the tdom files, so combining it with the others needs a rebase first.
 
 ## 7. What a rebuild should keep, change or skip (suggestions)
@@ -359,8 +359,8 @@ Each row was settled by running tdom `main` at `210d68b` under Python 3.14.2.
 
 | Record | What to check there |
 |---|---|
-| Commits `731c34922b`, `4343b933a4`, `5acbfcc8e7`, `080e06d59a`, `35a5513684`, `cde4a2acdb` on `tdom` | Checker, tests and docs. Commit messages explain the reasons. |
-| Commits `44bb1e57fd`, `416053b9b8`, `3c35fb7682`, `ea4e60e104` on `web` | Packaging, workflow, README, `--no-index`. |
+| Commits `5a45caefcd`, `613be20ab0`, `f0b8def0cc`, `46272e492a`, `ed213ff588`, `cf0834e550` on `tdom` | Checker, tests and docs. Commit messages explain the reasons. |
+| Commits `b525fa1c4c`, `cb90f7d4a0`, `a8e96ad813`, `3934d469c1` on `web` | Packaging, workflow, README, `--no-index`. |
 | Branch `tdom-pre-recut` | The earlier 12-step history, including the first error-span fix and the parsed-tag refactor. |
 | `pyrefly/lib/alt/tdom.rs` module documentation | The checker's invariants, stated in four points. |
 | `pyrefly/lib/test/tdom_components.rs` | 81 tests, including bug-marked gaps and a find-references test. |
