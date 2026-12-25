@@ -131,9 +131,25 @@ let docsSidebar = [
                 label: 'Django Support',
             },
             {
-                type: 'doc' as const,
-                id: 'tdom',
+                type: 'category' as const,
                 label: 'tdom Support',
+                items: [
+                    {
+                        type: 'doc' as const,
+                        id: 'tdom',
+                        label: 'Components',
+                    },
+                    {
+                        type: 'doc' as const,
+                        id: 'html',
+                        label: 'HTML',
+                    },
+                    {
+                        type: 'doc' as const,
+                        id: 'css',
+                        label: 'CSS',
+                    },
+                ],
             },
         ],
     },

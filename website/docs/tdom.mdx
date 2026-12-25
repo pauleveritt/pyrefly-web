@@ -1,6 +1,6 @@
 ---
 title: tdom Support
-description: Pyrefly support for tdom HTML components in Python template strings.
+description: Pyrefly support for tdom component calls in Python template strings.
 since: 1.6.0
 ---
 
@@ -15,19 +15,23 @@ since: 1.6.0
 
 Pyrefly includes built-in support for [tdom](https://github.com/t-strings/tdom),
 a library for writing HTML with Python 3.14 template strings (t-strings, PEP
-750). Pyrefly type-checks tdom component calls inside t-strings the same way it
-checks ordinary Python calls.
+750). Pyrefly checks tdom component calls inside t-strings in the same way as
+ordinary Python calls.
 
-> **Note:** tdom support is automatic in any module that imports `tdom`, and
-> requires a Python version of 3.14 or later.
+:::note
+tdom support requires Python 3.14 or later. It is automatic in any module that
+imports `tdom`.
+:::
 
----
+## Component calls
 
-## What is tdom?
+tdom turns a t-string into an HTML node tree. A tag whose name is an
+interpolated callable is a component. tdom calls it with the tag's attributes
+as keyword arguments. The content between the tags becomes the `children`
+argument when the component declares it.
 
-tdom turns a t-string into an HTML node tree. Inside the t-string, a tag whose
-name is an interpolated callable is a **component**: tdom calls it with the
-tag's attributes as keyword arguments.
+The following example shows a valid call and the three main component errors:
+`bad-argument-type`, `missing-argument`, and `unexpected-keyword`.
 
 ```python
 from string.templatelib import Template
@@ -38,79 +42,76 @@ def Greeting(*, name: str, children: Template) -> Template:
 
 user_name = "Ada"
 page = html(t"<{Greeting} name={user_name}>Welcome back</{Greeting}>")
+
+page = html(t"<{Greeting} name={42}>Welcome</{Greeting}>")
+# ERROR Argument `Literal[42]` is not assignable to parameter `name` with type `str` [bad-argument-type]
+
+page = html(t"<{Greeting}>Welcome</{Greeting}>")
+# ERROR Missing argument `name` in function `Greeting` [missing-argument]
+
+page = html(t"<{Greeting} name='Ada' color='red'>Welcome</{Greeting}>")
+# ERROR Unexpected keyword argument `color` in function `Greeting` [unexpected-keyword]
 ```
 
-Here `<{Greeting} name={user_name}>...</{Greeting}>` calls
-`Greeting(name=user_name, children=...)`.
+Each error points at the attribute that caused it. A missing argument points at
+the component name.
 
----
+## Enable component errors
 
-## How Pyrefly Supports tdom
+If a project has no Pyrefly configuration, Pyrefly uses the
+[`basic` preset](configuration.mdx#preset-basic). This preset reports
+`unexpected-keyword`, but it hides `missing-argument` and `bad-argument-type`.
 
-Pyrefly reads each component tag in a t-string as the call that tdom makes at
-runtime, and checks that call against the component's signature. Mistakes that
-would otherwise only surface when the page renders are reported as ordinary
-type errors, pointing at the attribute that caused them:
+Select the `default` preset in `pyrefly.toml` to enable all three errors:
 
-```python
-html(t"<{Greeting} name={42}>Welcome</{Greeting}>")
-# ERROR Argument `Literal[42]` is not assignable to parameter `name` with type `str`
-
-html(t"<{Greeting}>Welcome</{Greeting}>")
-# ERROR Missing argument `name` in function `Greeting`
-
-html(t"<{Greeting} name='Ada' color='red'>Welcome</{Greeting}>")
-# ERROR Unexpected keyword argument `color` in function `Greeting`
+```toml
+preset = "default"
 ```
 
-Some of these error kinds are disabled by the
-[`basic` preset](configuration.mdx#preset-basic). Enable them in your
-configuration to see every component error.
+You can also select the preset for one command:
 
----
+```bash
+pyrefly check --preset default
+```
 
-## How Attributes Become Arguments
+## How attributes become arguments
 
 Pyrefly follows tdom's rules for turning a component tag into a call:
 
-- A value that is a single interpolation, such as `count={n}` or `count="{n}"`,
-  passes `n` with its type, and a bare attribute such as `disabled` passes
-  `True`. Any other value, such as `kind="primary"`, `label="Hi {name}"` or
-  `{n:.2f}`, passes a `str`: write `count={3}`, not `count="3"`, to pass an `int`.
-- Attribute names are lowercased and converted from kebab-case to snake_case, so
-  `data-id` matches a parameter named `data_id`.
+- A lone interpolation, such as `count={n}` or `count="{n}"`, passes the
+  object with its own type. An empty format spec, such as `{n:}`, does the
+  same. Mixed text, a conversion, a debug expression, or a non-empty format
+  spec passes a `str`. Write `count={3}`, not `count="3"`, to pass an `int`.
+- A bare attribute passes `True`. Attribute names are lowercased. A kebab-case
+  name becomes snake_case when that name matches a declared parameter.
+  Otherwise, the lowercased name keeps its hyphens for `**kwargs`.
 - An interpolation in place of an attribute, such as `<{Comp} {attrs} />`,
   passes the items of the mapping `attrs` as keyword arguments.
-- The content between the opening and closing tags is passed as a `Template`
-  named `children`, but only if the component declares a parameter with that
-  name.
+- The content between the opening and closing tags passes as a `Template`
+  named `children`, but only when the component declares that parameter.
 
-Pyrefly also follows the conversions tdom makes before the call, such as joining
-a `class` list into a `str` and calling `{f:callback}`.
-
-Components can be functions, classes, callable objects or `functools.partial`
-objects. A class is checked against its constructor.
-
----
+Repeated `class` and `style` attributes merge as they do in tdom. The
+`callback` format spec passes the result of calling the interpolated value.
+Components can be functions, classes, callable objects, or `functools.partial`
+objects. Pyrefly checks a class against its constructor.
 
 ## Limitations
 
 - Pyrefly checks components only in modules that import `tdom`. A module that
   builds component t-strings but passes them to tdom elsewhere is not checked.
-  In a module that imports `tdom`, every t-string is read as HTML, so `<` before
-  an interpolated callable is checked as a component.
 - For an overloaded component, Pyrefly passes `children` if any overload
-  declares it, while tdom decides from the implementation's signature.
+  declares it. tdom decides from the implementation's signature.
 - A duplicated attribute is reported as an error, although tdom uses the last
-  value. A repeated `class` or `style` is merged, as tdom does.
+  value. Repeated `class` and `style` attributes merge instead.
 - Arguments that a tdom extension adds at runtime, such as a custom component
-  processor's `provided_attrs`, are not visible to Pyrefly and are reported as
-  missing.
+  processor's `provided_attrs`, are not visible to Pyrefly. Pyrefly reports
+  them as missing.
 - The keys of a `data` or `aria` mapping are not checked.
-- Attributes on plain HTML elements, such as `<div class={x}>`, are not checked
-  against HTML rules, but their interpolated expressions are still type-checked.
-
----
+- Pyrefly does not check a component's return type, mismatched closing tags,
+  or content dropped by a component without a `children` parameter.
+- This build does not check plain HTML attributes against HTML rules or check
+  CSS declarations. The [HTML](html.mdx) and [CSS](css.mdx) pages describe
+  draft designs for those checks.
 
 ### Feedback
 

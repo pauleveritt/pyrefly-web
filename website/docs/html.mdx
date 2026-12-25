@@ -1,0 +1,136 @@
+---
+title: HTML Support
+description: Draft design for checking plain HTML elements and ARIA roles in tdom templates.
+since: 1.6.0
+---
+
+{/*
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */}
+
+# HTML Support
+
+:::warning Draft: not available in this build
+This page describes intended behavior. Plain HTML element and ARIA role
+checking are not included in this build.
+:::
+
+The design checks plain HTML elements in tdom templates against a schema of
+allowed attributes and values. It also checks ARIA roles and their `aria-*`
+attributes. See [tdom Support](tdom.mdx) for component calls.
+
+## Requirements and activation
+
+The design requires Python 3.14 or later and a module that imports `tdom`. It
+also requires a `tdom.intrinsics` schema module. This module describes each
+HTML element, its attributes, and the ARIA roles. tdom 0.1.20 does not include
+this module. If the module or an element's schema entry is absent, that element
+is not checked.
+
+Select the `default` preset in `pyrefly.toml`:
+
+```toml
+preset = "default"
+```
+
+You can also select it for one command:
+
+```bash
+pyrefly check --preset default
+```
+
+The [`basic` preset](configuration.mdx#preset-basic) hides
+`unknown-html-attribute`, `bad-argument-type`, and `missing-argument`. It also
+skips the bodies of functions without return annotations.
+
+Element checks run only when the t-string has balanced tags. A non-void start
+tag must have a matching end tag. A void or self-closing element must use the
+HTML syntax for that element.
+
+## Attribute names
+
+An unknown HTML-like attribute produces `unknown-html-attribute`. An attribute
+on the wrong element produces the same error.
+
+```python
+from tdom import html
+
+page = html(t'<a hreff="/docs">Documentation</a>')
+# ERROR Unknown attribute `hreff` on `<a>` [unknown-html-attribute]
+```
+
+Every unknown `aria-*` name is an error. Names used by frameworks are ignored,
+including `data-id`, `hx-get`, `@click`, `x-on:click`, and hyperscript's `_`.
+Their interpolated expressions still receive ordinary Python checks.
+
+## Attribute values
+
+The schema checks literal values and the Python types of interpolated values.
+Literal enumerated values ignore ASCII case, so `method="POST"` is valid.
+Errors for long value lists include a nearby suggestion instead of the full
+list.
+
+```python
+from tdom import html
+
+page = html(t'<input type="emial" />')
+# ERROR `emial` is not a valid `type` on `<input>`. Did you mean `email`? [bad-argument-type]
+```
+
+For an ordinary optional attribute, `False` and `None` omit the attribute.
+Numeric attributes accept numbers or strings. ARIA true/false attributes accept
+the strings `"true"` and `"false"`, not Python `bool` values. tdom's `aria`
+mapping is different because it converts Boolean values itself.
+
+Some elements have required attributes. For example, `<img>` requires `alt` as
+an accessibility rule.
+
+```python
+from tdom import html
+
+src = "portrait.png"
+page = html(t'<img src={src} />')
+# ERROR Missing argument `alt` in `<img>` [missing-argument]
+```
+
+## ARIA roles
+
+A literal `role` selects a second set of checks for its `aria-*` attributes.
+The design reports an invalid role, a required attribute that is absent, and
+an attribute that the role does not support.
+
+```python
+from tdom import html
+
+page = html(t'<div role="buton">Save</div>')
+# ERROR `buton` is not a valid `role` on `<div>`. Did you mean `button`? [bad-argument-type]
+
+page = html(t'<div role="checkbox" tabindex="0">Remember me</div>')
+# ERROR Missing argument `aria-checked` in role `checkbox` [missing-argument]
+
+page = html(t'<span role="generic" aria-label="Note">Text</span>')
+# ERROR Attribute `aria-label` is not supported by role `generic` [unknown-html-attribute]
+```
+
+Some elements supply ARIA attributes natively. For example, an `<input>` can
+supply `aria-checked`, so `<input type="checkbox" role="switch" />` does not
+need an explicit `aria-checked`.
+
+## Limitations
+
+- Custom elements, SVG, and MathML are not checked. An element without a
+  schema entry produces no element errors.
+- Unbalanced t-strings receive no element checks. A balanced t-string that is
+  not HTML can still be mistaken for markup.
+- Keys inside spread mappings are not checked for unknown names.
+- An interpolated role receives a type check but no role-specific checks.
+  Fallback role lists such as `role="switch checkbox"` are rejected.
+- The design does not check whether an element permits a role. It also does
+  not check label relationships, nesting, heading order, or duplicate ids.
+- Native ARIA attributes are tracked per element without conditions. This can
+  hide an error when an element supplies an attribute only for one `type`.
+
+See [CSS Support](css.mdx) for the draft design for `style` attributes.

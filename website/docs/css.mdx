@@ -1,0 +1,117 @@
+---
+title: CSS Support
+description: Draft design for checking inline CSS in tdom style attributes.
+since: 1.6.0
+---
+
+{/*
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */}
+
+# CSS Support
+
+:::warning Draft: not available in this build
+This page describes intended behavior. CSS checking is not included in this
+build.
+:::
+
+The design checks inline CSS in the `style` attribute of plain HTML elements
+in tdom templates. Inline CSS consists of declarations such as
+`color: red; width: 100px`. See [tdom Support](tdom.mdx) for component calls
+and [HTML Support](html.mdx) for other element attributes.
+
+## Requirements and activation
+
+The design requires Python 3.14 or later and a module that imports `tdom`. It
+also requires a `tdom.intrinsics` schema module with a `css_properties`
+declaration. Without that declaration, CSS checking is off.
+
+The optional `css_vocabulary` declaration adds the allowed keywords and unit
+kinds for each property. Without it, the design still checks property names,
+unknown units, unitless numbers, and Python value types. It does not check
+keywords or whether a unit fits the property. The examples below assume both
+declarations.
+
+CSS checks run only when the t-string has balanced tags. A non-void start tag
+must have a matching end tag. A void or self-closing element must use the HTML
+syntax for that element.
+
+Select the `default` preset in `pyrefly.toml`:
+
+```toml
+preset = "default"
+```
+
+You can also select it for one command:
+
+```bash
+pyrefly check --preset default
+```
+
+The [`basic` preset](configuration.mdx#preset-basic) hides
+`unknown-css-property` and `bad-css-value`. It also skips the bodies of
+functions without return annotations.
+
+## Property names
+
+An unknown property produces `unknown-css-property`. Names match without
+regard to case. The error suggests a known property when one is close. It also
+converts camelCase and snake_case suggestions to kebab-case.
+
+```python
+from tdom import html
+
+page = html(t'<p style={{"fontSize": "16px"}}>Text</p>')
+# ERROR Unknown CSS property `fontSize`. Did you mean `font-size`? [unknown-css-property]
+```
+
+Custom properties such as `--accent-color` are accepted. Unknown properties
+with a vendor prefix, such as `-webkit-` or `-moz-`, are left to the browser.
+
+## Values and Python types
+
+A bad keyword, unit, number, declaration, or interpolated Python value produces
+`bad-css-value`. The error identifies the property and gives a replacement
+when one is known.
+
+```python
+from tdom import html
+
+page = html(t'<div style={{"width": 100}}>Text</div>')
+# ERROR CSS property `width` got the number `100`, which tdom renders with no unit, so the browser ignores it. Write a string with a unit, such as `"100px"` [bad-css-value]
+
+page = html(t'<div style="display: flexbox">Text</div>')
+# ERROR `flexbox` is not a valid value for CSS property `display`. Did you mean `flex`? Valid values include: ... [bad-css-value]
+
+page = html(t'<div style="transition-duration: 200px">Text</div>')
+# ERROR `200px` is a length, but CSS property `transition-duration` takes a time, such as `200ms` [bad-css-value]
+```
+
+A unitless zero is valid. Other numbers need a unit unless the property accepts
+a number. A `bool` is rejected because tdom renders it as `True` or `False`.
+In a style mapping, `None` omits the property. In CSS text, an interpolated
+`None` is rejected because tdom renders the word `None`.
+
+The checker reads dict literals, string literals, f-strings passed directly as
+the `style` value, and CSS text written in the tag. It checks each token but
+does not match the complete CSS grammar. Values such as `var()`, `calc()`, and
+`url()` are accepted without checks inside the function.
+
+## Limitations
+
+- The contents of a `<style>` element are not checked. Standalone `.css` files
+  and names in `class` attributes are also outside this design.
+- A component's `style` attribute is not checked as CSS. tdom converts it to a
+  string before the component call.
+- A non-literal string or mapping falls back to the HTML schema's `style`
+  type. An f-string used as a dict value is accepted as `str` without CSS
+  checks.
+- Token order and keyword combinations are not fully checked. Some incomplete
+  values pass when their individual tokens are valid.
+- Custom properties accept any CSS text. Vendor-prefixed values that are
+  absent from the schema are accepted.
+- The checker does not run a browser. Its value rules come from CSS data and
+  tdom's rendering behavior.
