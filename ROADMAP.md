@@ -8,9 +8,17 @@ already states, and the source column names it. When an item is done, read the
 source for anything it leaves behind; a closed item leaves this file.
 
 Localpowers is the first project to use this build, to test whether
-deterministic tools help with building Python web apps. Satyrn Canvas comes
-later. The captures describe the open decisions as Canvas's; Localpowers
-answers them first.
+deterministic tools help with building Python web apps. Its cases come from
+satyrn-evals. Satyrn Canvas comes later. The captures describe the open
+decisions as Canvas's; Localpowers answers them first.
+
+The first case is `agentclinic-01-home-page` in satyrn-evals: a FastAPI 0.115
+app at the project root, Jinja2 templates, a `dataclass` model and pytest,
+with `uv` and `uv.lock`. Its `pyproject.toml` allows Python 3.12 and later,
+while the case's spec table names 3.14. It imports no `tdom` and writes no
+t-strings, so none of the tdom checks this roadmap finishes can fire in it.
+Before any tdom decision below matters, the build has to install in the case
+sandbox and the project has to report type errors at all.
 
 Records:
 
@@ -38,7 +46,7 @@ a hand port of the checker onto the newer parsed-tag model.
 | # | Decision | Why it gates work | Source |
 | --- | --- | --- | --- |
 | D1 | How modules that do not import `tdom` get checked: per t-string, a project setting, or by flow into `html()` or a `Template` return. | The import gate leaves modules that build markup without importing tdom unchecked, and wrappers such as `tdom_svcs` never turn checking on. The capture calls this the biggest practical gap. It decides one rule for components and elements together. In the Canvas prototype on `spike/web-shell` in `/Users/pauleveritt/projects/pauleveritt/swiftstar`, the gate covers `components.py`, which imports tdom, and skips the generated panel modules the agent writes, which import only the standard library. | Components capture §6, §7; Intrinsics capture §7; `tdom-spike/INTRINSICS.md` gap 1 |
-| D2 | How the Localpowers web app gets the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which hides `missing-argument` and `bad-argument-type` for components, `unknown-html-attribute`, and `unknown-css-property` and `bad-css-value`. A project configuration with a preset, or an explicit `--preset default`, is the fix. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
+| D2 | How a project in the first Localpowers case gets the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which reports `unexpected-keyword` and hides `missing-argument`, `bad-argument-type`, `bad-return` and `unknown-html-attribute`, and would hide the CSS kinds. A project configuration with a preset, or an explicit `--preset default`, is the fix. This one applies to a plain FastAPI project as much as to a tdom one. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
 | D3 | Where `tdom.intrinsics` comes from: a vendored module, a project package, or upstream tdom. | Element, role and CSS checking all read that module, tdom 0.1.20 ships none, and the version it describes must be pinned. The Localpowers app needs it for HTML, ARIA and CSS checking. | Intrinsics capture §7; [html.mdx](website/docs/html.mdx) |
 | D4 | Whether the CSS checker is rebuilt from the `integration` port or from `spike/tdom-css`. | The capture recommends building further work on `integration`, which already carries the newer model. | CSS capture §6, §7 |
 | D5 | Whether a neutral JSON form of the CSS data is emitted for t-linter and other tools. | Not started. | CSS capture §6 |
