@@ -30,6 +30,7 @@ mod rename;
 mod safe_delete_file;
 mod semantic_tokens;
 mod signature_help;
+mod tdom_intrinsics;
 mod type_definition;
 mod workspace_symbols;
 mod write_target_type;

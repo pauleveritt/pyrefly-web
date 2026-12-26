@@ -48,7 +48,8 @@ _Globals = TypedDict("_Globals", {
     "aria-checked": Literal["true", "false", "mixed"] | None,
     "aria-pressed": Literal["true", "false", "mixed"] | None,
     "role": Literal[
-        "alert", "button", "checkbox", "dialog", "generic", "link", "presentation", "switch", "tab"
+        "alert", "button", "checkbox", "dialog", "doc-pagebreak", "generic", "link",
+        "presentation", "switch", "tab"
     ] | None,
 }, total=False)
 class GlobalAttrs(_Globals, total=False): ...
@@ -91,6 +92,8 @@ def role_checkbox(**attrs: Unpack[_RoleCheckbox]) -> None: ...
 def role_button(**attrs: Unpack[_RoleButton]) -> None: ...
 def role_generic(**attrs: Unpack[_RoleGeneric]) -> None: ...
 def role_switch(**attrs: Unpack[_RoleCheckbox]) -> None: ...
+_RoleDocPagebreak = TypedDict("_RoleDocPagebreak", {"aria-label": Required[object]}, total=False)
+def role_doc_pagebreak(**attrs: Unpack[_RoleDocPagebreak]) -> None: ...
 "#,
     );
     env
@@ -621,5 +624,102 @@ testcase!(
     r#"
 from tdom import html
 html(t'<img src="a.png" alt={None} />')  # E: not assignable to parameter `alt`
+"#,
+);
+
+testcase!(
+    test_role_requires_its_states,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="checkbox" aria-checked="true">x</div>')
+html(t'<div role="checkbox">x</div>')  # E: Missing argument `aria-checked` in role `checkbox`
+html(t'<div role="CheckBox">x</div>')  # E: Missing argument `aria-checked` in role `checkbox`
+"#,
+);
+
+testcase!(
+    test_role_state_provided_natively,
+    env(),
+    r#"
+from tdom import html
+html(t'<input type="checkbox" role="switch" />')
+html(t'<input type="checkbox" role="button" aria-pressed="true" />')
+html(t'<div role="switch">x</div>')  # E: Missing argument `aria-checked` in role `switch`
+"#,
+);
+
+testcase!(
+    test_role_rejects_unsupported_and_prohibited_states,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="button" aria-pressed="true" aria-label="Bold">B</div>')
+html(t'<div role="checkbox" aria-checked="true" aria-pressed="true">x</div>')  # E: Attribute `aria-pressed` is not supported by role `checkbox`
+html(t'<div role="generic" aria-label="x">x</div>')  # E: Attribute `aria-label` is not supported by role `generic`
+"#,
+);
+
+testcase!(
+    test_role_with_spread_or_aria_mapping_may_hold_required_states,
+    env(),
+    r#"
+from tdom import html
+def f(attrs: dict[str, str], on: bool):
+    html(t'<div role="checkbox" {attrs}>x</div>')
+    html(t'<div role="checkbox" aria={ {"checked": on} }>x</div>')
+"#,
+);
+
+testcase!(
+    test_role_not_written_as_text_or_without_function_is_not_checked,
+    env(),
+    r#"
+from typing import Literal
+from tdom import html
+def f(role: Literal["checkbox"]):
+    html(t'<div role={role}>x</div>')
+    html(t'<div role="presentation" aria-label="x">x</div>')
+    html(t'<div role="buton">x</div>')  # E: `buton` is not a valid `role` on `<div>`
+"#,
+);
+
+testcase!(
+    test_role_checks_unknown_aria_names_once,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="checkbox" aria-checked="true" aria-chekced="x">x</div>')  # E: Unknown attribute `aria-chekced` on `<div>`
+"#,
+);
+
+testcase!(
+    test_overloaded_schema_role_rules,
+    env_roles(),
+    r#"
+from tdom import html
+html(t'<section role="checkbox" aria-checked="true" id="x"></section>')
+html(t'<section role="region" aria-label="Main"></section>')
+html(t'<section></section>')
+html(t'<section role="checkbox"></section>')  # E: No matching overload found for `<section>`
+html(t'<section role="presentation" aria-label="x"></section>')  # E: No matching overload found for `<section>`
+"#,
+);
+
+testcase!(
+    test_role_hyphenated_name_resolves,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="doc-pagebreak">x</div>')  # E: Missing argument `aria-label` in role `doc-pagebreak`
+"#,
+);
+
+testcase!(
+    test_native_state_condition_gap_preserved,
+    env(),
+    r#"
+from tdom import html
+html(t'<input type="text" role="switch" />')
 "#,
 );

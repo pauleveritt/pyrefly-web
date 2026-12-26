@@ -602,11 +602,133 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 repeats.push(keyword);
             }
         }
-        check(&kws);
+        // The schema function returns the ARIA states the element provides natively.
+        let native = check(&kws);
         for keyword in repeats {
             check(&[opaque(), keyword]);
         }
+        self.check_role(attrs, declared, &native, opaque_ty, errors);
         true
+    }
+
+    /// Check the `aria-*` attributes of an element whose `role` is written as text, as
+    /// in `<div role="checkbox" aria-checked="true">`, as a keyword call of
+    /// `role_<role>` in `tdom.intrinsics`, whose `**attrs` declares the states and
+    /// properties the role supports and requires. A role with no such function, such as
+    /// an invalid one the element's own call reports, is not checked. `is_aria` tells
+    /// the attributes the element declares, which the element's call has checked.
+    /// `native` is a `Literal` of the states the element provides natively, such as
+    /// `"aria-checked"` for `<input type="checkbox" role="switch">`, which count as
+    /// written when the role supports them.
+    fn check_role(
+        &self,
+        attrs: &[(Option<&TdomName>, CallValue)],
+        is_aria: impl Fn(&Name) -> bool,
+        native: &Type,
+        opaque_ty: &Type,
+        errors: &ErrorCollector,
+    ) {
+        let Some((role, role_range)) = attrs.iter().find_map(|(name, value)| match (name, value) {
+            (Some(name), CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)))
+                if name.name == "role" =>
+            {
+                match &lit.value {
+                    Lit::Str(role) => Some((role.as_str(), *range)),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }) else {
+            return;
+        };
+        let export = Name::new(format!("role_{}", role.replace('-', "_")));
+        let Some(schema) =
+            self.try_get_from_export(ModuleName::from_str(INTRINSICS_MODULE), export)
+        else {
+            return;
+        };
+        let Some((typed_dicts, kind)) = self.schema_attrs(schema) else {
+            return;
+        };
+        let supported = |name: &Name| {
+            typed_dicts.iter().any(|td| {
+                self.get_metadata_for_class(td.class_object())
+                    .typed_dict_metadata()
+                    .is_some_and(|metadata| metadata.fields.contains_key(name))
+            })
+        };
+        // Each attribute is passed in a `**` mapping of its own, so that its name is
+        // not also indexed as a reference to the role's field. A spread or an `aria`
+        // mapping may hold any of the role's attributes, so it is passed as an opaque
+        // spread, which keeps a required one from being reported missing.
+        let mappings: Owner<Type> = Owner::new();
+        let object_ty = self.heap.mk_class_type(self.stdlib.object().clone());
+        let mut seen: SmallSet<&Name> = SmallSet::new();
+        let mut kws = Vec::new();
+        for (name, value) in attrs {
+            match name {
+                None => kws.push(CallKeyword {
+                    range: value.range(),
+                    arg: None,
+                    value: CallValue::Plain(TypeOrExpr::Type(opaque_ty, value.range())),
+                }),
+                Some(name) if name.name == "aria" => kws.push(CallKeyword {
+                    range: name.range,
+                    arg: None,
+                    value: CallValue::Plain(TypeOrExpr::Type(opaque_ty, name.range)),
+                }),
+                Some(name)
+                    if name.name.starts_with("aria-")
+                        && is_aria(&name.name)
+                        && seen.insert(&name.name) =>
+                {
+                    if supported(&name.name) {
+                        kws.push(self.mapping_keyword(
+                            &mappings,
+                            name.name.clone(),
+                            object_ty.clone(),
+                            name.range,
+                        ));
+                    } else {
+                        self.error(
+                            errors,
+                            name.range,
+                            ErrorKind::UnknownHtmlAttribute,
+                            format!(
+                                "Attribute `{}` is not supported by role `{role}`",
+                                name.name
+                            ),
+                        );
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+        for state in native.as_unions() {
+            if let Type::Literal(lit) = state
+                && let Lit::Str(state) = &lit.value
+                && let state = Name::new(state.as_str())
+                && supported(&state)
+                && !seen.contains(&state)
+            {
+                kws.push(self.mapping_keyword(&mappings, state, object_ty.clone(), role_range));
+            }
+        }
+        let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
+        self.freeform_call_infer(
+            schema.clone(),
+            &[],
+            &kws,
+            role_range,
+            role_range,
+            None,
+            &call_errors,
+        );
+        let function = format!("function `{}`", kind.format(self, self.module().name()));
+        let role_name = format!("role `{role}`");
+        errors.extend_filter_map(call_errors, |e| {
+            Some(e.with_message_replaced(&function, &role_name))
+        });
     }
 
     /// The TypedDicts a schema function's `**attrs: Unpack[...]` parameter takes, one
