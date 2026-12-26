@@ -3017,6 +3017,31 @@ handler = untyped_dependency.make_handler()  # the type of attribute `make_handl
 
 </Since>
 
+<Since version="1.6.0">
+
+## unknown-html-attribute
+
+A plain HTML element in a [tdom](./html.mdx) t-string has an attribute that the
+element's schema in `tdom.intrinsics` does not declare. Only HTML-like names,
+a letter followed by letters, digits or `_`, and `aria-*` names are checked;
+names such as `data-id`, `hx-get`, `@click` or `_` are left to frameworks.
+
+```python
+from tdom import html
+
+html(t'<a hreff="/home">Home</a>')  # Unknown attribute `hreff` on `<a>`
+html(t'<a data-id="7" hx-get="/home">Home</a>')  # OK
+```
+
+It is also reported for an `aria-*` attribute that the element's explicit
+[ARIA role](./html.mdx#aria-roles) does not support or prohibits:
+
+```python
+html(t'<span role="generic" aria-label="Note">x</span>')  # Attribute `aria-label` is not supported by role `generic`
+```
+
+</Since>
+
 ## unknown-name
 
 A name is referenced but does not exist.

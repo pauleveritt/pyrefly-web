@@ -1,6 +1,6 @@
 ---
 title: HTML Support
-description: Draft design for checking plain HTML elements and ARIA roles in tdom templates.
+description: Pyrefly support for checking plain HTML elements and ARIA roles in tdom templates.
 since: 1.6.0
 ---
 
@@ -13,22 +13,17 @@ since: 1.6.0
 
 # HTML Support
 
-:::warning Draft: not available in this build
-This page describes intended behavior. Plain HTML element and ARIA role
-checking are not included in this build.
-:::
-
-The design checks plain HTML elements in tdom templates against a schema of
+Pyrefly checks plain HTML elements in tdom templates against a schema of
 allowed attributes and values. It also checks ARIA roles and their `aria-*`
 attributes. See [tdom Support](tdom.mdx) for component calls.
 
 ## Requirements and activation
 
-The design requires Python 3.14 or later and a module that imports `tdom`. It
-also requires a `tdom.intrinsics` schema module. This module describes each
-HTML element, its attributes, and the ARIA roles. tdom 0.1.20 does not include
-this module. If the module or an element's schema entry is absent, that element
-is not checked.
+Pyrefly requires Python 3.14 or later and a module that imports `tdom`. It also
+requires a `tdom.intrinsics` schema module. This module describes each HTML
+element, its attributes, and the ARIA roles. tdom 0.1.20 does not include this
+module. If the module or an element's schema entry is absent, that element is
+not checked.
 
 Select the `default` preset in `pyrefly.toml`:
 
@@ -99,8 +94,8 @@ page = html(t'<img src={src} />')
 ## ARIA roles
 
 A literal `role` selects a second set of checks for its `aria-*` attributes.
-The design reports an invalid role, a required attribute that is absent, and
-an attribute that the role does not support.
+Pyrefly reports an invalid role, a required attribute that is absent, and an
+attribute that the role does not support.
 
 ```python
 from tdom import html
@@ -128,8 +123,8 @@ need an explicit `aria-checked`.
 - Keys inside spread mappings are not checked for unknown names.
 - An interpolated role receives a type check but no role-specific checks.
   Fallback role lists such as `role="switch checkbox"` are rejected.
-- The design does not check whether an element permits a role. It also does
-  not check label relationships, nesting, heading order, or duplicate ids.
+- Pyrefly does not check whether an element permits a role. It also does not
+  check label relationships, nesting, heading order, or duplicate ids.
 - Native ARIA attributes are tracked per element without conditions. This can
   hide an error when an element supplies an attribute only for one `type`.
 

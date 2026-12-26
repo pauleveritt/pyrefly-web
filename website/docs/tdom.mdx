@@ -109,9 +109,9 @@ objects. Pyrefly checks a class against its constructor.
 - The keys of a `data` or `aria` mapping are not checked.
 - Pyrefly does not check a component's return type, mismatched closing tags,
   or content dropped by a component without a `children` parameter.
-- This build does not check plain HTML attributes against HTML rules or check
-  CSS declarations. The [HTML](html.mdx) and [CSS](css.mdx) pages describe
-  draft designs for those checks.
+- Plain HTML elements and ARIA roles are checked against an external
+  `tdom.intrinsics` schema; see [HTML Support](html.mdx). CSS declarations are
+  not checked yet; the [CSS](css.mdx) page describes a draft design.
 
 ### Feedback
 
