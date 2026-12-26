@@ -20,6 +20,9 @@ t-strings, so none of the tdom checks this roadmap finishes can fire in it.
 Before any tdom decision below matters, the build has to install in the case
 sandbox and the project has to report type errors at all.
 
+A tdom case follows later in the same case set. The tdom decisions (D1, D3),
+the HTML and ARIA items, and the CSS work below serve that case.
+
 Records:
 
 - *Components capture*: [2026-12-24-pyrefly-capture.md](docs/research/2026-12-24-pyrefly-capture.md)
