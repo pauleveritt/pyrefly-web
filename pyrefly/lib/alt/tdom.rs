@@ -423,34 +423,37 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         let Some((typed_dicts, kind)) = self.schema_attrs(schema) else {
             return false;
         };
-        // Look names up in the TypedDicts' metadata, which does not instantiate the
-        // types of a schema's hundreds of fields.
-        let declared = |name: &Name| {
-            typed_dicts.iter().any(|td| {
-                self.get_metadata_for_class(td.class_object())
-                    .typed_dict_metadata()
-                    .is_some_and(|metadata| metadata.fields.contains_key(name))
-            })
-        };
+        let declared = |name: &Name| self.schema_declares(&typed_dicts, name);
         // The call's errors name the schema function, so reword them to name the tag.
         // tdom lets a written attribute override a spread's key, and a spread's other
         // keys are its normal use, so errors about either do not apply.
         let function = format!("function `{}`", kind.format(self, self.module().name()));
         let element = format!("`<{tag}>`");
-        // The attributes written as text, by the range a bad value is reported at.
-        let texts: SmallMap<TextRange, (&Name, &str)> = attrs
-            .iter()
-            .filter_map(|(name, value)| match value {
-                CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)) => match &lit.value {
-                    Lit::Str(text) => Some((*range, (&name.as_ref()?.name, text.as_str()))),
-                    _ => None,
-                },
-                _ => None,
-            })
-            .collect();
+        // The attributes written as text, by the range a bad value is reported at. A
+        // literal that holds an escape gives every byte the literal's range, so two
+        // attributes can share a range, and then neither of them may be named.
+        let mut texts: SmallMap<TextRange, (&Name, &str)> = SmallMap::new();
+        let mut shared: SmallSet<TextRange> = SmallSet::new();
+        for (name, value) in attrs {
+            let Some(name) = name.as_ref() else {
+                continue;
+            };
+            let CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)) = value else {
+                continue;
+            };
+            let Lit::Str(text) = &lit.value else {
+                continue;
+            };
+            if texts.insert(*range, (&name.name, text.as_str())).is_some() {
+                shared.insert(*range);
+            }
+        }
         // Text that is not one of an attribute's many keywords is reported without the
         // list, with the nearest keyword. `None` if the attribute takes few keywords.
         let shorten = |e: &Error| {
+            if shared.contains(&e.range()) {
+                return None;
+            }
             let (name, text) = texts.get(&e.range())?;
             let field = typed_dicts
                 .iter()
@@ -650,13 +653,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         let Some((typed_dicts, kind)) = self.schema_attrs(schema) else {
             return;
         };
-        let supported = |name: &Name| {
-            typed_dicts.iter().any(|td| {
-                self.get_metadata_for_class(td.class_object())
-                    .typed_dict_metadata()
-                    .is_some_and(|metadata| metadata.fields.contains_key(name))
-            })
-        };
+        let supported = |name: &Name| self.schema_declares(&typed_dicts, name);
         // Each attribute is passed in a `**` mapping of its own, so that its name is
         // not also indexed as a reference to the role's field. A spread or an `aria`
         // mapping may hold any of the role's attributes, so it is passed as an opaque
@@ -729,6 +726,17 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         errors.extend_filter_map(call_errors, |e| {
             Some(e.with_message_replaced(&function, &role_name))
         });
+    }
+
+    /// Whether any of a schema function's `TypedDict` parameters declares `name`.
+    /// The lookup reads the TypedDicts' metadata, which does not instantiate the types
+    /// of a schema's hundreds of fields.
+    fn schema_declares(&self, typed_dicts: &[&ClassType], name: &Name) -> bool {
+        typed_dicts.iter().any(|td| {
+            self.get_metadata_for_class(td.class_object())
+                .typed_dict_metadata()
+                .is_some_and(|metadata| metadata.fields.contains_key(name))
+        })
     }
 
     /// The TypedDicts a schema function's `**attrs: Unpack[...]` parameter takes, one

@@ -58,6 +58,10 @@ _AOwn = TypedDict("_AOwn", {
     "href": str | None,
     "target": Literal["_blank", "_self", "_parent", "_top"] | str | None,
     "download": Literal[True, "", "download"] | Literal[False] | None,
+    "rel": Literal[
+        "author", "bookmark", "external", "help", "license", "next", "nofollow",
+        "noopener", "noreferrer", "opener", "prev", "tag"
+    ] | None,
 }, total=False)
 class AAttrs(GlobalAttrs, _AOwn, total=False): ...
 
@@ -721,5 +725,27 @@ testcase!(
     r#"
 from tdom import html
 html(t'<input type="text" role="switch" />')
+"#,
+);
+
+// A literal with an escape gives every byte the literal's range. One text attribute in
+// such a literal is still named, because no other attribute shares its range.
+testcase!(
+    test_intrinsic_escaped_literal_shortens_the_only_text_attribute,
+    env(),
+    r#"
+from tdom import html
+html(t'<a rel="nope">x\ty</a>')  # E: `nope` is not a valid `rel` on `<a>`
+"#,
+);
+
+// Two text attributes in that literal share a range, so neither may be named: the
+// repeated `rel` must not be reported as the value of the one that follows it.
+testcase!(
+    test_intrinsic_escaped_literal_leaves_a_shared_range_alone,
+    env(),
+    r#"
+from tdom import html
+html(t'<a rel="nope" rel="author">x\ty</a>')  # E: not assignable to parameter `rel`
 "#,
 );
