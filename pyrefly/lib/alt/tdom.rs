@@ -54,6 +54,8 @@ use pyrefly_types::typed_dict::TypedDictField;
 use pyrefly_types::types::OverloadType;
 use pyrefly_types::types::Type;
 use pyrefly_util::owner::Owner;
+use pyrefly_util::suggest::Candidate;
+use pyrefly_util::suggest::best_suggestion;
 use ruff_python_ast::ConversionFlag;
 use ruff_python_ast::Expr;
 use ruff_python_ast::ExprTString;
@@ -65,6 +67,7 @@ use ruff_python_ast::name::Name;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
 use ruff_text_size::TextSize;
+use starlark_map::small_map::SmallMap;
 use starlark_map::small_set::SmallSet;
 
 use crate::alt::answers::LookupAnswer;
@@ -77,6 +80,7 @@ use crate::alt::callable::CallValue;
 use crate::alt::callable::CallWithTypes;
 use crate::alt::expr::TypeOrExpr;
 use crate::error::collector::ErrorCollector;
+use crate::error::error::Error;
 
 /// A start tag found in a t-string.
 struct TdomTag<'a> {
@@ -144,6 +148,10 @@ impl Ranged for TdomValue<'_> {
 
 /// The module whose functions declare the attributes of plain elements, one per tag.
 const INTRINSICS_MODULE: &str = "tdom.intrinsics";
+
+/// An attribute that takes more keywords than this, such as `role`, is reported for
+/// bad text without listing them all.
+const MAX_LISTED_KEYWORDS: usize = 8;
 
 impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// Type-check the tags inside a t-string, in a module that imports tdom. Returns
@@ -398,7 +406,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         tag: &Name,
         tag_range: TextRange,
         attrs: &[(Option<&TdomName>, CallValue)],
-        _opaque_ty: &Type,
+        opaque_ty: &Type,
         errors: &ErrorCollector,
     ) -> bool {
         // `del` is the only element named like a Python keyword.
@@ -424,11 +432,70 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     .is_some_and(|metadata| metadata.fields.contains_key(name))
             })
         };
+        // The call's errors name the schema function, so reword them to name the tag.
+        // tdom lets a written attribute override a spread's key, and a spread's other
+        // keys are its normal use, so errors about either do not apply.
         let function = format!("function `{}`", kind.format(self, self.module().name()));
         let element = format!("`<{tag}>`");
+        // The attributes written as text, by the range a bad value is reported at.
+        let texts: SmallMap<TextRange, (&Name, &str)> = attrs
+            .iter()
+            .filter_map(|(name, value)| match value {
+                CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)) => match &lit.value {
+                    Lit::Str(text) => Some((*range, (&name.as_ref()?.name, text.as_str()))),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect();
+        // Text that is not one of an attribute's many keywords is reported without the
+        // list, with the nearest keyword. `None` if the attribute takes few keywords.
+        let shorten = |e: &Error| {
+            let (name, text) = texts.get(&e.range())?;
+            let field = typed_dicts
+                .iter()
+                .find_map(|td| self.typed_dict_field(td, name))?;
+            let keywords: Vec<Name> = field
+                .ty
+                .as_unions()
+                .iter()
+                .filter_map(|ty| match ty {
+                    Type::Literal(lit) => match &lit.value {
+                        Lit::Str(keyword) => Some(Name::new(keyword.as_str())),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+                .collect();
+            if keywords.len() <= MAX_LISTED_KEYWORDS {
+                return None;
+            }
+            let nearest = best_suggestion(
+                &Name::new(text),
+                keywords.iter().map(|k| Candidate::measured(k, 0)),
+            );
+            let some = keywords[..3]
+                .iter()
+                .map(|k| format!("`{k}`"))
+                .collect::<Vec<_>>();
+            errors
+                .error_builder(
+                    e.range(),
+                    ErrorKind::BadArgumentType,
+                    format!("`{text}` is not a valid `{name}` on `<{tag}>`"),
+                )
+                .with_detail_from(|| Some(format!("Did you mean `{}`?", nearest?)))
+                .with_detail(format!(
+                    "`{name}` takes one of {} keywords, such as {}",
+                    keywords.len(),
+                    some.join(", ")
+                ))
+                .emit();
+            Some(())
+        };
         let check = |kws: &[CallKeyword]| {
             let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
-            self.freeform_call_infer(
+            let returned = self.freeform_call_infer(
                 schema.clone(),
                 &[],
                 kws,
@@ -441,22 +508,63 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 ErrorKind::BadKeywordArgument
                 | ErrorKind::PotentialBadKeywordArgument
                 | ErrorKind::OpenUnpacking => None,
+                ErrorKind::BadArgumentType if shorten(&e).is_some() => None,
                 _ => Some(e.with_message_replaced(&function, &element)),
             });
+            returned.ty
         };
         let names: Owner<Identifier> = Owner::new();
         let mappings: Owner<Type> = Owner::new();
-        let mut kws: Vec<CallKeyword> = Vec::new();
+        let opaque = || CallKeyword {
+            range: tag_range,
+            arg: None,
+            value: CallValue::Plain(TypeOrExpr::Type(opaque_ty, tag_range)),
+        };
+        // A TypedDict spread is checked as it is. Any other mapping, such as a
+        // `dict[str, str]`, has unknown keys, and its value type need not suit every
+        // attribute, so it is passed as an opaque spread. A non-mapping is passed as it
+        // is, and reported, as tdom raises for it. A spread that is always `None`, whose
+        // type is `Never` once `None` is removed, passes nothing.
+        let mut kws: Vec<CallKeyword> = attrs
+            .iter()
+            .filter_map(|(name, value)| match (name, value) {
+                (Some(_), _) => None,
+                (None, CallValue::Plain(TypeOrExpr::Type(ty, _))) if ty.is_never() => None,
+                (None, CallValue::Plain(TypeOrExpr::Type(ty, range))) => {
+                    let typed_dict = match ty {
+                        Type::AnonymousTypedDict(_) => true,
+                        Type::ClassType(cls) => self
+                            .get_metadata_for_class(cls.class_object())
+                            .is_typed_dict(),
+                        _ => false,
+                    };
+                    let mapping = !typed_dict && self.unwrap_mapping_for_unpacking(ty).is_some();
+                    Some(CallKeyword {
+                        range: *range,
+                        arg: None,
+                        value: CallValue::Plain(TypeOrExpr::Type(
+                            if mapping { opaque_ty } else { ty },
+                            *range,
+                        )),
+                    })
+                }
+                (None, _) => unreachable!("`call_values` computes the type of a spread"),
+            })
+            .collect();
+        // tdom lets a repeated attribute override or add to an earlier one, which one
+        // call would reject as a repeated keyword. So the first occurrence of each name
+        // goes in the main call, and each repeat is checked in a call of its own with
+        // an opaque spread, so that only the main call reports a missing attribute.
+        let mut seen: SmallSet<&Name> = SmallSet::new();
+        let mut repeats: Vec<CallKeyword> = Vec::new();
         for (name, value) in attrs {
             let Some(name) = name else {
-                kws.push(CallKeyword {
-                    range: value.range(),
-                    arg: None,
-                    value: *value,
-                });
                 continue;
             };
             if !declared(&name.name) {
+                // A name such as `_` (hyperscript) or `hx-get` (htmx) belongs to a
+                // framework, so only a name like an HTML one, a letter followed by
+                // letters, digits or `_`, is reported, and any `aria-*` name.
                 let html_like = name.name.starts_with(|c: char| c.is_ascii_alphabetic())
                     && name
                         .name
@@ -474,7 +582,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 continue;
             }
             let range = name.range.cover(value.range());
-            kws.push(if name.exact {
+            let keyword = if name.exact {
                 CallKeyword {
                     range,
                     arg: Some(names.push(Identifier::new(name.name.clone(), name.range))),
@@ -487,9 +595,17 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     value.infer(self, errors),
                     range,
                 )
-            });
+            };
+            if seen.insert(&name.name) {
+                kws.push(keyword);
+            } else {
+                repeats.push(keyword);
+            }
         }
         check(&kws);
+        for keyword in repeats {
+            check(&[opaque(), keyword]);
+        }
         true
     }
 

@@ -56,6 +56,7 @@ class GlobalAttrs(_Globals, total=False): ...
 _AOwn = TypedDict("_AOwn", {
     "href": str | None,
     "target": Literal["_blank", "_self", "_parent", "_top"] | str | None,
+    "download": Literal[True, "", "download"] | Literal[False] | None,
 }, total=False)
 class AAttrs(GlobalAttrs, _AOwn, total=False): ...
 
@@ -90,6 +91,66 @@ def role_checkbox(**attrs: Unpack[_RoleCheckbox]) -> None: ...
 def role_button(**attrs: Unpack[_RoleButton]) -> None: ...
 def role_generic(**attrs: Unpack[_RoleGeneric]) -> None: ...
 def role_switch(**attrs: Unpack[_RoleCheckbox]) -> None: ...
+"#,
+    );
+    env
+}
+
+/// `env()` plus a `section` whose overloads key the required and prohibited ARIA
+/// attributes on `role`, the shape a schema would use to check role rules.
+fn env_roles() -> TestEnv {
+    let mut env = env();
+    env.add(
+        "tdom.intrinsics",
+        r#"
+from typing import Literal, Required, TypedDict, Unpack, overload
+
+_Common = TypedDict("_Common", {"id": str | None}, total=False)
+_Named = TypedDict("_Named", {"aria-label": str | None}, total=False)
+_Checkbox = TypedDict("_Checkbox", {
+    "role": Required[Literal["checkbox", "switch"]],
+    "aria-checked": Required[Literal["true", "false", "mixed"]],
+}, total=False)
+_Presentational = TypedDict("_Presentational", {
+    "role": Required[Literal["presentation", "none"]],
+}, total=False)
+_Other = TypedDict("_Other", {"role": Literal["button", "region"] | None}, total=False)
+class RoleCheckbox(_Common, _Named, _Checkbox, total=False): ...
+class RolePresentational(_Common, _Presentational, total=False): ...
+class RoleOther(_Common, _Named, _Other, total=False): ...
+
+@overload
+def section(**attrs: Unpack[RoleCheckbox]) -> None: ...
+@overload
+def section(**attrs: Unpack[RolePresentational]) -> None: ...
+@overload
+def section(**attrs: Unpack[RoleOther]) -> None: ...
+def section(**attrs: object) -> None: ...
+"#,
+    );
+    env
+}
+
+/// `env()` with `tdom.intrinsics` re-exporting its functions from a private module,
+/// and one function shared by two tags.
+fn env_reexported() -> TestEnv {
+    let mut env = env();
+    env.add(
+        "tdom._gen",
+        r#"
+from typing import Required, TypedDict, Unpack
+_Img = TypedDict("_Img", {"src": Required[str], "alt": Required[str]}, total=False)
+_Global = TypedDict("_Global", {"id": str | None}, total=False)
+def img(**attrs: Unpack[_Img]) -> None: ...
+def _global(**attrs: Unpack[_Global]) -> None: ...
+"#,
+    );
+    env.add(
+        "tdom.intrinsics",
+        r#"
+from tdom._gen import img as img, _global
+div = _global
+span = _global
 "#,
     );
     env
@@ -370,5 +431,195 @@ testcase!(
     r#"
 from tdom import html
 html(t"<a\threff='x'>x</a>")  # E: Unknown attribute `hreff` on `<a>`
+"#,
+);
+
+testcase!(
+    test_intrinsic_repeated_attr,
+    env(),
+    r#"
+from tdom import html
+extra = "wide"
+html(t'<div class="card" class={extra}></div>')
+"#,
+);
+
+testcase!(
+    test_intrinsic_literal_spread_checked_mapping_spread_opaque,
+    env(),
+    r#"
+from tdom import html
+attrs = {"href": 1}
+html(t'<a {attrs}>x</a>')  # E: Argument `int` is not assignable to parameter `href`
+def f(mapping: dict[str, int]):
+    html(t'<a {mapping}>x</a><a {missing}>y</a>')  # E: Could not find name `missing`
+"#,
+);
+
+testcase!(
+    test_required_attribute_missing,
+    env(),
+    r#"
+from tdom import html
+def f(url: str):
+    html(t'<img src={url}>')  # E: Missing argument `alt` in `<img>`
+    html(t'<img src={url} alt>')
+    html(t'<img src={url} alt="A cat">')
+"#,
+);
+
+testcase!(
+    test_spread_may_supply_required_attributes,
+    env(),
+    r#"
+from tdom import html
+def f(attrs: dict[str, str], none: None):
+    html(t'<img {attrs}>')
+    html(t'<img src="a.png" {none}>')  # E: Missing argument `alt` in `<img>`
+"#,
+);
+
+testcase!(
+    test_spread_must_be_a_mapping,
+    env(),
+    r#"
+from tdom import html
+def f(n: int):
+    html(t'<img src="a.png" alt="" {n}>')  # E: Expected argument after ** to be a mapping, got: int in `<img>`
+"#,
+);
+
+testcase!(
+    test_repeated_attribute_does_not_lose_required_attributes,
+    env(),
+    r#"
+from tdom import html
+html(t'<img src="a.png" alt="" class="x" class="y">')
+"#,
+);
+
+testcase!(
+    test_error_names_the_tag,
+    env(),
+    r#"
+from tdom import html
+html(t'<a href={1}></a>')  # E: Argument `Literal[1]` is not assignable to parameter `href` with type `str | None` in `<a>`
+"#,
+);
+
+testcase!(
+    test_typed_dict_spread_is_checked,
+    env(),
+    r#"
+from typing import TypedDict
+from tdom import html
+class Link(TypedDict):
+    href: int
+class Image(TypedDict):
+    src: str
+    alt: str
+def f(link: Link, image: Image):
+    html(t'<a {link}>x</a>')  # E: `int` is not assignable to parameter `href`
+    html(t'<img {image}>')
+"#,
+);
+
+testcase!(
+    test_bad_keyword_among_many_is_reported_without_the_list,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="buton">x</div>')  # E: `buton` is not a valid `role` on `<div>`
+html(t'<input type="emial" />')  # E: `Literal['emial']` is not assignable to parameter `type` with type `Literal['checkbox', 'email', 'number', 'text'] | None`
+"#,
+);
+
+testcase!(
+    test_overloaded_schema_unknown_attribute,
+    env_roles(),
+    r#"
+from tdom import html
+html(t'<section hreff="x"></section>')  # E: Unknown attribute `hreff` on `<section>`
+"#,
+);
+
+testcase!(
+    test_repeated_attribute_before_required_ones,
+    env(),
+    r#"
+from tdom import html
+html(t'<img class="a" class="b" src="x" alt="">')
+html(t'<a href="/x" href={1}>x</a>')  # E: Argument `Literal[1]` is not assignable to parameter `href`
+"#,
+);
+
+testcase!(
+    test_named_attribute_overrides_spread_key,
+    env()
+        .enable_potential_bad_keyword_argument_error()
+        .enable_open_unpacking_error(),
+    r#"
+from typing import TypedDict
+from tdom import html
+class Link(TypedDict, total=False):
+    href: str
+    title: str
+class Closed(TypedDict, closed=True):
+    href: str
+def f(link: Link, closed: Closed):
+    html(t'<a {link} href="/y">x</a>')
+    html(t'<a {closed} href="/y">x</a>')
+    html(t'<a {link}>x</a>')
+"#,
+);
+
+testcase!(
+    test_underscore_names_are_not_checked,
+    env(),
+    r#"
+from tdom import html
+html(t'<div _="on click toggle .open">x</div>')
+html(t'<div _x="1">x</div>')
+"#,
+);
+
+testcase!(
+    test_enumerated_values_ignore_case,
+    env(),
+    r#"
+from tdom import html
+html(t'<input type="TEXT">')
+html(t'<a target="_BLANK">x</a>')
+html(t'<input type="EMIAL">')  # E: Argument `Literal['emial']` is not assignable to parameter `type`
+"#,
+);
+
+testcase!(
+    test_error_names_the_tag_when_schema_is_reexported,
+    env_reexported(),
+    r#"
+from tdom import html
+html(t'<img src="a">')  # E: Missing argument `alt` in `<img>`
+html(t'<span id={1}>x</span>')  # E: Argument `Literal[1]` is not assignable to parameter `id` with type `str | None` in `<span>`
+"#,
+);
+
+testcase!(
+    test_optional_attribute_accepts_false_and_none,
+    env(),
+    r#"
+from tdom import html
+html(t'<a download={False}>x</a>')
+html(t'<a download={None}>x</a>')
+html(t'<a download>x</a>')
+"#,
+);
+
+testcase!(
+    test_required_attribute_rejects_none,
+    env(),
+    r#"
+from tdom import html
+html(t'<img src="a.png" alt={None} />')  # E: not assignable to parameter `alt`
 "#,
 );
