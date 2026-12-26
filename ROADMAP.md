@@ -7,6 +7,11 @@ Each item comes from a research record or from a gap the in-tree documentation
 already states, and the source column names it. When an item is done, read the
 source for anything it leaves behind; a closed item leaves this file.
 
+Localpowers is the first project to use this build, to test whether
+deterministic tools help with building Python web apps. Satyrn Canvas comes
+later. The captures describe the open decisions as Canvas's; Localpowers
+answers them first.
+
 Records:
 
 - *Components capture*: [2026-12-24-pyrefly-capture.md](docs/research/2026-12-24-pyrefly-capture.md)
@@ -32,9 +37,9 @@ a hand port of the checker onto the newer parsed-tag model.
 
 | # | Decision | Why it gates work | Source |
 | --- | --- | --- | --- |
-| D1 | How modules that do not import `tdom` get checked: per t-string, a project setting, or by flow into `html()` or a `Template` return. | The import gate leaves most real component files unchecked, and wrappers such as `tdom_svcs` never turn checking on. The capture calls this the biggest practical gap. It decides one rule for components and elements together. | Components capture §6, §7; Intrinsics capture §7; `tdom-spike/INTRINSICS.md` gap 1 |
-| D2 | How Canvas projects get the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which hides `missing-argument` and `bad-argument-type` for components, `unknown-html-attribute`, and `unknown-css-property` and `bad-css-value`. A project configuration with a preset, or an explicit `--preset default`, is the fix. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
-| D3 | Where `tdom.intrinsics` comes from in Canvas: a vendored module, a Canvas package, or upstream tdom. | Element, role and CSS checking all read that module, tdom 0.1.20 ships none, and the version it describes must be pinned. | Intrinsics capture §7; [html.mdx](website/docs/html.mdx) |
+| D1 | How modules that do not import `tdom` get checked: per t-string, a project setting, or by flow into `html()` or a `Template` return. | The import gate leaves modules that build markup without importing tdom unchecked, and wrappers such as `tdom_svcs` never turn checking on. The capture calls this the biggest practical gap. It decides one rule for components and elements together. In the Canvas prototype on `spike/web-shell` in `/Users/pauleveritt/projects/pauleveritt/swiftstar`, the gate covers `components.py`, which imports tdom, and skips the generated panel modules the agent writes, which import only the standard library. | Components capture §6, §7; Intrinsics capture §7; `tdom-spike/INTRINSICS.md` gap 1 |
+| D2 | How the Localpowers web app gets the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which hides `missing-argument` and `bad-argument-type` for components, `unknown-html-attribute`, and `unknown-css-property` and `bad-css-value`. A project configuration with a preset, or an explicit `--preset default`, is the fix. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
+| D3 | Where `tdom.intrinsics` comes from: a vendored module, a project package, or upstream tdom. | Element, role and CSS checking all read that module, tdom 0.1.20 ships none, and the version it describes must be pinned. The Localpowers app needs it for HTML, ARIA and CSS checking. | Intrinsics capture §7; [html.mdx](website/docs/html.mdx) |
 | D4 | Whether the CSS checker is rebuilt from the `integration` port or from `spike/tdom-css`. | The capture recommends building further work on `integration`, which already carries the newer model. | CSS capture §6, §7 |
 | D5 | Whether a neutral JSON form of the CSS data is emitted for t-linter and other tools. | Not started. | CSS capture §6 |
 | D6 | Whether the tdom bugs in the CSS capture are reported upstream. | None was filed. | CSS capture §4.4, §6 |
@@ -134,8 +139,8 @@ gaps.
   `.css` files as a symbol source: class names, custom properties,
   go-to-definition and unknown-class checks. The review rated this the highest
   ceiling of the proposal, with a false-positive risk from utility-class
-  frameworks such as Tailwind. It bears directly on Canvas if its agents style
-  UI through classes.
+  frameworks such as Tailwind. It bears directly on Localpowers and Canvas if
+  their agents style UI through classes.
 - Typed `attr()` as a bridge from Python values in templates to CSS rules. A
   separate feature.
 - Not planned: fine-tuning a model on grammar-generated data, which the capture
@@ -173,7 +178,8 @@ smoke test, and any wheel other than macOS arm64.
 
 From the review of the pyrefly-web build. Check each against
 [.github/workflows/web_release.yml](.github/workflows/web_release.yml) before
-changing it.
+changing it. Localpowers is the first project to install this build, so these
+items land before its web-app work can measure anything.
 
 | # | Work | Source |
 | --- | --- | --- |
