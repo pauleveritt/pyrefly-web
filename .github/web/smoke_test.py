@@ -75,12 +75,20 @@ def check_tdom_component() -> str | None:
     return None
 
 
+def check_cli(args: list[str]) -> str | None:
+    """Run a command and report its whole output when it fails."""
+    result = run(args)
+    if result.returncode:
+        return f"exit code {result.returncode}:\n{result.stdout}{result.stderr}"
+    return None
+
+
 def main() -> int:
     expected = sys.argv[1]
     checks = {
-        "pyrefly --version": lambda: run(["pyrefly", "--version"]).returncode or None,
-        "python -m pyrefly --version": lambda: (
-            run([sys.executable, "-m", "pyrefly", "--version"]).returncode or None
+        "pyrefly --version": lambda: check_cli(["pyrefly", "--version"]),
+        "python -m pyrefly --version": lambda: check_cli(
+            [sys.executable, "-m", "pyrefly", "--version"]
         ),
         "versions": lambda: check_versions(expected),
         "tdom component error": check_tdom_component,

@@ -13,6 +13,12 @@
 > uv tool install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
 > ```
 >
+> In a virtual environment, use pip against the same link:
+>
+> ```
+> pip install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
+> ```
+>
 > It installs the `pyrefly` command, so uninstall the official `pyrefly` from
 > the same environment first. `pyrefly --version` shows the upstream version it
 > is based on. Give your project a `pyrefly.toml` or a `[tool.pyrefly]` table in
