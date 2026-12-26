@@ -61,17 +61,6 @@ a hand port of the checker onto the newer parsed-tag model.
 Done at `cf2e8afca`: the checker, the schema artifacts and generators, the
 preset entry, and the documentation. What follows stays open.
 
-### From the review of the re-implementation
-
-These three come from the review of the re-implementation, not from a research
-record.
-
-| # | Work | Source |
-| --- | --- | --- |
-| H1 | Share the metadata `supported` lookup that `check_role` repeats from `check_element`. | Review of the re-implementation |
-| H2 | `tdom-spike/demo.py` still describes itself as a demo for the intrinsic-element spike. | Review of the re-implementation |
-| H3 | `check_element` keys `texts` by byte range, so a literal containing an escape collapses two text attributes into one entry and the shortened bad-keyword message can name the wrong attribute. | Review of the re-implementation |
-
 ### Preserved gaps
 
 | # | Work | Source |
