@@ -894,6 +894,16 @@ impl Error {
         self.explanation_range
     }
 
+    /// Replace `from` with `to` throughout the message, for an error from a call the
+    /// checker made up, so it names what the user wrote instead.
+    pub(crate) fn with_message_replaced(mut self, from: &str, to: &str) -> Self {
+        self.msg_header = self.msg_header.replace(from, to).into_boxed_str();
+        self.msg_details = self
+            .msg_details
+            .map(|details| details.replace(from, to).into_boxed_str());
+        self
+    }
+
     /// Stop marking this error's range as deprecated in editors. Used when the range spans
     /// more than the deprecated symbol, so striking it through would obscure unrelated code.
     pub(crate) fn without_deprecated_tag(mut self) -> Self {

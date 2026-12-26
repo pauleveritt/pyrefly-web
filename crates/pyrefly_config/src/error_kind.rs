@@ -556,6 +556,8 @@ pub enum ErrorKind {
     /// or name. Reported only where the unknown type arises, and not where a shown or suppressed
     /// error lies within its range.
     UnknownFromError,
+    /// A plain HTML element in a tdom t-string has an attribute its schema does not declare.
+    UnknownHtmlAttribute,
     /// Attempting to use a name that is not defined.
     UnknownName,
     /// A function without a return annotation, or a lambda, returns a value whose type is an

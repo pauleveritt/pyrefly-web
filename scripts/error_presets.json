@@ -169,6 +169,7 @@
     "unknown-base-class": ["all"],
     "unknown-column": ["legacy", "default", "strict", "all"],
     "unknown-from-error": ["all"],
+    "unknown-html-attribute": ["legacy", "default", "strict", "all"],
     "unknown-name": ["basic", "legacy", "default", "strict", "all"],
     "unknown-return-type": ["all"],
     "unknown-variable-type": ["all"],

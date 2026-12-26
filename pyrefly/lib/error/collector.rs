@@ -452,6 +452,19 @@ impl ErrorCollector {
         }
     }
 
+    /// Add the errors from another collector that `f` keeps, as `f` transforms them.
+    pub(crate) fn extend_filter_map(
+        &self,
+        other: ErrorCollector,
+        f: impl FnMut(Error) -> Option<Error>,
+    ) {
+        if self.is_active() {
+            let mut other = other.errors.into_inner();
+            other.items = other.items.into_iter().filter_map(f).collect();
+            self.errors.lock().extend(other);
+        }
+    }
+
     /// Start building an error. Returns a no-op builder if style is Never.
     pub(crate) fn error_builder(
         &self,

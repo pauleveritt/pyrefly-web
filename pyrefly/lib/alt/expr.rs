@@ -1756,10 +1756,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 }
             }
             Expr::TString(x) => {
-                // In a module that imports tdom, type-check each HTML-component
-                // invocation (`<{Comp} attr={v} ...>`) as the call `Comp(attr=v, ...)`
+                // In a module that imports tdom, type-check each tag, such as
+                // `<{Comp} attr={v}>` or `<a href={v}>`, as a synthetic keyword call
                 // (see `tdom.rs`), which infers some interpolations. Infer the rest here.
-                let inferred = self.check_tdom_components(x, errors);
+                let inferred = self.check_tdom_tags(x, errors);
                 x.visit(&mut |e| {
                     if !inferred.contains(&e.range()) {
                         self.expr_infer(e, errors);
