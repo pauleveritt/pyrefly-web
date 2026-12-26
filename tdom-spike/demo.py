@@ -1,4 +1,4 @@
-"""Realistic tdom templates for the intrinsic-element spike.
+"""Realistic tdom templates for the HTML element and ARIA checks.
 
 Lines marked ``# expect: <kind>`` should produce that Pyrefly error; every other
 line should be clean. ``check_demo.py`` checks both directions, and the
