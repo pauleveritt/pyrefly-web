@@ -1,0 +1,2025 @@
+{
+ "source": "@markuplint/html-spec 5.11.0 (MIT)",
+ "globals": {
+  "accesskey": {
+   "kind": "text"
+  },
+  "autocapitalize": {
+   "kind": "enum",
+   "values": [
+    "characters",
+    "none",
+    "off",
+    "on",
+    "sentences",
+    "words"
+   ]
+  },
+  "autocorrect": {
+   "kind": "enum",
+   "values": [
+    "",
+    "off",
+    "on"
+   ]
+  },
+  "autofocus": {
+   "kind": "boolean"
+  },
+  "class": {
+   "kind": "any"
+  },
+  "contenteditable": {
+   "kind": "enum",
+   "values": [
+    "",
+    "false",
+    "plaintext-only",
+    "true"
+   ]
+  },
+  "customelementregistry": {
+   "kind": "boolean"
+  },
+  "dir": {
+   "kind": "enum",
+   "values": [
+    "auto",
+    "ltr",
+    "rtl"
+   ]
+  },
+  "draggable": {
+   "kind": "enum",
+   "values": [
+    "false",
+    "true"
+   ]
+  },
+  "elementtiming": {
+   "kind": "text"
+  },
+  "enterkeyhint": {
+   "kind": "enum",
+   "values": [
+    "done",
+    "enter",
+    "go",
+    "next",
+    "previous",
+    "search",
+    "send"
+   ]
+  },
+  "exportparts": {
+   "kind": "text"
+  },
+  "headingoffset": {
+   "kind": "integer"
+  },
+  "headingreset": {
+   "kind": "boolean"
+  },
+  "hidden": {
+   "kind": "enum",
+   "values": [
+    "",
+    "hidden",
+    "until-found"
+   ]
+  },
+  "id": {
+   "kind": "text"
+  },
+  "inert": {
+   "kind": "boolean"
+  },
+  "inputmode": {
+   "kind": "enum",
+   "values": [
+    "decimal",
+    "email",
+    "none",
+    "numeric",
+    "search",
+    "tel",
+    "text",
+    "url"
+   ]
+  },
+  "is": {
+   "kind": "text"
+  },
+  "itemid": {
+   "kind": "text"
+  },
+  "itemprop": {
+   "kind": "text"
+  },
+  "itemref": {
+   "kind": "text"
+  },
+  "itemscope": {
+   "kind": "boolean"
+  },
+  "itemtype": {
+   "kind": "text"
+  },
+  "lang": {
+   "kind": "text"
+  },
+  "msg": {
+   "kind": "any"
+  },
+  "msg-*": {
+   "kind": "any"
+  },
+  "nonce": {
+   "kind": "any"
+  },
+  "overscrollarea": {
+   "kind": "any"
+  },
+  "overscrollcontainer": {
+   "kind": "any"
+  },
+  "part": {
+   "kind": "text"
+  },
+  "popover": {
+   "kind": "enum",
+   "values": [
+    "",
+    "auto",
+    "hint",
+    "manual"
+   ]
+  },
+  "slot": {
+   "kind": "text"
+  },
+  "spellcheck": {
+   "kind": "enum",
+   "values": [
+    "",
+    "false",
+    "true"
+   ]
+  },
+  "style": {
+   "kind": "text"
+  },
+  "tabindex": {
+   "kind": "integer"
+  },
+  "title": {
+   "kind": "any"
+  },
+  "translate": {
+   "kind": "enum",
+   "values": [
+    "",
+    "no",
+    "yes"
+   ]
+  },
+  "virtualkeyboardpolicy": {
+   "kind": "enum",
+   "values": [
+    "",
+    "auto",
+    "manual"
+   ]
+  },
+  "writingsuggestions": {
+   "kind": "enum",
+   "values": [
+    "",
+    "false",
+    "true"
+   ]
+  },
+  "xml:lang": {
+   "kind": "text"
+  },
+  "xml:space": {
+   "kind": "enum",
+   "values": [
+    "default",
+    "preserve"
+   ]
+  },
+  "xmlns": {
+   "kind": "text"
+  }
+ },
+ "events": {
+  "onabort": {
+   "kind": "text"
+  },
+  "onanimationcancel": {
+   "kind": "text"
+  },
+  "onanimationend": {
+   "kind": "text"
+  },
+  "onanimationiteration": {
+   "kind": "text"
+  },
+  "onanimationstart": {
+   "kind": "text"
+  },
+  "onauxclick": {
+   "kind": "text"
+  },
+  "onbeforeinput": {
+   "kind": "text"
+  },
+  "onbeforematch": {
+   "kind": "text"
+  },
+  "onbeforetoggle": {
+   "kind": "text"
+  },
+  "onblur": {
+   "kind": "text"
+  },
+  "oncancel": {
+   "kind": "text"
+  },
+  "oncanplay": {
+   "kind": "text"
+  },
+  "oncanplaythrough": {
+   "kind": "text"
+  },
+  "onchange": {
+   "kind": "text"
+  },
+  "onclick": {
+   "kind": "text"
+  },
+  "onclose": {
+   "kind": "text"
+  },
+  "oncommand": {
+   "kind": "text"
+  },
+  "oncompositionend": {
+   "kind": "text"
+  },
+  "oncompositionstart": {
+   "kind": "text"
+  },
+  "oncompositionupdate": {
+   "kind": "text"
+  },
+  "oncontextlost": {
+   "kind": "text"
+  },
+  "oncontextmenu": {
+   "kind": "text"
+  },
+  "oncontextrestored": {
+   "kind": "text"
+  },
+  "oncopy": {
+   "kind": "text"
+  },
+  "oncuechange": {
+   "kind": "text"
+  },
+  "oncut": {
+   "kind": "text"
+  },
+  "ondblclick": {
+   "kind": "text"
+  },
+  "ondrag": {
+   "kind": "text"
+  },
+  "ondragend": {
+   "kind": "text"
+  },
+  "ondragenter": {
+   "kind": "text"
+  },
+  "ondragleave": {
+   "kind": "text"
+  },
+  "ondragover": {
+   "kind": "text"
+  },
+  "ondragstart": {
+   "kind": "text"
+  },
+  "ondrop": {
+   "kind": "text"
+  },
+  "ondurationchange": {
+   "kind": "text"
+  },
+  "onemptied": {
+   "kind": "text"
+  },
+  "onended": {
+   "kind": "text"
+  },
+  "onerror": {
+   "kind": "text"
+  },
+  "onfocus": {
+   "kind": "text"
+  },
+  "onfocusin": {
+   "kind": "text"
+  },
+  "onfocusout": {
+   "kind": "text"
+  },
+  "onformdata": {
+   "kind": "text"
+  },
+  "oninput": {
+   "kind": "text"
+  },
+  "oninvalid": {
+   "kind": "text"
+  },
+  "onkeydown": {
+   "kind": "text"
+  },
+  "onkeypress": {
+   "kind": "text"
+  },
+  "onkeyup": {
+   "kind": "text"
+  },
+  "onload": {
+   "kind": "text"
+  },
+  "onloadeddata": {
+   "kind": "text"
+  },
+  "onloadedmetadata": {
+   "kind": "text"
+  },
+  "onloadstart": {
+   "kind": "text"
+  },
+  "onmousedown": {
+   "kind": "text"
+  },
+  "onmouseenter": {
+   "kind": "text"
+  },
+  "onmouseleave": {
+   "kind": "text"
+  },
+  "onmousemove": {
+   "kind": "text"
+  },
+  "onmouseout": {
+   "kind": "text"
+  },
+  "onmouseover": {
+   "kind": "text"
+  },
+  "onmouseup": {
+   "kind": "text"
+  },
+  "onpaste": {
+   "kind": "text"
+  },
+  "onpause": {
+   "kind": "text"
+  },
+  "onplay": {
+   "kind": "text"
+  },
+  "onplaying": {
+   "kind": "text"
+  },
+  "onprogress": {
+   "kind": "text"
+  },
+  "onratechange": {
+   "kind": "text"
+  },
+  "onreset": {
+   "kind": "text"
+  },
+  "onresize": {
+   "kind": "text"
+  },
+  "onscroll": {
+   "kind": "text"
+  },
+  "onscrollend": {
+   "kind": "text"
+  },
+  "onsecuritypolicyviolation": {
+   "kind": "text"
+  },
+  "onseeked": {
+   "kind": "text"
+  },
+  "onseeking": {
+   "kind": "text"
+  },
+  "onselect": {
+   "kind": "text"
+  },
+  "onslotchange": {
+   "kind": "text"
+  },
+  "onstalled": {
+   "kind": "text"
+  },
+  "onsubmit": {
+   "kind": "text"
+  },
+  "onsuspend": {
+   "kind": "text"
+  },
+  "ontimeupdate": {
+   "kind": "text"
+  },
+  "ontoggle": {
+   "kind": "text"
+  },
+  "ontouchcancel": {
+   "kind": "text"
+  },
+  "ontouchend": {
+   "kind": "text"
+  },
+  "ontouchmove": {
+   "kind": "text"
+  },
+  "ontouchstart": {
+   "kind": "text"
+  },
+  "ontransitioncancel": {
+   "kind": "text"
+  },
+  "ontransitionend": {
+   "kind": "text"
+  },
+  "ontransitionrun": {
+   "kind": "text"
+  },
+  "ontransitionstart": {
+   "kind": "text"
+  },
+  "onunload": {
+   "kind": "text"
+  },
+  "onvolumechange": {
+   "kind": "text"
+  },
+  "onwaiting": {
+   "kind": "text"
+  },
+  "onwebkitanimationend": {
+   "kind": "text"
+  },
+  "onwebkitanimationiteration": {
+   "kind": "text"
+  },
+  "onwebkitanimationstart": {
+   "kind": "text"
+  },
+  "onwebkittransitionend": {
+   "kind": "text"
+  },
+  "onwheel": {
+   "kind": "text"
+  }
+ },
+ "elements": {
+  "a": {
+   "download": {
+    "kind": "any"
+   },
+   "href": {
+    "kind": "text"
+   },
+   "hreflang": {
+    "kind": "text"
+   },
+   "name": {
+    "kind": "text"
+   },
+   "ping": {
+    "kind": "text"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "rel": {
+    "kind": "text"
+   },
+   "target": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   },
+   "windowfeatures": {
+    "kind": "any"
+   }
+  },
+  "abbr": {},
+  "address": {},
+  "area": {
+   "alt": {
+    "kind": "any"
+   },
+   "coords": {
+    "kind": "text"
+   },
+   "download": {
+    "kind": "any"
+   },
+   "href": {
+    "kind": "text"
+   },
+   "hreflang": {
+    "kind": "text"
+   },
+   "ping": {
+    "kind": "text"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "rel": {
+    "kind": "text"
+   },
+   "shape": {
+    "kind": "enum",
+    "values": [
+     "circle",
+     "default",
+     "poly",
+     "rect"
+    ]
+   },
+   "target": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   },
+   "windowfeatures": {
+    "kind": "any"
+   }
+  },
+  "article": {},
+  "aside": {},
+  "audio": {
+   "autoplay": {
+    "kind": "boolean"
+   },
+   "controls": {
+    "kind": "boolean"
+   },
+   "controlslist": {
+    "kind": "text"
+   },
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "disableremoteplayback": {
+    "kind": "boolean"
+   },
+   "loading": {
+    "kind": "enum",
+    "values": [
+     "eager",
+     "lazy"
+    ]
+   },
+   "loop": {
+    "kind": "boolean"
+   },
+   "muted": {
+    "kind": "boolean"
+   },
+   "preload": {
+    "kind": "enum",
+    "values": [
+     "",
+     "auto",
+     "metadata",
+     "none"
+    ]
+   },
+   "src": {
+    "kind": "text"
+   }
+  },
+  "b": {},
+  "base": {
+   "href": {
+    "kind": "text"
+   },
+   "target": {
+    "kind": "text"
+   }
+  },
+  "bdi": {},
+  "bdo": {
+   "dir": {
+    "kind": "enum",
+    "values": [
+     "ltr",
+     "rtl"
+    ],
+    "required": true
+   }
+  },
+  "blockquote": {
+   "cite": {
+    "kind": "text"
+   }
+  },
+  "body": {
+   "onafterprint": {
+    "kind": "text"
+   },
+   "onbeforeprint": {
+    "kind": "text"
+   },
+   "onbeforeunload": {
+    "kind": "text"
+   },
+   "onhashchange": {
+    "kind": "text"
+   },
+   "onlanguagechange": {
+    "kind": "text"
+   },
+   "onmessage": {
+    "kind": "text"
+   },
+   "onmessageerror": {
+    "kind": "text"
+   },
+   "onoffline": {
+    "kind": "text"
+   },
+   "ononline": {
+    "kind": "text"
+   },
+   "onpagehide": {
+    "kind": "text"
+   },
+   "onpagereveal": {
+    "kind": "text"
+   },
+   "onpageshow": {
+    "kind": "text"
+   },
+   "onpageswap": {
+    "kind": "text"
+   },
+   "onpopstate": {
+    "kind": "text"
+   },
+   "onrejectionhandled": {
+    "kind": "text"
+   },
+   "onstorage": {
+    "kind": "text"
+   },
+   "onunhandledrejection": {
+    "kind": "text"
+   },
+   "onunload": {
+    "kind": "text"
+   }
+  },
+  "br": {},
+  "button": {
+   "command": {
+    "kind": "text"
+   },
+   "commandfor": {
+    "kind": "text"
+   },
+   "disabled": {
+    "kind": "boolean"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "formaction": {
+    "kind": "text"
+   },
+   "formenctype": {
+    "kind": "enum",
+    "values": [
+     "application/x-www-form-urlencoded",
+     "multipart/form-data",
+     "text/plain"
+    ]
+   },
+   "formmethod": {
+    "kind": "enum",
+    "values": [
+     "dialog",
+     "get",
+     "post"
+    ]
+   },
+   "formnovalidate": {
+    "kind": "boolean"
+   },
+   "formtarget": {
+    "kind": "text"
+   },
+   "hint": {
+    "kind": "enum",
+    "values": [
+     "destructive"
+    ]
+   },
+   "name": {
+    "kind": "text"
+   },
+   "popovertarget": {
+    "kind": "text"
+   },
+   "popovertargetaction": {
+    "kind": "enum",
+    "values": [
+     "hide",
+     "show",
+     "toggle"
+    ]
+   },
+   "priority": {
+    "kind": "enum",
+    "values": [
+     "higher",
+     "lower",
+     "normal"
+    ]
+   },
+   "type": {
+    "kind": "enum",
+    "values": [
+     "button",
+     "reset",
+     "submit"
+    ]
+   },
+   "value": {
+    "kind": "any"
+   }
+  },
+  "canvas": {
+   "height": {
+    "kind": "integer"
+   },
+   "onelementgeometryupdate": {
+    "kind": "text"
+   },
+   "onpaint": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "caption": {},
+  "cite": {},
+  "code": {},
+  "col": {
+   "span": {
+    "kind": "integer"
+   }
+  },
+  "colgroup": {
+   "span": {
+    "kind": "integer"
+   }
+  },
+  "data": {
+   "value": {
+    "kind": "any",
+    "required": true
+   }
+  },
+  "datalist": {},
+  "dd": {},
+  "del": {
+   "cite": {
+    "kind": "text"
+   },
+   "datetime": {
+    "kind": "text"
+   }
+  },
+  "details": {
+   "name": {
+    "kind": "text"
+   },
+   "open": {
+    "kind": "boolean"
+   }
+  },
+  "dfn": {},
+  "dialog": {
+   "closedby": {
+    "kind": "enum",
+    "values": [
+     "any",
+     "closerequest",
+     "none"
+    ]
+   },
+   "open": {
+    "kind": "boolean"
+   }
+  },
+  "div": {},
+  "dl": {},
+  "dt": {},
+  "em": {},
+  "embed": {
+   "height": {
+    "kind": "integer"
+   },
+   "src": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "fieldset": {
+   "disabled": {
+    "kind": "boolean"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "name": {
+    "kind": "text"
+   }
+  },
+  "figcaption": {},
+  "figure": {},
+  "footer": {},
+  "form": {
+   "accept-charset": {
+    "kind": "enum",
+    "values": [
+     "utf-8"
+    ]
+   },
+   "action": {
+    "kind": "text"
+   },
+   "autocomplete": {
+    "kind": "enum",
+    "values": [
+     "off",
+     "on"
+    ]
+   },
+   "enctype": {
+    "kind": "enum",
+    "values": [
+     "application/x-www-form-urlencoded",
+     "multipart/form-data",
+     "text/plain"
+    ]
+   },
+   "method": {
+    "kind": "enum",
+    "values": [
+     "dialog",
+     "get",
+     "post"
+    ]
+   },
+   "name": {
+    "kind": "text"
+   },
+   "novalidate": {
+    "kind": "boolean"
+   },
+   "rel": {
+    "kind": "text"
+   },
+   "target": {
+    "kind": "text"
+   },
+   "windowfeatures": {
+    "kind": "any"
+   }
+  },
+  "h1": {},
+  "h2": {},
+  "h3": {},
+  "h4": {},
+  "h5": {},
+  "h6": {},
+  "head": {},
+  "header": {},
+  "hgroup": {},
+  "hr": {},
+  "html": {},
+  "i": {},
+  "iframe": {
+   "allow": {
+    "kind": "text"
+   },
+   "allowfullscreen": {
+    "kind": "boolean"
+   },
+   "csp": {
+    "kind": "text"
+   },
+   "height": {
+    "kind": "integer"
+   },
+   "loading": {
+    "kind": "enum",
+    "values": [
+     "eager",
+     "lazy"
+    ]
+   },
+   "name": {
+    "kind": "text"
+   },
+   "privateToken": {
+    "kind": "any"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "sandbox": {
+    "kind": "text"
+   },
+   "src": {
+    "kind": "text"
+   },
+   "srcdoc": {
+    "kind": "any"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "img": {
+   "alt": {
+    "kind": "any"
+   },
+   "border": {
+    "kind": "enum",
+    "values": [
+     "0"
+    ]
+   },
+   "controls": {
+    "kind": "boolean"
+   },
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "decoding": {
+    "kind": "enum",
+    "values": [
+     "async",
+     "auto",
+     "sync"
+    ]
+   },
+   "fetchpriority": {
+    "kind": "enum",
+    "values": [
+     "auto",
+     "high",
+     "low"
+    ]
+   },
+   "height": {
+    "kind": "integer"
+   },
+   "ismap": {
+    "kind": "boolean"
+   },
+   "loading": {
+    "kind": "enum",
+    "values": [
+     "eager",
+     "lazy"
+    ]
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "sizes": {
+    "kind": "text"
+   },
+   "src": {
+    "kind": "text"
+   },
+   "srcset": {
+    "kind": "text"
+   },
+   "usemap": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "input": {
+   "accept": {
+    "kind": "text"
+   },
+   "alpha": {
+    "kind": "boolean"
+   },
+   "alt": {
+    "kind": "any"
+   },
+   "autocomplete": {
+    "kind": "text"
+   },
+   "capture": {
+    "kind": "enum",
+    "values": [
+     "",
+     "environment",
+     "user"
+    ]
+   },
+   "checked": {
+    "kind": "boolean"
+   },
+   "colorspace": {
+    "kind": "enum",
+    "values": [
+     "display-p3",
+     "limited-srgb"
+    ]
+   },
+   "defaultindeterminate": {
+    "kind": "boolean"
+   },
+   "dirname": {
+    "kind": "text"
+   },
+   "disabled": {
+    "kind": "boolean"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "formaction": {
+    "kind": "text"
+   },
+   "formenctype": {
+    "kind": "enum",
+    "values": [
+     "application/x-www-form-urlencoded",
+     "multipart/form-data",
+     "text/plain"
+    ]
+   },
+   "formmethod": {
+    "kind": "enum",
+    "values": [
+     "dialog",
+     "get",
+     "post"
+    ]
+   },
+   "formnovalidate": {
+    "kind": "boolean"
+   },
+   "formtarget": {
+    "kind": "text"
+   },
+   "height": {
+    "kind": "integer"
+   },
+   "list": {
+    "kind": "text"
+   },
+   "max": {
+    "kind": "text"
+   },
+   "maxlength": {
+    "kind": "integer"
+   },
+   "min": {
+    "kind": "text"
+   },
+   "minlength": {
+    "kind": "integer"
+   },
+   "multiple": {
+    "kind": "boolean"
+   },
+   "name": {
+    "kind": "text"
+   },
+   "pattern": {
+    "kind": "text"
+   },
+   "placeholder": {
+    "kind": "text"
+   },
+   "popovertarget": {
+    "kind": "text"
+   },
+   "popovertargetaction": {
+    "kind": "enum",
+    "values": [
+     "hide",
+     "show",
+     "toggle"
+    ]
+   },
+   "readonly": {
+    "kind": "boolean"
+   },
+   "required": {
+    "kind": "boolean"
+   },
+   "size": {
+    "kind": "integer"
+   },
+   "src": {
+    "kind": "text"
+   },
+   "step": {
+    "kind": "number"
+   },
+   "switch": {
+    "kind": "boolean"
+   },
+   "type": {
+    "kind": "enum",
+    "values": [
+     "button",
+     "checkbox",
+     "color",
+     "date",
+     "datetime-local",
+     "email",
+     "file",
+     "hidden",
+     "image",
+     "month",
+     "number",
+     "password",
+     "radio",
+     "range",
+     "reset",
+     "search",
+     "submit",
+     "tel",
+     "text",
+     "time",
+     "url",
+     "week"
+    ]
+   },
+   "value": {
+    "kind": "any"
+   },
+   "webkitdirectory": {
+    "kind": "boolean"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "ins": {
+   "cite": {
+    "kind": "text"
+   },
+   "datetime": {
+    "kind": "text"
+   }
+  },
+  "kbd": {},
+  "label": {
+   "for": {
+    "kind": "text"
+   }
+  },
+  "legend": {},
+  "li": {
+   "value": {
+    "kind": "integer"
+   }
+  },
+  "link": {
+   "as": {
+    "kind": "enum",
+    "values": [
+     "audioworklet",
+     "fetch",
+     "font",
+     "image",
+     "json",
+     "paintworklet",
+     "script",
+     "serviceworker",
+     "sharedworker",
+     "style",
+     "text",
+     "track",
+     "worker"
+    ]
+   },
+   "blocking": {
+    "kind": "text"
+   },
+   "color": {
+    "kind": "text"
+   },
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "disabled": {
+    "kind": "boolean"
+   },
+   "fetchpriority": {
+    "kind": "enum",
+    "values": [
+     "auto",
+     "high",
+     "low"
+    ]
+   },
+   "href": {
+    "kind": "text"
+   },
+   "hreflang": {
+    "kind": "text"
+   },
+   "hreftemplate": {
+    "kind": "text"
+   },
+   "imagesizes": {
+    "kind": "text"
+   },
+   "imagesrcset": {
+    "kind": "text"
+   },
+   "import": {
+    "kind": "any"
+   },
+   "integrity": {
+    "kind": "text"
+   },
+   "langavailable": {
+    "kind": "text"
+   },
+   "langfallback": {
+    "kind": "text"
+   },
+   "media": {
+    "kind": "text"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "rel": {
+    "kind": "text"
+   },
+   "sizes": {
+    "kind": "text"
+   },
+   "title": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   }
+  },
+  "main": {},
+  "map": {
+   "name": {
+    "kind": "text"
+   }
+  },
+  "mark": {},
+  "menu": {},
+  "meta": {
+   "charset": {
+    "kind": "enum",
+    "values": [
+     "utf-8"
+    ]
+   },
+   "content": {
+    "kind": "text"
+   },
+   "http-equiv": {
+    "kind": "enum",
+    "values": [
+     "content-security-policy",
+     "content-type",
+     "default-style",
+     "refresh",
+     "x-ua-compatible"
+    ]
+   },
+   "media": {
+    "kind": "text"
+   },
+   "name": {
+    "kind": "any"
+   }
+  },
+  "meter": {
+   "high": {
+    "kind": "number"
+   },
+   "low": {
+    "kind": "number"
+   },
+   "max": {
+    "kind": "number"
+   },
+   "min": {
+    "kind": "number"
+   },
+   "optimum": {
+    "kind": "number"
+   },
+   "value": {
+    "kind": "number"
+   }
+  },
+  "nav": {},
+  "noscript": {},
+  "object": {
+   "data": {
+    "kind": "text"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "height": {
+    "kind": "integer"
+   },
+   "name": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "ol": {
+   "reversed": {
+    "kind": "boolean"
+   },
+   "start": {
+    "kind": "integer"
+   },
+   "type": {
+    "kind": "enum",
+    "values": [
+     "1",
+     "a",
+     "i"
+    ]
+   }
+  },
+  "optgroup": {
+   "disabled": {
+    "kind": "boolean"
+   },
+   "label": {
+    "kind": "text"
+   }
+  },
+  "option": {
+   "disabled": {
+    "kind": "boolean"
+   },
+   "label": {
+    "kind": "any"
+   },
+   "selected": {
+    "kind": "boolean"
+   },
+   "value": {
+    "kind": "any"
+   }
+  },
+  "output": {
+   "for": {
+    "kind": "text"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "name": {
+    "kind": "text"
+   }
+  },
+  "p": {},
+  "picture": {},
+  "pre": {},
+  "progress": {
+   "max": {
+    "kind": "number"
+   },
+   "value": {
+    "kind": "number"
+   }
+  },
+  "q": {
+   "cite": {
+    "kind": "text"
+   }
+  },
+  "rp": {},
+  "rt": {},
+  "ruby": {},
+  "s": {},
+  "samp": {},
+  "script": {
+   "async": {
+    "kind": "boolean"
+   },
+   "blocking": {
+    "kind": "text"
+   },
+   "charset": {
+    "kind": "enum",
+    "values": [
+     "utf-8"
+    ]
+   },
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "defer": {
+    "kind": "boolean"
+   },
+   "fetchpriority": {
+    "kind": "enum",
+    "values": [
+     "auto",
+     "high",
+     "low"
+    ]
+   },
+   "integrity": {
+    "kind": "text"
+   },
+   "language": {
+    "kind": "enum",
+    "values": [
+     "javascript"
+    ]
+   },
+   "nomodule": {
+    "kind": "boolean"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "src": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   }
+  },
+  "search": {},
+  "section": {},
+  "select": {
+   "autocomplete": {
+    "kind": "text"
+   },
+   "disabled": {
+    "kind": "boolean"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "multiple": {
+    "kind": "boolean"
+   },
+   "name": {
+    "kind": "text"
+   },
+   "required": {
+    "kind": "boolean"
+   },
+   "size": {
+    "kind": "integer"
+   }
+  },
+  "selectedcontent": {},
+  "slot": {
+   "name": {
+    "kind": "text"
+   }
+  },
+  "small": {},
+  "source": {
+   "height": {
+    "kind": "integer"
+   },
+   "media": {
+    "kind": "text"
+   },
+   "sizes": {
+    "kind": "text"
+   },
+   "src": {
+    "kind": "text"
+   },
+   "srcset": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "span": {},
+  "strong": {},
+  "style": {
+   "blocking": {
+    "kind": "text"
+   },
+   "media": {
+    "kind": "text"
+   },
+   "type": {
+    "kind": "enum",
+    "values": [
+     "text/css"
+    ]
+   }
+  },
+  "sub": {},
+  "summary": {},
+  "sup": {},
+  "table": {},
+  "tbody": {},
+  "td": {
+   "colspan": {
+    "kind": "integer"
+   },
+   "headers": {
+    "kind": "text"
+   },
+   "rowspan": {
+    "kind": "integer"
+   }
+  },
+  "template": {
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "fetchpriority": {
+    "kind": "enum",
+    "values": [
+     "auto",
+     "high",
+     "low"
+    ]
+   },
+   "for": {
+    "kind": "any"
+   },
+   "integrity": {
+    "kind": "text"
+   },
+   "referrerpolicy": {
+    "kind": "enum",
+    "values": [
+     "",
+     "no-referrer",
+     "no-referrer-when-downgrade",
+     "origin",
+     "origin-when-cross-origin",
+     "same-origin",
+     "strict-origin",
+     "strict-origin-when-cross-origin",
+     "unsafe-url"
+    ]
+   },
+   "sanitizer": {
+    "kind": "enum",
+    "values": [
+     "unsafe"
+    ]
+   },
+   "shadowrootclonable": {
+    "kind": "boolean"
+   },
+   "shadowrootcustomelementregistry": {
+    "kind": "boolean"
+   },
+   "shadowrootdelegatesfocus": {
+    "kind": "boolean"
+   },
+   "shadowrootmode": {
+    "kind": "enum",
+    "values": [
+     "closed",
+     "open"
+    ]
+   },
+   "shadowrootserializable": {
+    "kind": "boolean"
+   },
+   "shadowrootslotassignment": {
+    "kind": "enum",
+    "values": [
+     "manual",
+     "named"
+    ]
+   },
+   "src": {
+    "kind": "text"
+   }
+  },
+  "textarea": {
+   "autocomplete": {
+    "kind": "text"
+   },
+   "cols": {
+    "kind": "integer"
+   },
+   "dirname": {
+    "kind": "text"
+   },
+   "disabled": {
+    "kind": "boolean"
+   },
+   "form": {
+    "kind": "text"
+   },
+   "maxlength": {
+    "kind": "integer"
+   },
+   "minlength": {
+    "kind": "integer"
+   },
+   "name": {
+    "kind": "text"
+   },
+   "placeholder": {
+    "kind": "any"
+   },
+   "readonly": {
+    "kind": "boolean"
+   },
+   "required": {
+    "kind": "boolean"
+   },
+   "rows": {
+    "kind": "integer"
+   },
+   "wrap": {
+    "kind": "enum",
+    "values": [
+     "hard",
+     "soft"
+    ]
+   }
+  },
+  "tfoot": {},
+  "th": {
+   "abbr": {
+    "kind": "any"
+   },
+   "colspan": {
+    "kind": "integer"
+   },
+   "headers": {
+    "kind": "text"
+   },
+   "rowspan": {
+    "kind": "integer"
+   },
+   "scope": {
+    "kind": "enum",
+    "values": [
+     "col",
+     "colgroup",
+     "row",
+     "rowgroup"
+    ]
+   }
+  },
+  "thead": {},
+  "time": {
+   "calendar": {
+    "kind": "any"
+   },
+   "datefields": {
+    "kind": "enum",
+    "values": [
+     "day-weekday",
+     "month-day",
+     "month-day-weekday",
+     "weekday",
+     "year-month",
+     "year-month-day",
+     "year-month-day-weekday"
+    ]
+   },
+   "datelength": {
+    "kind": "enum",
+    "values": [
+     "long",
+     "medium",
+     "short"
+    ]
+   },
+   "datetime": {
+    "kind": "any"
+   },
+   "format": {
+    "kind": "enum",
+    "values": [
+     "date",
+     "date time",
+     "datetime",
+     "time"
+    ]
+   },
+   "hour12": {
+    "kind": "any"
+   },
+   "timeprecision": {
+    "kind": "enum",
+    "values": [
+     "hour",
+     "minute",
+     "second"
+    ]
+   },
+   "timezone": {
+    "kind": "any"
+   },
+   "timezonestyle": {
+    "kind": "enum",
+    "values": [
+     "",
+     "long",
+     "short"
+    ]
+   }
+  },
+  "title": {},
+  "tr": {},
+  "track": {
+   "default": {
+    "kind": "boolean"
+   },
+   "kind": {
+    "kind": "enum",
+    "values": [
+     "captions",
+     "chapters",
+     "descriptions",
+     "metadata",
+     "subtitles"
+    ]
+   },
+   "label": {
+    "kind": "text"
+   },
+   "src": {
+    "kind": "text",
+    "required": true
+   },
+   "srclang": {
+    "kind": "text"
+   }
+  },
+  "u": {},
+  "ul": {},
+  "var": {},
+  "video": {
+   "autoplay": {
+    "kind": "boolean"
+   },
+   "controls": {
+    "kind": "boolean"
+   },
+   "controlslist": {
+    "kind": "text"
+   },
+   "crossorigin": {
+    "kind": "enum",
+    "values": [
+     "",
+     "anonymous",
+     "use-credentials"
+    ]
+   },
+   "disablepictureinpicture": {
+    "kind": "boolean"
+   },
+   "disableremoteplayback": {
+    "kind": "boolean"
+   },
+   "height": {
+    "kind": "integer"
+   },
+   "loading": {
+    "kind": "enum",
+    "values": [
+     "eager",
+     "lazy"
+    ]
+   },
+   "loop": {
+    "kind": "boolean"
+   },
+   "muted": {
+    "kind": "boolean"
+   },
+   "playsinline": {
+    "kind": "boolean"
+   },
+   "poster": {
+    "kind": "text"
+   },
+   "preload": {
+    "kind": "enum",
+    "values": [
+     "",
+     "auto",
+     "metadata",
+     "none"
+    ]
+   },
+   "src": {
+    "kind": "text"
+   },
+   "width": {
+    "kind": "integer"
+   }
+  },
+  "wbr": {}
+ },
+ "native": {
+  "button": [
+   "aria-expanded"
+  ],
+  "h1": [
+   "aria-level"
+  ],
+  "h2": [
+   "aria-level"
+  ],
+  "h3": [
+   "aria-level"
+  ],
+  "h4": [
+   "aria-level"
+  ],
+  "h5": [
+   "aria-level"
+  ],
+  "h6": [
+   "aria-level"
+  ],
+  "input": [
+   "aria-checked",
+   "aria-valuemax",
+   "aria-valuemin",
+   "aria-valuenow"
+  ],
+  "meter": [
+   "aria-valuemax",
+   "aria-valuemin",
+   "aria-valuenow"
+  ],
+  "option": [
+   "aria-selected"
+  ],
+  "progress": [
+   "aria-valuemax",
+   "aria-valuenow"
+  ],
+  "select": [
+   "aria-multiselectable"
+  ]
+ }
+}

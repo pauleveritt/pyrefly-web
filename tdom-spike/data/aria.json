@@ -1,0 +1,5398 @@
+{
+ "source": "aria-query 5.3.2 (WAI-ARIA 1.2, DPUB-ARIA 1.0, Graphics-ARIA 1.0)",
+ "attributes": {
+  "aria-activedescendant": {
+   "type": "id"
+  },
+  "aria-atomic": {
+   "type": "boolean"
+  },
+  "aria-autocomplete": {
+   "type": "token",
+   "values": [
+    "inline",
+    "list",
+    "both",
+    "none"
+   ]
+  },
+  "aria-braillelabel": {
+   "type": "string"
+  },
+  "aria-brailleroledescription": {
+   "type": "string"
+  },
+  "aria-busy": {
+   "type": "boolean"
+  },
+  "aria-checked": {
+   "type": "tristate"
+  },
+  "aria-colcount": {
+   "type": "integer"
+  },
+  "aria-colindex": {
+   "type": "integer"
+  },
+  "aria-colspan": {
+   "type": "integer"
+  },
+  "aria-controls": {
+   "type": "idlist"
+  },
+  "aria-current": {
+   "type": "token",
+   "values": [
+    "page",
+    "step",
+    "location",
+    "date",
+    "time",
+    true,
+    false
+   ]
+  },
+  "aria-describedby": {
+   "type": "idlist"
+  },
+  "aria-description": {
+   "type": "string"
+  },
+  "aria-details": {
+   "type": "id"
+  },
+  "aria-disabled": {
+   "type": "boolean"
+  },
+  "aria-dropeffect": {
+   "type": "tokenlist",
+   "values": [
+    "copy",
+    "execute",
+    "link",
+    "move",
+    "none",
+    "popup"
+   ]
+  },
+  "aria-errormessage": {
+   "type": "id"
+  },
+  "aria-expanded": {
+   "type": "boolean",
+   "allowundefined": true
+  },
+  "aria-flowto": {
+   "type": "idlist"
+  },
+  "aria-grabbed": {
+   "type": "boolean",
+   "allowundefined": true
+  },
+  "aria-haspopup": {
+   "type": "token",
+   "values": [
+    false,
+    true,
+    "menu",
+    "listbox",
+    "tree",
+    "grid",
+    "dialog"
+   ]
+  },
+  "aria-hidden": {
+   "type": "boolean",
+   "allowundefined": true
+  },
+  "aria-invalid": {
+   "type": "token",
+   "values": [
+    "grammar",
+    false,
+    "spelling",
+    true
+   ]
+  },
+  "aria-keyshortcuts": {
+   "type": "string"
+  },
+  "aria-label": {
+   "type": "string"
+  },
+  "aria-labelledby": {
+   "type": "idlist"
+  },
+  "aria-level": {
+   "type": "integer"
+  },
+  "aria-live": {
+   "type": "token",
+   "values": [
+    "assertive",
+    "off",
+    "polite"
+   ]
+  },
+  "aria-modal": {
+   "type": "boolean"
+  },
+  "aria-multiline": {
+   "type": "boolean"
+  },
+  "aria-multiselectable": {
+   "type": "boolean"
+  },
+  "aria-orientation": {
+   "type": "token",
+   "values": [
+    "vertical",
+    "undefined",
+    "horizontal"
+   ]
+  },
+  "aria-owns": {
+   "type": "idlist"
+  },
+  "aria-placeholder": {
+   "type": "string"
+  },
+  "aria-posinset": {
+   "type": "integer"
+  },
+  "aria-pressed": {
+   "type": "tristate"
+  },
+  "aria-readonly": {
+   "type": "boolean"
+  },
+  "aria-relevant": {
+   "type": "tokenlist",
+   "values": [
+    "additions",
+    "all",
+    "removals",
+    "text"
+   ]
+  },
+  "aria-required": {
+   "type": "boolean"
+  },
+  "aria-roledescription": {
+   "type": "string"
+  },
+  "aria-rowcount": {
+   "type": "integer"
+  },
+  "aria-rowindex": {
+   "type": "integer"
+  },
+  "aria-rowspan": {
+   "type": "integer"
+  },
+  "aria-selected": {
+   "type": "boolean",
+   "allowundefined": true
+  },
+  "aria-setsize": {
+   "type": "integer"
+  },
+  "aria-sort": {
+   "type": "token",
+   "values": [
+    "ascending",
+    "descending",
+    "none",
+    "other"
+   ]
+  },
+  "aria-valuemax": {
+   "type": "number"
+  },
+  "aria-valuemin": {
+   "type": "number"
+  },
+  "aria-valuenow": {
+   "type": "number"
+  },
+  "aria-valuetext": {
+   "type": "string"
+  }
+ },
+ "roles": {
+  "alert": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "alertdialog": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "alert"
+    ],
+    [
+     "roletype",
+     "window",
+     "dialog"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-modal",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "application": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "article": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "document"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "banner": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "blockquote": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "button": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-pressed",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "caption": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "cell": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-colindex",
+    "aria-colspan",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-rowindex",
+    "aria-rowspan"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "checkbox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ]
+   ],
+   "requiredProps": [
+    "aria-checked"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "code": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "columnheader": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "cell"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "cell",
+     "gridcell"
+    ],
+    [
+     "roletype",
+     "widget",
+     "gridcell"
+    ],
+    [
+     "roletype",
+     "structure",
+     "sectionhead"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-colindex",
+    "aria-colspan",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-rowindex",
+    "aria-rowspan",
+    "aria-selected",
+    "aria-sort"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "combobox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ]
+   ],
+   "requiredProps": [
+    "aria-controls",
+    "aria-expanded"
+   ],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-autocomplete",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "command": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "complementary": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "composite": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "contentinfo": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "definition": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "deletion": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "dialog": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "window"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-modal",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "directory": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "list"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-abstract": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-acknowledgments": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-afterword": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-appendix": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-backlink": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command",
+     "link"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-biblioentry": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "listitem"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-bibliography": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-biblioref": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command",
+     "link"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-chapter": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-colophon": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-conclusion": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-cover": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "img"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-credit": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-credits": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-dedication": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-endnote": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "listitem"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-endnotes": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-epigraph": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-epilogue": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-errata": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-example": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-footnote": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-foreword": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-glossary": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-glossref": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command",
+     "link"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-index": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark",
+     "navigation"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-introduction": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-noteref": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command",
+     "link"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-notice": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "note"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-pagebreak": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "separator"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-pagefooter": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-braillelabel",
+    "aria-brailleroledescription",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-description",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-pageheader": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-braillelabel",
+    "aria-brailleroledescription",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-description",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-pagelist": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark",
+     "navigation"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-part": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "doc-preface": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-prologue": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-pullquote": {
+   "abstract": false,
+   "superClass": [
+    [
+     "none"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-qna": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-subtitle": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "sectionhead"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-tip": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "note"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "doc-toc": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark",
+     "navigation"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "document": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "emphasis": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "feed": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "list"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "figure": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "form": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "generic": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "graphics-document": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "document"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "graphics-object": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "graphics-symbol": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "img"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "grid": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "table"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-colcount",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiselectable",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-rowcount"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "gridcell": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "cell"
+    ],
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-colindex",
+    "aria-colspan",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-rowindex",
+    "aria-rowspan",
+    "aria-selected"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "group": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "heading": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "sectionhead"
+    ]
+   ],
+   "requiredProps": [
+    "aria-level"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "img": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "input": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "insertion": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "landmark": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "link": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "list": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "listbox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiselectable",
+    "aria-orientation",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "listitem": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "log": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "main": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "mark": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-braillelabel",
+    "aria-brailleroledescription",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-description",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "marquee": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "math": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "menu": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "menubar": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select",
+     "menu"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select",
+     "menu"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "menuitem": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "command"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "menuitemcheckbox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input",
+     "checkbox"
+    ],
+    [
+     "roletype",
+     "widget",
+     "command",
+     "menuitem"
+    ]
+   ],
+   "requiredProps": [
+    "aria-checked"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "menuitemradio": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input",
+     "checkbox",
+     "menuitemcheckbox"
+    ],
+    [
+     "roletype",
+     "widget",
+     "command",
+     "menuitem",
+     "menuitemcheckbox"
+    ],
+    [
+     "roletype",
+     "widget",
+     "input",
+     "radio"
+    ]
+   ],
+   "requiredProps": [
+    "aria-checked"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "meter": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "range"
+    ]
+   ],
+   "requiredProps": [
+    "aria-valuenow"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "navigation": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "none": {
+   "abstract": false,
+   "superClass": [],
+   "requiredProps": [],
+   "props": [],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "note": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "option": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ]
+   ],
+   "requiredProps": [
+    "aria-selected"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-selected",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "paragraph": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "presentation": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "progressbar": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "range"
+    ],
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "radio": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ]
+   ],
+   "requiredProps": [
+    "aria-checked"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "radiogroup": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "range": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "region": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "roletype": {
+   "abstract": true,
+   "superClass": [],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "row": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group"
+    ],
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-colindex",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-rowindex",
+    "aria-selected",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "rowgroup": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "rowheader": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "cell"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "cell",
+     "gridcell"
+    ],
+    [
+     "roletype",
+     "widget",
+     "gridcell"
+    ],
+    [
+     "roletype",
+     "structure",
+     "sectionhead"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-colindex",
+    "aria-colspan",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-rowindex",
+    "aria-rowspan",
+    "aria-selected",
+    "aria-sort"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "scrollbar": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "range"
+    ],
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [
+    "aria-controls",
+    "aria-valuenow"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "search": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "landmark"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "searchbox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input",
+     "textbox"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-autocomplete",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiline",
+    "aria-owns",
+    "aria-placeholder",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "section": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "sectionhead": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "select": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "separator": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "slider": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ],
+    [
+     "roletype",
+     "structure",
+     "range"
+    ]
+   ],
+   "requiredProps": [
+    "aria-valuenow"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "spinbutton": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite"
+    ],
+    [
+     "roletype",
+     "widget",
+     "input"
+    ],
+    [
+     "roletype",
+     "structure",
+     "range"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow",
+    "aria-valuetext"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "status": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "strong": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "structure": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "subscript": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "superscript": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [
+    "aria-label",
+    "aria-labelledby"
+   ],
+   "accessibleNameRequired": false
+  },
+  "switch": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input",
+     "checkbox"
+    ]
+   ],
+   "requiredProps": [
+    "aria-checked"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "tab": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "sectionhead"
+    ],
+    [
+     "roletype",
+     "widget"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-selected",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "table": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-colcount",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-rowcount"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "tablist": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-multiselectable",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "tabpanel": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "term": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "textbox": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "input"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-autocomplete",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiline",
+    "aria-owns",
+    "aria-placeholder",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "time": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "timer": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "status"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "toolbar": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "tooltip": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "tree": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiselectable",
+    "aria-orientation",
+    "aria-owns",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "treegrid": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "grid"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "table",
+     "grid"
+    ],
+    [
+     "roletype",
+     "widget",
+     "composite",
+     "select",
+     "tree"
+    ],
+    [
+     "roletype",
+     "structure",
+     "section",
+     "group",
+     "select",
+     "tree"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-activedescendant",
+    "aria-atomic",
+    "aria-busy",
+    "aria-colcount",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-invalid",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-multiselectable",
+    "aria-orientation",
+    "aria-owns",
+    "aria-readonly",
+    "aria-relevant",
+    "aria-required",
+    "aria-roledescription",
+    "aria-rowcount"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "treeitem": {
+   "abstract": false,
+   "superClass": [
+    [
+     "roletype",
+     "structure",
+     "section",
+     "listitem"
+    ],
+    [
+     "roletype",
+     "widget",
+     "input",
+     "option"
+    ]
+   ],
+   "requiredProps": [
+    "aria-selected"
+   ],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-checked",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-disabled",
+    "aria-dropeffect",
+    "aria-expanded",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-haspopup",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-level",
+    "aria-live",
+    "aria-owns",
+    "aria-posinset",
+    "aria-relevant",
+    "aria-roledescription",
+    "aria-selected",
+    "aria-setsize"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": true
+  },
+  "widget": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  },
+  "window": {
+   "abstract": true,
+   "superClass": [
+    [
+     "roletype"
+    ]
+   ],
+   "requiredProps": [],
+   "props": [
+    "aria-atomic",
+    "aria-busy",
+    "aria-controls",
+    "aria-current",
+    "aria-describedby",
+    "aria-details",
+    "aria-dropeffect",
+    "aria-flowto",
+    "aria-grabbed",
+    "aria-hidden",
+    "aria-keyshortcuts",
+    "aria-label",
+    "aria-labelledby",
+    "aria-live",
+    "aria-modal",
+    "aria-owns",
+    "aria-relevant",
+    "aria-roledescription"
+   ],
+   "prohibitedProps": [],
+   "accessibleNameRequired": false
+  }
+ }
+}
