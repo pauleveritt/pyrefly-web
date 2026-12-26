@@ -194,11 +194,6 @@ items land before its web-app work can measure anything.
 
 | # | Work | Source |
 | --- | --- | --- |
-| R1 | The file-name check runs after the prerelease is public. Create a draft, check it, then publish. | Components capture §6, §7 |
-| R2 | A manual run with a `web-v` tag selected releases, despite the comment on the workflow. | Components capture §6 |
-| R3 | Tie the static fork version in `pyrefly/pyproject.toml` to the Cargo version in CI, so a rebase cannot leave them apart. | Components capture §6, §7 |
 | R4 | `pyrefly --version` looks like an upstream build. | Components capture §6 |
 | R5 | The README's "unknown attributes" could read as Python attribute access. | Components capture §6 |
 | R6 | The arm64 smoke test cannot catch a wrong jemalloc page size. | Components capture §6 |
-| R7 | Offer a pip install command as well as the uv one. | Components capture §6 |
-| R8 | The smoke test drops stderr when a `--version` check fails. | Components capture §6 |
