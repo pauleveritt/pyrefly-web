@@ -78,6 +78,7 @@ preset entry, and the documentation. What follows stays open.
 | H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 10; Intrinsics capture §7 |
 | H15 | Audit the seed: an attribute-by-attribute diff of markuplint against html-validate. | Intrinsics capture §7 |
 | H16 | The opaque mapping type is built in two places, and spread and callback values are rewritten in place and then guarded by `unreachable!`. A resolved-value type would make that state unrepresentable. | Intrinsics capture §7 |
+| H18 | A text attribute is named for another attribute's bad value when that other value is not a plain string literal, as in `html(t'<a rel="author" role="button &amp;">x\ty</a>')`, which reports `author` as an invalid `rel`. Record the ranges of non-literal attribute values too, so a shared range is marked in every case. | Review of the HTML intrinsics fix |
 
 ### Editor support
 
