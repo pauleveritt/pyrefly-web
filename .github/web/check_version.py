@@ -26,16 +26,10 @@ from version_helpers import to_pypi  # noqa: E402
 LOCAL_LABEL = re.compile(r"^web\.\d+$")
 
 
-def split_local(version: str) -> tuple[str, str | None]:
-    """The version without its `+local` label, and the label when it has one."""
-    base, plus, label = version.partition("+")
-    return base, (label if plus else None)
-
-
 def problem(cargo: str, pyproject: str) -> str | None:
     """Why the two versions do not agree, or `None` when they do."""
-    base, label = split_local(pyproject)
-    if label is None:
+    base, plus, label = pyproject.partition("+")
+    if not plus:
         return f"{pyproject} has no `+web.N` label"
     if not LOCAL_LABEL.match(label):
         return f"{pyproject} has the label `{label}`, not `web.N`"
