@@ -23,7 +23,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from version_helpers import to_pypi  # noqa: E402
 
-LOCAL_LABEL = re.compile(r"^web\.\d+$")
+# `[0-9]` rather than `\d`: Python's `\d` also matches digits from other scripts,
+# which packaging rejects.
+LOCAL_LABEL = re.compile(r"^web\.[0-9]+$")
 
 
 def problem(cargo: str, pyproject: str) -> str | None:

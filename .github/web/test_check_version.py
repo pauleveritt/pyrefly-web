@@ -42,6 +42,12 @@ class VersionCheckTest(unittest.TestCase):
             "1.6.0.dev5+other.9 has the label `other.9`, not `web.N`",
         )
 
+    def test_non_ascii_digit_in_label(self) -> None:
+        self.assertEqual(
+            problem("1.6.0-dev.5", "1.6.0.dev5+web.\u0661"),
+            "1.6.0.dev5+web.\u0661 has the label `web.\u0661`, not `web.N`",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
