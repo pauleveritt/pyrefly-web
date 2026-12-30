@@ -1,11 +1,15 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: mypy primer comment"
 
 on:  # zizmor: ignore[dangerous-triggers]
-  workflow_run:
-    workflows:
-      - "CI: mypy primer run"
-    types:
-      - completed
+  workflow_dispatch:
+  # workflow_run:
+    # workflows:
+      # - "CI: mypy primer run"
+    # types:
+      # - completed
 
 permissions: {}
 

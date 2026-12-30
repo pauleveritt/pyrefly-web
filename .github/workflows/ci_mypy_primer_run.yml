@@ -1,12 +1,16 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: mypy primer run"
 
 on:
+  workflow_dispatch:
   # Only run on PR, since we diff against master
-  pull_request:
-    paths:
-    - 'pyrefly/lib/**'
-    - 'pyrefly/third_party/**'
-    - '.github/workflows/ci_mypy_primer_run.yml'
+  # pull_request:
+    # paths:
+    # - 'pyrefly/lib/**'
+    # - 'pyrefly/third_party/**'
+    # - '.github/workflows/ci_mypy_primer_run.yml'
 
 permissions:
   contents: read

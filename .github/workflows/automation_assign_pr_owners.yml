@@ -1,3 +1,6 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Automation: Assign PR owners"
 
 # Nightly sweep that assigns a Pyrefly team engineer (an entry in
@@ -12,8 +15,8 @@ name: "Automation: Assign PR owners"
 # "dry_run" toggle (default off) to preview without assigning.
 
 on:
-  schedule:
-    - cron: "0 9 * * *"
+  # schedule:
+    # - cron: "0 9 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

@@ -1,3 +1,6 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Publish: Build packages"
 
 # The release wheels are the only release build: the GitHub release archives
@@ -17,8 +20,8 @@ on:
   # The nightly run tests the targets that no other workflow builds: i686,
   # ppc64le, armv7, musl, and the aarch64 variants. It also exercises the PGO and
   # BOLT pipeline before a release depends on it.
-  schedule:
-    - cron: '0 8 * * *'
+  # schedule:
+    # - cron: '0 8 * * *'
   workflow_dispatch:
     inputs:
       skip_pgo:

@@ -1,8 +1,12 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Automation: PR comments"
 
 on:
-  issue_comment:
-    types: [created]
+  workflow_dispatch:
+  # issue_comment:
+    # types: [created]
 
 permissions: {}
 

@@ -1,3 +1,6 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: Extension test"
 on:
   workflow_dispatch:
@@ -11,23 +14,23 @@ on:
       prerelease_flag:
         description: '"--pre-release" if dev version, empty string otherwise'
         value: ${{ jobs.build_extension.outputs.prerelease_flag }}
-  push:
-    branches: [ main ]
-    paths:
-      - '**/*'
-      - '!.*'
-      - '.github/workflows/ci_extension_build.yml'
-      - '.github/workflows/ci_extension_test.yml'
+  # push:
+    # branches: [ main ]
+    # paths:
+      # - '**/*'
+      # - '!.*'
+      # - '.github/workflows/ci_extension_build.yml'
+      # - '.github/workflows/ci_extension_test.yml'
   # Narrower than the push trigger above, because a pull request pays for the
   # whole nine-platform binary build before any test runs. Server changes are
   # already covered per pull request by the Rust and Scrut suites in
   # ci_pyrefly.yml; what only this workflow can check is the extension itself,
   # against the packaged VSIX.
-  pull_request:
-    paths:
-      - 'lsp/**'
-      - '.github/workflows/ci_extension_build.yml'
-      - '.github/workflows/ci_extension_test.yml'
+  # pull_request:
+    # paths:
+      # - 'lsp/**'
+      # - '.github/workflows/ci_extension_build.yml'
+      # - '.github/workflows/ci_extension_test.yml'
 
 jobs:
   build_extension:

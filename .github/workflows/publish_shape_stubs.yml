@@ -1,10 +1,13 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Publish: Shape stubs"
 
 on:
-  push:
-    paths:
-      - version.bzl
-    branches: [ main, 'release/**' ]
+  # push:
+    # paths:
+      # - version.bzl
+    # branches: [ main, 'release/**' ]
   workflow_dispatch:
 
 jobs:

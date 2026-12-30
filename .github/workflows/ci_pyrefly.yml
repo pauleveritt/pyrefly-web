@@ -1,14 +1,17 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: Pyrefly"
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - '**/*'
-      - '!.*'
-      - '.github/workflows/ci_pyrefly.yml'
-  pull_request:
-  schedule:
-  - cron: '0 12 * * 1' # 12pm Monday
+  # push:
+    # branches: [ main ]
+    # paths:
+      # - '**/*'
+      # - '!.*'
+      # - '.github/workflows/ci_pyrefly.yml'
+  # pull_request:
+  # schedule:
+  # - cron: '0 12 * * 1' # 12pm Monday
   workflow_call:
 
 # GitHub sets `head_ref` only for a pull request. A new push to a pull request

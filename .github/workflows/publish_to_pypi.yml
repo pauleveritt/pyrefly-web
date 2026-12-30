@@ -1,13 +1,16 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Publish: PyPI package"
 
 # Builds the release wheels once and publishes their executables everywhere:
 # the wheels to PyPI, the VS Code extension, and the GitHub release archives.
 
 on:
-  push:
-    paths:
-      - version.bzl
-    branches: [ main, 'release/**' ]
+  # push:
+    # paths:
+      # - version.bzl
+    # branches: [ main, 'release/**' ]
   workflow_dispatch:
     inputs:
       skip_pgo:

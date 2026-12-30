@@ -1,3 +1,6 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Automation: PR state"
 
 # Runs automation based on the current PR state:
@@ -8,26 +11,26 @@ name: "Automation: PR state"
 #   problems are reported in a single comment that is edited in place.
 
 on:
-  pull_request_target:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
-      - closed
-      - ready_for_review
-      - converted_to_draft
-      - review_requested
-      - labeled
-      - unlabeled
-  workflow_run:
-    workflows: ["Automation: PR review"]
-    types: [completed]
-  issue_comment:
-    types: [created]
+  # pull_request_target:
+    # types:
+      # - opened
+      # - synchronize
+      # - reopened
+      # - edited
+      # - closed
+      # - ready_for_review
+      # - converted_to_draft
+      # - review_requested
+      # - labeled
+      # - unlabeled
+  # workflow_run:
+    # workflows: ["Automation: PR review"]
+    # types: [completed]
+  # issue_comment:
+    # types: [created]
   # Sweeps catch up on events whose runs were missed.
-  schedule:
-    - cron: '13,43 * * * *'
+  # schedule:
+    # - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       scenario:

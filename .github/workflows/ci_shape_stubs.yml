@@ -1,7 +1,10 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: Shape stubs"
 
 on:
-  pull_request:
+  # pull_request:
   workflow_dispatch:
   workflow_call:
 

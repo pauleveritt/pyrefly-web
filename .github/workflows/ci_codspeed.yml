@@ -1,12 +1,15 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "CI: CodSpeed"
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
+  # push:
+    # branches: [ main ]
+  # pull_request:
+    # types: [opened, synchronize, reopened, edited]
   # A daily run keeps a recent walltime measurement of main on file.
-  schedule:
-    - cron: '0 6 * * *'
+  # schedule:
+    # - cron: '0 6 * * *'
   # workflow_dispatch lets CodSpeed trigger backtest runs to seed baseline data.
   workflow_dispatch:
 permissions:

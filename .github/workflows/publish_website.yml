@@ -1,11 +1,14 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 # Simple workflow for deploying static content to GitHub Pages. This deploy workflow
 # first triggers a build, then downloads the built artifacts and deploys them to GitHub Pages.
 name: "Publish: Website"
 on:
   # Run every morning at 9am EST (14:00 UTC)
   # Documentation: https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule
-  schedule:
-    - cron: '0 14 * * *'
+  # schedule:
+    # - cron: '0 14 * * *'
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
     inputs:

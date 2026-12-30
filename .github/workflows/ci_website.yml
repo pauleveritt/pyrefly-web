@@ -1,3 +1,6 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 # Simple workflow for Building and Testing the Pyrefly Website
 # If upload_artifacts is true, the build artifacts will be uploadeded.
 name: "CI: Website"
@@ -12,21 +15,21 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches: [ main ]
-    paths:
-      - 'website/**'
-      - 'pyrefly_wasm/**'
-      - 'release_notes/**'
-      - 'version.bzl'
-      - '.github/workflows/ci_website.yml'
-  pull_request:
-    paths:
-      - 'website/**'
-      - 'pyrefly_wasm/**'
-      - 'release_notes/**'
-      - 'version.bzl'
-      - '.github/workflows/ci_website.yml'
+  # push:
+    # branches: [ main ]
+    # paths:
+      # - 'website/**'
+      # - 'pyrefly_wasm/**'
+      # - 'release_notes/**'
+      # - 'version.bzl'
+      # - '.github/workflows/ci_website.yml'
+  # pull_request:
+    # paths:
+      # - 'website/**'
+      # - 'pyrefly_wasm/**'
+      # - 'release_notes/**'
+      # - 'version.bzl'
+      # - '.github/workflows/ci_website.yml'
 
 # GitHub sets `head_ref` only for a pull request. A new push to a pull request
 # cancels the previous run. All other events use the unique `run_id`. Each of

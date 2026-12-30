@@ -1,9 +1,12 @@
+# Fork: this workflow is inherited from upstream and is switched off here.
+# Its self-firing triggers are commented out below, so it never runs on its
+# own. Uncomment them to switch it back on.
 name: "Automation: Mark stale items"
 
 on:
-  schedule:
+  # schedule:
     # Run daily
-    - cron: '0 0 * * *'
+    # - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
