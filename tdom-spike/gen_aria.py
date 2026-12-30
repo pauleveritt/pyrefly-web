@@ -8,6 +8,9 @@ attribute: ``True`` would render a bare name and ``False`` would omit it, so
 true/false states take the strings, and literal text is a ``str``, so numbers
 also accept ``str``.
 
+The block is wrapped in ``# fmt: off`` and ``# fmt: on``, so ``ruff format``
+leaves the generated code alone and ``--check`` stays true after a format.
+
 Usage: python gen_aria.py [--check]
 """
 
@@ -34,7 +37,9 @@ def literal(values: list[str]) -> str:
 def value_type(spec: dict) -> str:
     match spec["type"]:
         case "boolean":
-            values = ["true", "false"] + (["undefined"] if spec.get("allowundefined") else [])
+            values = ["true", "false"] + (
+                ["undefined"] if spec.get("allowundefined") else []
+            )
             return literal(values)
         case "tristate":
             # aria-query does not mark tristates with allowundefined, but WAI-ARIA 1.2
@@ -70,16 +75,25 @@ def role_functions(data: dict, roles: list[str]) -> list[str]:
         inherit = not spec["prohibitedProps"]
         props = [p for p in spec["props"] if p not in spec["prohibitedProps"]]
         own = [
-            (p, "Required[builtins.object]" if p in spec["requiredProps"] else "builtins.object")
+            (
+                p,
+                "Required[builtins.object]"
+                if p in spec["requiredProps"]
+                else "builtins.object",
+            )
             for p in props
             if not (inherit and p in globals_ and p not in spec["requiredProps"])
         ]
         if inherit:
             lines.append(typed_dict(stem + "Own", own))
-            lines.append(f"class {stem}(_RoleGlobal, {stem}Own, total=False): ...\n\n\n")
+            lines.append(
+                f"class {stem}(_RoleGlobal, {stem}Own, total=False): ...\n\n\n"
+            )
         else:
             lines.append(typed_dict(stem, own))
-        lines.append(f"def role_{role.replace('-', '_')}(**attrs: Unpack[{stem}]) -> None: ...\n\n\n")
+        lines.append(
+            f"def role_{role.replace('-', '_')}(**attrs: Unpack[{stem}]) -> None: ...\n\n\n"
+        )
     return lines
 
 
@@ -90,7 +104,7 @@ def typed_dict(name: str, fields: list[tuple[str, str]]) -> str:
 
 def generate(data: dict) -> str:
     roles = sorted(name for name, role in data["roles"].items() if not role["abstract"])
-    lines = [BEGIN, f"# Source: {data['source']}\n\n"]
+    lines = [BEGIN, "# fmt: off\n", f"# Source: {data['source']}\n\n"]
     lines.append("type Role = (\n    Literal[\n")
     lines += [f"        {json.dumps(r)},\n" for r in roles]
     lines.append("    ]\n    | Omit\n)\n\n")
@@ -99,6 +113,7 @@ def generate(data: dict) -> str:
         lines.append(f'        "{name}": {value_type(spec)} | Omit,\n')
     lines.append("    },\n    total=False,\n)\n\n")
     lines += role_functions(data, roles)
+    lines.append("# fmt: on\n")
     lines.append(END)
     return "".join(lines)
 

@@ -21,7 +21,7 @@ class Item:
 
 
 def nav_link(item: Item, current: bool) -> Template:
-    return t'<a href={item.url} aria-current={"page" if current else None} class={ {"link": True, "done": item.done} }>{item.name}</a>'
+    return t"<a href={item.url} aria-current={'page' if current else None} class={ {'link': True, 'done': item.done} }>{item.name}</a>"
 
 
 def nav(items: Sequence[Item]) -> Template:
@@ -51,7 +51,9 @@ def htmx_row(row_id: int) -> Template:
 
 def menu_button(open_: bool, attrs: dict[str, str]) -> Template:
     expanded = "true" if open_ else "false"
-    return t'<button aria-expanded={expanded} aria-haspopup="menu" {attrs}>Menu</button>'
+    return (
+        t'<button aria-expanded={expanded} aria-haspopup="menu" {attrs}>Menu</button>'
+    )
 
 
 def decorative(src: str) -> Template:
@@ -59,7 +61,7 @@ def decorative(src: str) -> Template:
 
 
 def avatar(attrs: dict[str, str]) -> Template:
-    return t'<img {attrs} />'
+    return t"<img {attrs} />"
 
 
 def static_html_variants() -> Template:
@@ -80,7 +82,7 @@ def not_markup(limit: int) -> Template:
 
 def current_link(href: str, here: bool) -> Template:
     # `False` omits an attribute, as `None` does.
-    return t'<a href={href} aria-current={"page" if here else False}>x</a>'
+    return t"<a href={href} aria-current={'page' if here else False}>x</a>"
 
 
 def styled(color: str) -> Template:
@@ -91,7 +93,7 @@ def styled(color: str) -> Template:
 
 
 def typo_attr(url: str) -> Template:
-    return t'<a hrf={url}>x</a>'  # expect: unknown-html-attribute
+    return t"<a hrf={url}>x</a>"  # expect: unknown-html-attribute
 
 
 def bad_enum() -> Template:
@@ -103,19 +105,21 @@ def bad_method() -> Template:
 
 
 def bool_on_string_attr(flag: bool) -> Template:
-    return t'<a href={flag}>x</a>'  # expect: bad-argument-type
+    return t"<a href={flag}>x</a>"  # expect: bad-argument-type
 
 
 def bool_on_aria(expanded: bool) -> Template:
-    return t'<button aria-expanded={expanded}>menu</button>'  # expect: bad-argument-type
+    return (
+        t"<button aria-expanded={expanded}>menu</button>"  # expect: bad-argument-type
+    )
 
 
 def class_int() -> Template:
-    return t'<div class={42}></div>'  # expect: bad-argument-type
+    return t"<div class={42}></div>"  # expect: bad-argument-type
 
 
 def class_list_with_dict(done: bool) -> Template:
-    return t'<a class={["link", {"done": done}]}>x</a>'  # expect: bad-argument-type
+    return t"<a class={['link', {'done': done}]}>x</a>"  # expect: bad-argument-type
 
 
 def aria_typo() -> Template:
@@ -127,7 +131,7 @@ def wrong_element_attr() -> Template:
 
 
 def missing_alt(src: str) -> Template:
-    return t'<img src={src} />'  # expect: missing-argument
+    return t"<img src={src} />"  # expect: missing-argument
 
 
 def role_typo() -> Template:
@@ -139,7 +143,7 @@ def aria_bad_token() -> Template:
 
 
 def alt_none(src: str) -> Template:
-    return t'<img src={src} alt={None} />'  # expect: bad-argument-type
+    return t"<img src={src} alt={None} />"  # expect: bad-argument-type
 
 
 def custom_checkbox(checked: bool) -> Template:

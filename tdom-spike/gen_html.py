@@ -13,6 +13,9 @@ required state is not reported missing on ``<input type="checkbox" role="switch"
   that list ``""``, and free text.
 - Literal attribute text is a ``str``, so numeric attributes also accept ``str``.
 
+The block is wrapped in ``# fmt: off`` and ``# fmt: on``, so ``ruff format``
+leaves the generated code alone and ``--check`` stays true after a format.
+
 Usage: python gen_html.py [--check]
 """
 
@@ -41,7 +44,11 @@ def value_type(name: str, spec: dict) -> str:
             return f'Literal[True, "", "{name}"]'
         case "enum":
             true = ["True"] if "" in spec["values"] else []
-            return "Literal[" + ", ".join(true + [json.dumps(v) for v in spec["values"]]) + "]"
+            return (
+                "Literal["
+                + ", ".join(true + [json.dumps(v) for v in spec["values"]])
+                + "]"
+            )
         case "integer":
             return "int | str"
         case "number":
@@ -76,10 +83,12 @@ def fields(element: str, attrs: dict, skip: set[str]) -> list[tuple[str, str]]:
 def generate(data: dict) -> str:
     globals_ = fields("", data["globals"], SPECIAL) + [("role", "Role")]
     shared = set(data["globals"]) | {"role"} | SPECIAL
-    out = [BEGIN, f"# Source: {data['source']}\n\n"]
+    out = [BEGIN, "# fmt: off\n", f"# Source: {data['source']}\n\n"]
     out.append(typed_dict("_HtmlGlobals", sorted(globals_)))
     out.append(typed_dict("_Events", fields("", data["events"], set())))
-    out.append("class GlobalAttrs(_TdomSpecial, _HtmlGlobals, _Events, _Aria, total=False): ...\n\n\n")
+    out.append(
+        "class GlobalAttrs(_TdomSpecial, _HtmlGlobals, _Events, _Aria, total=False): ...\n\n\n"
+    )
     functions = []
     for element, attrs in data["elements"].items():
         # A TypedDict cannot redeclare an inherited key, so an element's own
@@ -90,12 +99,21 @@ def generate(data: dict) -> str:
             stem = element.capitalize()
             attrs_type = f"{stem}Attrs"
             out.append(typed_dict(f"_{stem}", own))
-            out.append(f"class {attrs_type}(GlobalAttrs, _{stem}, total=False): ...\n\n\n")
+            out.append(
+                f"class {attrs_type}(GlobalAttrs, _{stem}, total=False): ...\n\n\n"
+            )
         func = element + "_" if keyword.iskeyword(element) else element
         native = data["native"].get(element)
-        returns = "Literal[" + ", ".join(json.dumps(n) for n in native) + "]" if native else "None"
-        functions.append(f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n")
+        returns = (
+            "Literal[" + ", ".join(json.dumps(n) for n in native) + "]"
+            if native
+            else "None"
+        )
+        functions.append(
+            f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
+        )
     out += functions
+    out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)
 

@@ -14,12 +14,25 @@ DEMO = HERE / "demo.py"
 
 pyrefly, python = sys.argv[1], sys.argv[2]
 out = subprocess.run(
-    [pyrefly, "check", "--preset", "all", "--python-version", "3.14.0",
-     "--python-interpreter-path", python, "--output-format", "min-text", str(DEMO)],
-    capture_output=True, text=True,
+    [
+        pyrefly,
+        "check",
+        "--preset",
+        "all",
+        "--python-version",
+        "3.14.0",
+        "--python-interpreter-path",
+        python,
+        "--output-format",
+        "min-text",
+        str(DEMO),
+    ],
+    capture_output=True,
+    text=True,
 ).stdout
 actual = {
-    (int(m[1]), m[2]) for m in re.finditer(r"demo\.py:(\d+):.*\[([a-z-]+)\]$", out, re.M)
+    (int(m[1]), m[2])
+    for m in re.finditer(r"demo\.py:(\d+):.*\[([a-z-]+)\]$", out, re.M)
 }
 expected = {
     (n, m[1])

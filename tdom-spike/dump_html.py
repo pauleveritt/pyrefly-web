@@ -58,14 +58,22 @@ def kind(t: object) -> dict:
             # Alternatives, some under a condition, such as input's value per type.
             kinds = [kind(alt["type"] if "condition" in alt else alt) for alt in t]
             if all(k["kind"] == "enum" for k in kinds):
-                return {"kind": "enum", "values": sorted({v for k in kinds for v in k["values"]})}
+                return {
+                    "kind": "enum",
+                    "values": sorted({v for k in kinds for v in k["values"]}),
+                }
             return max(kinds, key=lambda k: RANK.index(k["kind"]))
     raise ValueError(f"unknown markuplint type {t!r}")
 
 
 def attrs(spec: dict) -> dict:
     return {
-        name: kind(a["type"]) | ({"required": True} if a.get("required") is True and "condition" not in a else {})
+        name: kind(a["type"])
+        | (
+            {"required": True}
+            if a.get("required") is True and "condition" not in a
+            else {}
+        )
         for name, a in sorted(spec.items())
         if "type" in a and not a.get("obsolete") and not a.get("nonStandard")
     }
@@ -94,13 +102,18 @@ def main() -> None:
     elements = {}
     natives = {}
     for spec in sorted(source["specs"], key=lambda s: s["name"]):
-        if ":" in spec["name"] or any(spec.get(k) for k in ("obsolete", "nonStandard", "experimental")):
+        if ":" in spec["name"] or any(
+            spec.get(k) for k in ("obsolete", "nonStandard", "experimental")
+        ):
             continue
         own = dict(spec["attributes"])
         # Shared groups other than the globals, such as table cells' colspan.
         for group, names in spec["globalAttrs"].items():
             if group not in GROUPS and group != "#ARIAAttrs" and names:
-                own |= {n: groups[group][n] for n in (groups[group] if names is True else names)}
+                own |= {
+                    n: groups[group][n]
+                    for n in (groups[group] if names is True else names)
+                }
         elements[spec["name"]] = attrs(own)
         if provided := native(spec["aria"], set()):
             natives[spec["name"]] = sorted(provided)
