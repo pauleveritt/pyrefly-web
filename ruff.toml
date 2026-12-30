@@ -13,6 +13,10 @@ extend-exclude = [
 [lint]
 select = ["I"]
 fixable = ["I"]
+# tdom-spike is Python 3.14 code: its demos are PEP 750 t-strings. The linter
+# reads target-version and reports every t-string as a syntax error there, so
+# this directory is linted by nothing here. Formatting still covers it.
+exclude = ["tdom-spike/**"]
 
 [lint.isort]
 combine-as-imports = true
