@@ -128,7 +128,7 @@ enum TdomAttr<'a> {
 }
 
 /// The value tdom passes for an attribute.
-pub(crate) enum TdomValue<'a> {
+pub(super) enum TdomValue<'a> {
     /// A lone interpolation passed as-is, as in `a={v}` or `a="{v}"`.
     Expr(&'a Expr),
     /// A lone interpolation with tdom's `callback` format spec, as in `a={f:callback}`.
@@ -515,6 +515,27 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // keys are its normal use, so errors about either do not apply.
         let function = format!("function `{}`", kind.format(self, self.module().name()));
         let element = format!("`<{tag}>`");
+        // A `role` given by an interpolation is checked like literal text when its
+        // inferred type is one literal role, so its permitted roles and role states
+        // are checked. Infer each such value here once and pass the type to the call.
+        let role_types: Owner<Type> = Owner::new();
+        let typed_attrs: Vec<(Option<&TdomName>, CallValue)> = attrs
+            .iter()
+            .map(|(name, value)| {
+                let (name, value) = (*name, *value);
+                match (name, value) {
+                    (Some(n), CallValue::Plain(TypeOrExpr::Expr(expr))) if n.name == "role" => {
+                        let ty = role_types.push(self.expr_infer(expr, errors));
+                        (
+                            Some(n),
+                            CallValue::Plain(TypeOrExpr::Type(ty, expr.range())),
+                        )
+                    }
+                    _ => (name, value),
+                }
+            })
+            .collect();
+        let attrs = typed_attrs.as_slice();
         // The attributes written as text, by the range a bad value is reported at. A
         // literal that holds an escape gives every byte the literal's range, so two
         // attributes can share a range, and then neither of them may be named.
@@ -937,18 +958,26 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 .with_detail_from(|| Some(format!("Did you mean `{}`?", nearest?)))
                 .emit();
         }
-        let primary_role = attrs.iter().find_map(|(name, value)| match (name, value) {
-            (Some(name), value) if name.name == "role" => match value {
-                CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)) => match &lit.value {
-                    Lit::Str(text) => {
-                        let tokens = role_fallback_tokens(value);
-                        Some((tokens.as_ref().map_or(text.as_str(), |t| t[0]), *range))
-                    }
-                    _ => None,
-                },
-                _ => None,
-            },
-            _ => None,
+        let primary_role = attrs.iter().find_map(|(name, value)| {
+            let (name, value) = (*name, *value);
+            if name?.name != "role" {
+                return None;
+            }
+            let CallValue::Plain(TypeOrExpr::Type(ty, range)) = value else {
+                return None;
+            };
+            // A union of roles, or a literal with any non-literal member, leaves
+            // the role undetermined, so only the schema's role-name check applies.
+            let [Type::Literal(lit)] = ty.as_unions() else {
+                return None;
+            };
+            let Lit::Str(role) = &lit.value else {
+                return None;
+            };
+            let role = role.as_str().to_owned();
+            let tokens = role_fallback_tokens(&value);
+            let primary = tokens.map_or(role, |t| t[0].to_owned());
+            Some((primary, range))
         });
         if let Some((role, role_range)) = primary_role {
             // Native states and permitted roles can depend on `type`. When the
@@ -1075,7 +1104,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 closure()
             };
             if let Some(allowed) = allowed_set
-                && !allowed.contains(&Name::new(role))
+                && !allowed.contains(&Name::new(&role))
             {
                 self.error(
                     errors,
@@ -1086,7 +1115,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 return true;
             }
             self.check_role(
-                role,
+                &role,
                 role_range,
                 attrs,
                 declared,
@@ -1408,7 +1437,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// The TypedDicts a schema function's `**attrs: Unpack[...]` parameter takes, one
     /// per overload, which declare the element's attributes, and the function's kind.
     /// `None` if it is not a function, or overloads, each with such a parameter.
-    pub(crate) fn schema_attrs<'s>(
+    pub(super) fn schema_attrs<'s>(
         &self,
         schema: &'s Type,
     ) -> Option<(Vec<&'s ClassType>, &'s FunctionKind)> {
@@ -1490,7 +1519,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
 
 /// Append literal text bytes to `atoms`, each with its exact source range when the
 /// decoded text has the same length as its source (no escapes), else `source`.
-pub(crate) fn push_text(atoms: &mut Vec<HtmlAtom<'_>>, value: &str, source: TextRange) {
+pub(super) fn push_text(atoms: &mut Vec<HtmlAtom<'_>>, value: &str, source: TextRange) {
     let exact = value.len() == source.len().to_usize();
     for (j, &byte) in value.as_bytes().iter().enumerate() {
         let range = if exact {
@@ -1504,7 +1533,7 @@ pub(crate) fn push_text(atoms: &mut Vec<HtmlAtom<'_>>, value: &str, source: Text
 }
 
 /// The atoms of literal text and interpolations of a t-string or f-string.
-pub(crate) fn interpolated_atoms<'a>(
+pub(super) fn interpolated_atoms<'a>(
     elements: impl Iterator<Item = &'a InterpolatedStringElement>,
 ) -> Vec<HtmlAtom<'a>> {
     let mut atoms = Vec::new();
@@ -1521,7 +1550,7 @@ pub(crate) fn interpolated_atoms<'a>(
 /// Append decoded characters with source spans derived from their raw Python
 /// escape spellings in `raw`, so tokens inside escaped literals still get narrow
 /// source ranges.
-pub(crate) fn push_escaped_text(
+fn push_escaped_text(
     raw: &str,
     decoded: &str,
     source_range: TextRange,
@@ -1591,7 +1620,7 @@ pub(crate) fn push_escaped_text(
     }
 }
 
-pub(crate) fn string_literal_atoms(
+pub(super) fn string_literal_atoms(
     source: &str,
     lit: &ExprStringLiteral,
 ) -> Vec<HtmlAtom<'static>> {
@@ -1616,7 +1645,7 @@ pub(crate) fn string_literal_atoms(
 /// One unit of a t-string scanned as HTML: a byte of literal text with its source
 /// range, or an interpolation.
 #[derive(Clone, Copy)]
-pub(crate) enum HtmlAtom<'a> {
+pub(super) enum HtmlAtom<'a> {
     Ch(u8, TextRange),
     Hole(&'a InterpolatedElement),
 }

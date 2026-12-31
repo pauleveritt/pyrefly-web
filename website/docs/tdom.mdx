@@ -110,8 +110,8 @@ objects. Pyrefly checks a class against its constructor.
   processor's `provided_attrs`, are not visible to Pyrefly. Pyrefly reports
   them as missing.
 - The keys of a `data` or `aria` mapping are not checked.
-- Pyrefly does not check a component's return type, mismatched closing tags,
-  or content dropped by a component without a `children` parameter.
+- Pyrefly does not check mismatched closing tags or content dropped by a
+  component without a `children` parameter.
 - Plain HTML elements and ARIA roles are checked against an external
   `tdom.intrinsics` schema; see [HTML Support](html.mdx). CSS in `style`
   attributes is checked separately; see [CSS Support](css.mdx).

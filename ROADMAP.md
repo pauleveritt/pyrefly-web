@@ -36,7 +36,7 @@ Section numbers below refer to the capture named in the source column.
 | Area | State in this tree | Record | Docs |
 | --- | --- | --- | --- |
 | tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 91 tests, one of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
-| HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
+| HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 76 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
 | CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 42 CSS tests and generated-schema tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
 The CSS prototype is on `spike/tdom-css` in the original Pyrefly checkout at
@@ -64,17 +64,16 @@ generators, configurable activation (`tdom-intrinsics`, `tdom-imports` and
 
 | # | Work | Source |
 | --- | --- | --- |
-| H7 | A role given by an interpolation gets only the role-name check. | `INTRINSICS.md` gap 5 |
-| H9 | The data is ARIA 1.2 (aria-query). ARIA 1.3 changes rules, such as `heading` no longer requiring `aria-level`. | `INTRINSICS.md` gap 6 |
-| H10 | Token lists such as `aria-relevant`, `rel` and `sandbox` are plain `str`. | `INTRINSICS.md` gap 7 |
-| H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 10; Intrinsics capture §7 |
+| H9 | The data is ARIA 1.2 (aria-query). ARIA 1.3 changes rules, such as `heading` no longer requiring `aria-level`. | `INTRINSICS.md` gap 3 |
+| H10 | Token lists such as `aria-relevant`, `rel` and `sandbox` are plain `str`. | `INTRINSICS.md` gap 4 |
+| H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 5; Intrinsics capture §7 |
 | H15 | Audit the seed: an attribute-by-attribute diff of markuplint against html-validate. | Intrinsics capture §7 |
 
 ### Editor support
 
 | # | Work | Source |
 | --- | --- | --- |
-| H17 | Map a cursor in literal t-string text to the synthetic keyword, for hover, go-to-definition, completion and rename. Completion was called probably the most visible feature for users. Shared with components. | `INTRINSICS.md` gap 2; Intrinsics capture §7 |
+| H17 | Map a cursor in literal t-string text to the synthetic keyword, for hover, go-to-definition, completion and rename. Completion was called probably the most visible feature for users. Shared with components. | `INTRINSICS.md` gap 1; Intrinsics capture §7 |
 
 ### Not planned
 
@@ -137,7 +136,6 @@ The checker is in this tree. Its remaining work is the gaps below.
 | T3 | An overloaded component passes `children` if any overload declares it, while tdom decides from the implementation's signature. A `bug`-marked test pins this. | Components capture §6 |
 | T4 | Report remaining tdom rejections: mismatched closing tags and content dropped by a component without `children`. (`*args` and non-`Template`/non-callable returns are now reported; required positional-only parameters already get Pyrefly's positional error.) | Components capture §6 |
 | T6 | For an overloaded component, `children` shows in "no matching overload" errors as `**dict[str, Template]` rather than by name. | Components capture §6 |
-| T7 | Three crate-private helpers were made visible within the crate. An upstream maintainer may object. | Components capture §6 |
 | T8 | Prove that each interpolation is inferred exactly once. Expressions are tracked by source range and duplicate errors are merged, so no direct test proves it. | Components capture §6 |
 | T9 | Editor features inside tags: hover and go-to-definition work on component callees, and attribute names are partly indexed, but semantic tokens, inlay hints, signature help and completion were not exercised. An "extract into tdom component" refactoring is sketched but not built, and "extract into helper" probably appears for a selection inside a t-string. | Components capture §6, §7 |
 | T10 | Upstream nothing yet. The drafts need the owner's wording, and the mypy_primer result is unknown because upstream CI has never run on the work. | Components capture §6 |

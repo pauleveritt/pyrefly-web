@@ -118,37 +118,19 @@ and two aliases are written by hand.
 
 ## Known gaps
 
-1. **Modules that don't import tdom aren't checked.** This is the activation
-   gate. Component files that build templates without importing tdom are out of
-   the box unchecked; the fix is to gate per t-string, or on a project setting.
-2. **No IDE features on attribute names.** Hover, go-to-definition and
+1. **No IDE features on attribute names.** Hover, go-to-definition and
    completion need the LSP to map a cursor in literal t-string text to the
    synthetic keyword. This is shared with components.
-3. **The opaque spread's range** is the tag's range. A hover-type side effect
+2. **The opaque spread's range** is the tag's range. A hover-type side effect
    is possible but wasn't observed.
-4. **A balanced t-string that isn't HTML,** such as `t"expected <img {n}> got"`,
-   is still checked.
-5. **Role coverage limits:**
-   - **Interpolated roles:** a `role` given by an interpolation is checked
-     only against the role list.
-   - **Fallback lists:** values such as `role="switch checkbox"` are rejected.
-   - **Implicit roles:** these aren't checked, nor are `permittedRoles` (e.g.
-     `<button role="heading">`). markuplint has both.
-   - **Native states are unconditional:** `<input type="text" role="switch" />`
-     passes, because a native state counts as written whatever the element's
-     other attributes are.
-6. **ARIA version:** aria-query is ARIA 1.2. ARIA 1.3 changes some rules, such
+3. **ARIA version:** aria-query is ARIA 1.2. ARIA 1.3 changes some rules, such
    as `heading` no longer requiring `aria-level`.
-7. **Token lists** (`aria-relevant`, `rel`, `sandbox`) are `str`.
-8. **`<object data>`:** the generated schema types its own `data` attribute as
-   `str`, shadowing tdom's special `data` mapping (`AttrMap`).
-9. **Overloads:** an overloaded schema function reports its own overload
-   diagnostic rather than the per-attribute one.
-10. **Not validated against other checkers:** ty, Pyright and mypy do not check
-    the generated schema module.
-11. **Not covered:** SVG/MathML, custom elements, and structural rules (label
-    matching, nesting, heading order). For structural rules, run html-validate
-    or axe on rendered output.
+4. **Token lists** (`aria-relevant`, `rel`, `sandbox`) are `str`.
+5. **Not validated against other checkers:** ty, Pyright and mypy do not check
+   the generated schema module.
+6. **Not covered:** SVG/MathML, custom elements, and structural rules (label
+   matching, nesting, heading order). For structural rules, run html-validate
+   or axe on rendered output.
 
 ## Reproduce
 
@@ -159,6 +141,12 @@ uv venv --python 3.14 /tmp/v && uv pip install --python /tmp/v/bin/python tdom==
 cp tdom-spike/intrinsics.py /tmp/v/lib/python3.14/site-packages/tdom/
 python3 tdom-spike/check_demo.py $PWD/target/debug/pyrefly /tmp/v/bin/python
 python3 tdom-spike/gen_aria.py --check && python3 tdom-spike/gen_html.py --check
+# The entity table is generated from Python's html.entities.html5:
+python3 tdom-spike/gen_entities.py
+# CSS needs the unpacked mdn-data package; css-tree adds completeness information:
+#   python3 tdom-spike/gen_css.py --check <mdn-data package dir>
+#   python3 tdom-spike/gen_css.py --check --patch <css-tree patch.json> \
+#       --css-tree <css-tree package dir> <mdn-data package dir>
 # Regenerate the data (needs npm):
 #   npm pack aria-query@5.3.2 && tar xzf aria-query-5.3.2.tgz
 #   node tdom-spike/dump_aria.js $PWD/package/lib > tdom-spike/data/aria.json
