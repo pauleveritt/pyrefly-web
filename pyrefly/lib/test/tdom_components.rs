@@ -9,7 +9,8 @@
 //! t-string as if it were an ordinary keyword call.
 //!
 //! `t'<{Heading} name={x}>kids</{Heading}>'` is treated as `Heading(name=x, children=...)`.
-//! Checking applies only in modules that import tdom.
+//! By default, checking applies in modules that import tdom. The `tdom-imports`
+//! and `tdom-check` settings configure activation.
 
 use pyrefly_config::base::TdomCheck;
 use pyrefly_python::sys_info::PythonVersion;

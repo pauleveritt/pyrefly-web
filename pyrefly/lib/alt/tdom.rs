@@ -151,7 +151,7 @@ impl Ranged for TdomValue<'_> {
 const MAX_LISTED_KEYWORDS: usize = 8;
 
 impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
-    /// Type-check the tags inside a t-string, in a module that imports tdom. Returns
+    /// Type-check the tags inside a t-string when tdom checking is enabled. Returns
     /// the ranges of the expressions inferred here; the caller infers every other
     /// expression in the t-string.
     pub(crate) fn check_tdom_tags(
