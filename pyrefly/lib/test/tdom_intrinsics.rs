@@ -936,3 +936,105 @@ def f(m: dict[str, object]):
     html(t'<object data={3}></object>')  # E: not assignable to parameter `data`
 "#,
 );
+
+testcase!(
+    test_overloaded_schema_valid_spread_not_retried_into_error,
+    env_roles(),
+    r#"
+from typing import Literal, Never, TypedDict
+from tdom import html
+SpreadDefault = TypedDict("SpreadDefault", {
+    "role": Literal["checkbox"],
+    "aria-checked": Literal["true"],
+})
+SpreadClosed = TypedDict("SpreadClosed", {
+    "role": Literal["checkbox"],
+    "aria-checked": Literal["true"],
+}, closed=True)
+SpreadNever = TypedDict("SpreadNever", {
+    "role": Literal["checkbox"],
+    "aria-checked": Literal["true"],
+}, extra_items=Never)
+def f(a: SpreadDefault, b: SpreadClosed, c: SpreadNever):
+    html(t'<section {a}></section>')
+    html(t'<section {b}></section>')
+    html(t'<section {c}></section>')
+"#,
+);
+
+testcase!(
+    test_overloaded_schema_closed_spread_matches_named_parity,
+    env_roles(),
+    r#"
+from typing import Literal, TypedDict
+from tdom import html
+SpreadLabel = TypedDict("SpreadLabel", {
+    "role": Literal["presentation"],
+    "aria-label": str,
+}, closed=True)
+SpreadChecked = TypedDict("SpreadChecked", {
+    "role": Literal["checkbox"],
+    "aria-checked": int,
+}, closed=True)
+SpreadWrongRole = TypedDict("SpreadWrongRole", {
+    "role": Literal["button"],
+    "aria-checked": Literal["true"],
+}, closed=True)
+def f(a: SpreadLabel, b: SpreadChecked, c: SpreadWrongRole):
+    html(t'<section {a}></section>')  # E: Unexpected keyword argument `aria-label` in `<section>`
+    html(t'<section {b}></section>')  # E: is not assignable to parameter `aria-checked`
+    html(t'<section {c}></section>')  # E: Argument `Literal['button']` is not assignable to parameter `role`
+"#,
+);
+
+testcase!(
+    test_typed_dict_spread_generic_and_inherited_extra_items,
+    env(),
+    r#"
+from typing import Never, TypedDict
+from tdom import html
+class Link[T](TypedDict, extra_items=T):
+    href: str
+    hreff: str
+class ClosedSub(Link[Never]):
+    pass
+def f(a: Link[Never], b: Link[str], c: ClosedSub):
+    html(t'<a {a}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+    html(t'<a {b}>x</a>')
+    html(t'<a {c}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+"#,
+);
+
+testcase!(
+    test_typed_dict_union_spread_unknown_keys,
+    env(),
+    r#"
+from typing import TypedDict
+from tdom import html
+class Link(TypedDict, closed=True):
+    href: str
+    hreff: str
+class Other(TypedDict, closed=True):
+    href: str
+    hreff: str
+class NoTypo(TypedDict, closed=True):
+    href: str
+class OpenExtra(TypedDict, extra_items=str):
+    href: str
+def f(a: Link | Other, b: Link | NoTypo, c: Link | OpenExtra):
+    html(t'<a {a}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+    html(t'<a {b}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+    html(t'<a {c}>x</a>')
+"#,
+);
+
+testcase!(
+    test_overloaded_schema_named_expr_checked_once_on_failure,
+    env_roles(),
+    r#"
+from tdom import html
+def f(r: str, missing_expr):
+    html(t'<section role={r} aria-checked="true"></section>')  # E: `str` is not assignable to parameter `role`
+    html(t'<section role={missing}></section>')  # E: Could not find name `missing`
+"#,
+);

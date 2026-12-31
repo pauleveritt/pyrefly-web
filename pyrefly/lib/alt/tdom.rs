@@ -534,12 +534,19 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             )
         };
         let extend_kept = |source: ErrorCollector| {
-            errors.extend_filter_map(source, |e| match e.error_kind() {
-                ErrorKind::BadArgumentType if shorten(&e).is_some() => None,
-                _ => Some(e.with_message_replaced(&function, &element)),
+            errors.extend_filter_map(source, |e| {
+                if !is_kept_error(&e) {
+                    None
+                } else if let ErrorKind::BadArgumentType = e.error_kind()
+                    && shorten(&e).is_some()
+                {
+                    None
+                } else {
+                    Some(e.with_message_replaced(&function, &element))
+                }
             });
         };
-        let check = |kws: &[CallKeyword]| {
+        let check = |kws: &[CallKeyword], closed_keys: &[(Name, TextRange)]| {
             let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
             let returned = self.freeform_call_infer(
                 schema.clone(),
@@ -550,47 +557,89 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 None,
                 &call_errors,
             );
-            if overload_sigs.len() > 1 && !call_errors.is_empty() {
-                // An overload diagnostic hides which attribute failed. Report the
-                // fewest-error overload's field errors when the overload call
-                // itself cannot match, running `shorten` only on the chosen one.
-                let mut candidates: Vec<(usize, ErrorCollector, Type)> = Vec::new();
-                for sig_ty in &overload_sigs {
+            let main_diag = call_errors.finish();
+            let overload_failed = overload_sigs.len() > 1
+                && main_diag
+                    .iter()
+                    .any(|e| e.error_kind() == ErrorKind::NoMatchingOverload);
+            // Closed spread keys also have to be declared by the overload's own
+            // TypedDict, which `**` unpacking alone does not enforce.
+            if overload_sigs.len() > 1 && (overload_failed || !closed_keys.is_empty()) {
+                // Resolve each keyword's value type once for the retries so no
+                // expression is inferred again per overload.
+                let retry_owner: Owner<Type> = Owner::new();
+                let discard = ErrorCollector::new(self.module().dupe(), errors.style());
+                let retry_kws: Vec<CallKeyword> = kws
+                    .iter()
+                    .map(|kw| {
+                        let ty = retry_owner.push(kw.value.infer(self, &discard));
+                        CallKeyword {
+                            range: kw.range,
+                            arg: kw.arg,
+                            value: CallValue::Plain(TypeOrExpr::Type(ty, kw.value.range())),
+                        }
+                    })
+                    .collect();
+                let mut best: Option<(ErrorCollector, Vec<(Name, TextRange)>, Type)> = None;
+                for (i, sig_ty) in overload_sigs.iter().enumerate() {
                     let attempt = ErrorCollector::new(self.module().dupe(), errors.style());
                     let outcome = self.freeform_call_infer(
                         sig_ty.clone(),
                         &[],
-                        kws,
+                        &retry_kws,
                         tag_range,
                         tag_range,
                         None,
                         &attempt,
                     );
-                    let kept = ErrorCollector::new(self.module().dupe(), errors.style());
-                    kept.extend_filtered(attempt, is_kept_error);
-                    candidates.push((kept.len(), kept, outcome.ty));
+                    let value_errors = ErrorCollector::new(self.module().dupe(), errors.style());
+                    value_errors.extend_filtered(attempt, is_kept_error);
+                    let undeclared: Vec<(Name, TextRange)> = closed_keys
+                        .iter()
+                        .cloned()
+                        .filter(|(key, _)| {
+                            typed_dicts.get(i).is_some_and(|td| {
+                                !self.schema_declares(std::slice::from_ref(td), key)
+                            })
+                        })
+                        .collect();
+                    let count = value_errors.len() + undeclared.len();
+                    if count == 0 {
+                        return outcome.ty;
+                    }
+                    if best.as_ref().is_none_or(|b| count < b.0.len() + b.1.len()) {
+                        best = Some((value_errors, undeclared, outcome.ty));
+                    }
                 }
-                if let Some((_, chosen, chosen_ty)) = candidates
-                    .into_iter()
-                    .filter(|(count, _, _)| *count > 0)
-                    .min_by_key(|(count, _, _)| *count)
-                {
-                    extend_kept(chosen);
+                if let Some((chosen_errors, chosen_undeclared, chosen_ty)) = best {
+                    extend_kept(chosen_errors);
+                    for (key, range) in chosen_undeclared {
+                        errors
+                            .error_builder(
+                                range,
+                                ErrorKind::UnexpectedKeyword,
+                                format!("Unexpected keyword argument `{key}` in `<{tag}>`"),
+                            )
+                            .emit();
+                    }
                     return chosen_ty;
                 }
             }
-            let kept = ErrorCollector::new(self.module().dupe(), errors.style());
-            kept.extend_filtered(call_errors, is_kept_error);
-            extend_kept(kept);
+            let replayed = ErrorCollector::new(self.module().dupe(), errors.style());
+            main_diag.replay(&replayed);
+            extend_kept(replayed);
             returned.ty
         };
         let names: Owner<Identifier> = Owner::new();
         let mappings: Owner<Type> = Owner::new();
-        let opaque = || opaque_keyword(opaque_ty, tag_range);
-        // A TypedDict spread is checked as it is and its undeclared keys are
-        // reported. Any other mapping is passed as an opaque spread, a non-mapping
-        // is reported, and an always-`None` spread passes nothing.
         let mut kws: Vec<CallKeyword> = Vec::new();
+        let mut closed_keys: Vec<(Name, TextRange)> = Vec::new();
+        let named_keys: SmallSet<Name> = attrs
+            .iter()
+            .filter_map(|(name, _)| name.map(|n| n.name.clone()))
+            .collect();
+        // Spreads with exact closed fields report their own unknown keys; single
+        // closed class TypedDicts also pass each declared field via `mapping_keyword`.
         for (name, value) in attrs {
             if name.is_some() {
                 continue;
@@ -600,30 +649,46 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             if ty.is_never() {
                 continue;
             }
-            let is_typed_dict = match ty {
-                Type::AnonymousTypedDict(_) => true,
-                Type::ClassType(cls) => self
-                    .get_metadata_for_class(cls.class_object())
-                    .is_typed_dict(),
-                _ => false,
-            };
-            if is_typed_dict {
-                let closed_fields: Option<Vec<Name>> = match ty {
-                    Type::AnonymousTypedDict(inner) => {
-                        Some(inner.fields.iter().map(|(key, _)| key.clone()).collect())
+            let members = ty.as_unions();
+            let mut member_info: Vec<(Vec<Name>, bool, bool)> = Vec::new();
+            let mut all_typed_dict = !members.is_empty();
+            for member in members {
+                match member {
+                    Type::AnonymousTypedDict(inner) => member_info.push((
+                        inner.fields.iter().map(|(k, _)| k.clone()).collect(),
+                        false,
+                        false,
+                    )),
+                    Type::ClassType(cls)
+                        if self
+                            .get_metadata_for_class(cls.class_object())
+                            .is_typed_dict() =>
+                    {
+                        let keys = self
+                            .get_metadata_for_class(cls.class_object())
+                            .typed_dict_metadata()
+                            .map(|m| m.fields.keys().cloned().collect())
+                            .unwrap_or_default();
+                        let extra = self.typed_dict_extra_items(cls);
+                        let open = matches!(&extra, ExtraItems::Extra(e) if !e.ty.is_never());
+                        let closed = matches!(extra, ExtraItems::Closed);
+                        member_info.push((keys, open, closed));
                     }
-                    Type::ClassType(cls) => self
-                        .get_metadata_for_class(cls.class_object())
-                        .typed_dict_metadata()
-                        .filter(
-                            |m| !matches!(&m.extra_items, ExtraItems::Extra(e) if !e.ty.is_never()),
-                        )
-                        .map(|m| m.fields.keys().cloned().collect()),
-                    _ => None,
-                };
-                if let Some(keys) = closed_fields {
+                    _ => {
+                        all_typed_dict = false;
+                        break;
+                    }
+                }
+            }
+            let any_open_extra = member_info.iter().any(|(_, open, _)| *open);
+            let single_closed_class = all_typed_dict
+                && members.len() == 1
+                && member_info.first().is_some_and(|(_, _, closed)| *closed);
+            if all_typed_dict && !any_open_extra {
+                let mut seen_keys: SmallSet<Name> = SmallSet::new();
+                for (keys, _, _) in &member_info {
                     for key in keys {
-                        if declared(&key) {
+                        if !seen_keys.insert(key.clone()) || declared(&key) {
                             continue;
                         }
                         let html_like = key.starts_with(|c: char| c.is_ascii_alphabetic())
@@ -639,14 +704,41 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     }
                 }
             }
-            let mapping = !is_typed_dict && self.unwrap_mapping_for_unpacking(ty).is_some();
-            let ty = if mapping { opaque_ty } else { ty };
+            if single_closed_class {
+                if let Type::ClassType(cls) = ty {
+                    for key in member_info[0]
+                        .0
+                        .iter()
+                        .filter(|&k| declared(k) && !named_keys.contains(k))
+                    {
+                        if let Some(field) = self.typed_dict_field(cls, key) {
+                            kws.push(self.mapping_keyword(&mappings, key.clone(), field.ty, range));
+                            closed_keys.push((key.clone(), range));
+                        }
+                    }
+                    continue;
+                }
+            }
+            let typed_kw_ty = if !all_typed_dict {
+                if self.unwrap_mapping_for_unpacking(ty).is_none() {
+                    ty
+                } else {
+                    opaque_ty
+                }
+            } else if members.len() > 1 || any_open_extra {
+                // A union of TypedDicts or an open-extra TypedDict is passed as an
+                // opaque spread so open or union unpacking adds no type noise.
+                opaque_ty
+            } else {
+                ty
+            };
             kws.push(CallKeyword {
                 range,
                 arg: None,
-                value: CallValue::Plain(TypeOrExpr::Type(ty, range)),
+                value: CallValue::Plain(TypeOrExpr::Type(typed_kw_ty, range)),
             });
         }
+        let opaque = || opaque_keyword(opaque_ty, tag_range);
         // tdom lets a repeated attribute override or add to an earlier one, which one
         // call would reject as a repeated keyword. So the first occurrence of each name
         // goes in the main call, and each repeat is checked in a call of its own with
@@ -749,9 +841,9 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             }
         }
         // The schema function returns the ARIA states the element provides natively.
-        let native = check(&kws);
+        let native = check(&kws, &closed_keys);
         for keyword in repeats {
-            check(&[opaque(), keyword]);
+            check(&[opaque(), keyword], &[]);
         }
         for (bad, range) in bad_role_tokens {
             let nearest = best_suggestion(
