@@ -661,15 +661,33 @@ html(t'<div role="generic" aria-label="x">x</div>')  # E: Attribute `aria-label`
 );
 
 testcase!(
-    test_role_not_written_as_text_or_without_function_is_not_checked,
+    test_role_interpolated_literal_is_checked_as_a_role,
     env(),
     r#"
 from typing import Literal
 from tdom import html
 def f(role: Literal["checkbox"]):
-    html(t'<div role={role}>x</div>')
+    html(t'<div role={role}>x</div>')  # E: Missing argument `aria-checked` in role `checkbox`
+    html(t'<div role={role} aria-checked="true">x</div>')
     html(t'<div role="presentation" aria-label="x">x</div>')
     html(t'<div role="buton">x</div>')  # E: `buton` is not a valid `role` on `<div>`
+def g(role: str):
+    html(t'<div role={role}>x</div>')  # E: not assignable to parameter `role`
+def h(role: Literal["heading"]):
+    html(t'<button role={role}>x</button>')  # E: Role `heading` is not permitted on `<button>`
+def i(role: Literal["button", "checkbox"]):
+    html(t'<div role={role}>x</div>')
+"#,
+);
+
+testcase!(
+    test_role_interpolated_literal_checks_supported_states,
+    env(),
+    r#"
+from typing import Literal
+from tdom import html
+def f(role: Literal["checkbox"]):
+    html(t'<div role={role} aria-pressed="true">x</div>')  # E: Missing argument `aria-checked` in role `checkbox`  # E: Attribute `aria-pressed` is not supported by role `checkbox`
 "#,
 );
 

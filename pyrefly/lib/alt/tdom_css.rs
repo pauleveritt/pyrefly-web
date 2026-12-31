@@ -56,7 +56,7 @@ use tables::{CSS_WIDE_KEYWORDS, KINDS, Kind, UNITS};
 const MAX_LISTED_KEYWORDS: usize = 12;
 
 /// The two TypedDicts of the CSS schema.
-pub(crate) struct CssSchema<'a> {
+pub(super) struct CssSchema<'a> {
     properties: &'a ClassType,
     vocabulary: Option<&'a ClassType>,
     deprecated: Option<&'a ClassType>,
@@ -157,7 +157,7 @@ impl Vocabulary {
 impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// Check a `style` value whose CSS text or keys are known statically. Returns
     /// `false` for any other value, which the schema's `style` type checks.
-    pub(crate) fn check_style(
+    pub(super) fn check_style(
         &self,
         css: &CssSchema,
         value: &TdomValue,
@@ -293,7 +293,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     }
 
     /// The CSS schema: `CSSProperties`, and `CSSVocabulary` if the schema has one.
-    pub(crate) fn css_schema(&self) -> Option<CssSchema<'_>> {
+    pub(super) fn css_schema(&self) -> Option<CssSchema<'_>> {
         let unpacked = |name| {
             let schema = self
                 .try_get_from_export(self.bindings().tdom().intrinsics, Name::new_static(name))?;

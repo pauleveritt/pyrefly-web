@@ -95,10 +95,10 @@ page = html(t'<img src={src} />')
 
 ## ARIA roles
 
-A literal `role` (or the first role in a fallback role list) selects a second
-set of checks for its `aria-*` attributes. Pyrefly reports an invalid role, a
-required attribute that is absent, and an attribute that the role does not
-support.
+A literal `role` (or the first role in a fallback role list), or an
+interpolated role whose type is one literal role, selects a second set of
+checks for its `aria-*` attributes. Pyrefly reports an invalid role, a required
+attribute that is absent, and an attribute that the role does not support.
 
 ```python
 from tdom import html
@@ -123,7 +123,8 @@ Some elements supply ARIA attributes natively. For example, a checkbox
 - Unbalanced t-strings receive no element checks. In `markup` mode, t-strings
   with literal text before the first tag are also skipped.
 - Keys inside non-TypedDict spread mappings are not checked for unknown names.
-- An interpolated role receives a type check but no role-specific checks.
+- An interpolated role whose type is not a single literal receives only the
+  type check.
 - Pyrefly does not check label relationships, nesting, heading order, or
   duplicate ids. Compound CSS conditions on roles and native states are not
   evaluated; `type` conditions are.
