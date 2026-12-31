@@ -342,6 +342,14 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             }
             return;
         }
+        if self.component_has_varargs(&target) {
+            self.error(
+                errors,
+                range,
+                ErrorKind::BadArgumentType,
+                "Component callable cannot have required positional arguments".to_owned(),
+            );
+        }
         let mut params = SmallSet::new();
         self.collect_named_params(&target, &mut params);
         let names: Owner<Identifier> = Owner::new();
@@ -384,7 +392,8 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 range,
             ));
         }
-        self.call_infer_with_callee_range(
+        let class_target = matches!(&target, CallTarget::Class(..));
+        let outcome = self.call_infer_with_callee_range(
             target,
             &[],
             &kws,
@@ -397,6 +406,55 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             None,
             None,
         );
+        let bad_return = outcome.ty.as_unions().iter().any(|member| {
+            !(member.is_any()
+                || member.is_never()
+                || self.is_subset_eq(member, template_ty)
+                || matches!(self.as_call_target(member.clone()), CallTargetLookup::Ok(_)))
+        });
+        if bad_return && !class_target {
+            self.error(
+                errors,
+                range,
+                ErrorKind::BadReturn,
+                format!(
+                    "Component returns `{}`, but tdom requires a `Template` or callable",
+                    self.display(outcome.ty)
+                ),
+            );
+        }
+    }
+
+    /// Whether any callable `target` accepts `*args`, which tdom rejects for
+    /// components ("required positional arguments").
+    fn component_has_varargs(&self, target: &CallTarget) -> bool {
+        let has = |sig: &Callable| match &sig.params {
+            Params::List(list) | Params::Partial(list) => list
+                .items()
+                .iter()
+                .any(|param| matches!(param, Param::Varargs(..))),
+            _ => false,
+        };
+        match target {
+            CallTarget::Callable(TargetWithTParams(_, sig)) => has(sig),
+            CallTarget::Function(TargetWithTParams(_, func))
+            | CallTarget::BoundMethod(_, TargetWithTParams(_, func)) => has(&func.signature),
+            CallTarget::FunctionOverload(funcs, _)
+            | CallTarget::BoundMethodOverload(_, funcs, _) => funcs
+                .iter()
+                .any(|TargetWithTParams(_, f)| has(&f.signature)),
+            CallTarget::Class(cls, ..) => self
+                .constructor_to_callable(cls)
+                .toplevel_callable_signatures()
+                .any(|(sig, _)| has(sig)),
+            CallTarget::Union(targets) => targets
+                .iter()
+                .any(|target| self.component_has_varargs(target)),
+            CallTarget::Intersect(members) => members
+                .iter()
+                .any(|member| self.component_has_varargs(&member.target)),
+            CallTarget::TypedDict(_) | CallTarget::Any(_) | CallTarget::Never(_) => false,
+        }
     }
 
     /// A keyword passed in a `**` mapping of its own, which the call does not index as

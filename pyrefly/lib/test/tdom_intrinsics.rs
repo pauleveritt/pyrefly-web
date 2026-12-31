@@ -469,8 +469,9 @@ testcase!(
     test_balanced_t_string_is_markup,
     env(),
     r#"
+from string.templatelib import Template
 from tdom import html
-def Comp(children: object) -> str: ...
+def Comp(children: object) -> Template: ...
 def f(n: int):
     t'<div><a hreff="x">a</a><img src="a" alt="" /><br></div>'  # E: Unknown attribute `hreff`
     t'<{Comp}><a hreff="x">a</a></{Comp}>'  # E: Unknown attribute `hreff`
