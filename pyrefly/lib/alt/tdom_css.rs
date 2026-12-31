@@ -69,12 +69,32 @@ struct Vocabulary {
     /// Keywords valid only beside other tokens (`safe` in `safe center`), marked `+`
     /// in the schema. They are accepted but not offered as values to write.
     parts: Vec<Name>,
+    /// Token kinds that form a complete value alone.
     kinds: Vec<Kind>,
+    /// Token kinds accepted only beside other tokens (`+<length>`).
+    part_kinds: Vec<Kind>,
 }
 
 impl Vocabulary {
     fn has(&self, kind: Kind) -> bool {
-        self.kinds.contains(&kind)
+        self.kinds.contains(&kind) || self.part_kinds.contains(&kind)
+    }
+
+    fn accepts(&self, kind: Kind, lone: bool) -> bool {
+        if lone {
+            self.kinds.contains(&kind)
+        } else {
+            self.has(kind)
+        }
+    }
+
+    /// Kinds a message lists: complete kinds, or the parts when nothing is complete.
+    fn listed(&self) -> &[Kind] {
+        if self.kinds.is_empty() && !self.part_kinds.is_empty() {
+            &self.part_kinds
+        } else {
+            &self.kinds
+        }
     }
 
     /// The dimensions the property takes, in the order a unit is suggested.
@@ -87,14 +107,14 @@ impl Vocabulary {
 
     /// What the property takes, for messages: `a time`, `a length or a percentage`.
     fn takes(&self) -> String {
-        let kinds: Vec<&str> = self.kinds.iter().map(|k| k.describe().0).collect();
+        let kinds: Vec<&str> = self.listed().iter().map(|k| k.describe().0).collect();
         kinds.join(" or ")
     }
 
     /// The listed keywords and kinds, for messages: `` `auto`, `none`, or a length ``.
     fn listing(&self) -> String {
         // Parts are listed only when nothing else would be.
-        let shown = if self.keywords.is_empty() && self.kinds.is_empty() {
+        let shown = if self.keywords.is_empty() && self.listed().is_empty() {
             &self.parts
         } else {
             &self.keywords
@@ -110,7 +130,7 @@ impl Vocabulary {
         } else {
             ""
         };
-        match (single.is_empty(), self.kinds.is_empty()) {
+        match (single.is_empty(), self.listed().is_empty()) {
             (_, true) => format!("{}{more}", single.join(", ")),
             (true, false) => self.takes(),
             (false, false) => format!("{}{more}, or {}", single.join(", "), self.takes()),
@@ -423,6 +443,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             keywords: Vec::new(),
             parts: Vec::new(),
             kinds: Vec::new(),
+            part_kinds: Vec::new(),
         };
         for member in field.ty.as_unions() {
             let Type::Literal(lit) = member else {
@@ -435,7 +456,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 Some((_, kind)) => vocab.kinds.push(*kind),
                 None if CSS_WIDE_KEYWORDS.contains(&word.as_str()) => {}
                 None => match word.strip_prefix('+') {
-                    Some(part) => vocab.parts.push(Name::new(part)),
+                    Some(part) => match KINDS.iter().find(|(marker, _)| *marker == part) {
+                        Some((_, kind)) => vocab.part_kinds.push(*kind),
+                        None => vocab.parts.push(Name::new(part)),
+                    },
                     None => vocab.keywords.push(Name::new(word)),
                 },
             }
@@ -647,8 +671,14 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 return Some(format!("`{token}` has an unknown CSS unit `{unit}`.{hint}"));
             };
             let vocab = vocab?;
-            if vocab.has(*kind) {
+            if vocab.accepts(*kind, lone) {
                 return None;
+            }
+            if lone && vocab.has(*kind) {
+                return Some(format!(
+                    "`{token}` is not a complete value for CSS property `{prop}` on its own. Valid values include: {}",
+                    vocab.listing()
+                ));
             }
             let example = vocab.dimensions().next().map_or(String::new(), |k| {
                 format!(
@@ -668,7 +698,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             && token.bytes().any(|c| c.is_ascii_alphabetic());
         let vocab = vocab?;
         if !is_ident
-            || vocab.has(Kind::Ident)
+            || vocab.accepts(Kind::Ident, lone)
             || vocab
                 .keywords
                 .iter()

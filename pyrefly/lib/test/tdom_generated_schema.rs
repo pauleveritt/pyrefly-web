@@ -113,8 +113,21 @@ html(t'<div style="grid-column-gap: 4px"></div>')  # E: CSS property `grid-colum
 html(t'<div style="gap: 4px; column-gap: 4px"></div>')
 html(t'<div style="scrollbar-color: autoo"></div>')  # E: or two colors
 html(t'<div style="color: redd"></div>')  # E: or a color
+html(t'<div style="box-shadow: 10px"></div>')  # E: is not a complete value for CSS property `box-shadow`
+html(t'<div style="box-shadow: 0 2px 4px black"></div>')
+html(t'<div style="rotate: 45deg"></div>')
 html(t'<div style="text-autospace: ideograph-alpha"></div>')
 html(t'<div style="text-autospace: normal"></div>')
 html(t'<div style="text-autospace: ideograph-alphaa"></div>')  # E: is not a valid value for CSS property `text-autospace`
+"#,
+);
+
+testcase!(
+    test_real_schema_path_length_lone_length,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="path-length: 10px"></div>')
+html(t'<div style="path-length: none"></div>')
 "#,
 );
