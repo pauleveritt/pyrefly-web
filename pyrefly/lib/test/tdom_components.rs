@@ -1300,9 +1300,32 @@ from tdom import html
 def Star(*args: object) -> Template: ...
 def Pos(a: str, /) -> Template: ...
 def PosDef(a: str = "x", /) -> Template: ...
+class ClsArgs:
+    def __init__(self, *args: object) -> None: ...
+class CallArgs:
+    def __call__(self, *args: object) -> Template: ...
+call_args = CallArgs()
 html(t"<{Star} />")  # E: Component callable cannot have required positional arguments
+html(t"<{ClsArgs} />")  # E: Component callable cannot have required positional arguments
+html(t"<{call_args} />")  # E: Component callable cannot have required positional arguments
 html(t"<{Pos} a='x' />")  # E: Expected argument `a` to be positional
 html(t"<{PosDef} />")
+"#,
+);
+
+testcase!(
+    test_tdom_overloaded_component_varargs_rejected,
+    env(),
+    r#"
+from string.templatelib import Template
+from typing import overload
+from tdom import html
+@overload
+def Ov(name: str) -> Template: ...
+@overload
+def Ov(*args: object) -> Template: ...
+def Ov(name: str = "", *args: object) -> Template: ...
+html(t"<{Ov} name='x' />")  # E: Component callable cannot have required positional arguments
 "#,
 );
 
