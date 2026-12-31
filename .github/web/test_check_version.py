@@ -48,6 +48,12 @@ class VersionCheckTest(unittest.TestCase):
             "1.6.0.dev5+web.\u0661 has the label `web.\u0661`, not `web.N`",
         )
 
+    def test_trailing_newline_in_label(self) -> None:
+        self.assertEqual(
+            problem("1.7.0", "1.7.0+web.1\n"),
+            "1.7.0+web.1\n has the label `web.1\n`, not `web.N`",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

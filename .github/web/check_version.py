@@ -33,7 +33,7 @@ def problem(cargo: str, pyproject: str) -> str | None:
     base, plus, label = pyproject.partition("+")
     if not plus:
         return f"{pyproject} has no `+web.N` label"
-    if not LOCAL_LABEL.match(label):
+    if not LOCAL_LABEL.fullmatch(label):
         return f"{pyproject} has the label `{label}`, not `web.N`"
     try:
         same = to_pypi(cargo) == to_pypi(base)
