@@ -80,6 +80,66 @@ def attrs(spec: dict) -> dict:
     }
 
 
+ATTR_PRESENCE = re.compile(r"\[([a-zA-Z0-9-]+)\]")
+ATTR_VALUE = re.compile(r"\[([a-zA-Z0-9-]+)=(['\"])([^'\"]*)\2( i)?\]")
+IS_OPEN = ":is("
+
+
+def simple_predicates(selector: str) -> dict[str, list[str] | None] | None:
+    """Parse a selector that is only a conjunction of simple [attr] / [attr='v'] tokens
+    and :is() groups of [attr='v'] alternatives on the same attribute.
+
+    Returns ``{attr: values_or_None}`` (``None`` values mean attribute presence), or
+    ``None`` when the selector has structure this simple model does not cover.
+    """
+    preds: dict[str, list[str] | None] = {}
+    pos = 0
+    n = len(selector)
+    while pos < n:
+        while pos < n and selector[pos].isspace():
+            pos += 1
+        if pos >= n:
+            break
+        vals: list[str] | None
+        if selector.startswith(IS_OPEN, pos):
+            end = selector.find(")", pos)
+            if end == -1:
+                return None
+            inner = selector[pos + len(IS_OPEN) : end]
+            if "(" in inner or ")" in inner:
+                return None
+            parts = [p.strip() for p in inner.split(",")]
+            attr = None
+            collected = []
+            for part in parts:
+                m = ATTR_VALUE.fullmatch(part)
+                if not m:
+                    return None
+                if attr is not None and m.group(1) != attr:
+                    return None
+                attr = m.group(1)
+                collected.append(m.group(3).lower())
+            pos = end + 1
+            vals = collected
+        else:
+            m = ATTR_VALUE.match(selector, pos)
+            if m:
+                pos = m.end()
+                attr = m.group(1)
+                vals = [m.group(3).lower()]
+            else:
+                m = ATTR_PRESENCE.match(selector, pos)
+                if not m:
+                    return None
+                pos = m.end()
+                attr = m.group(1)
+                vals = None
+        if attr in preds:
+            return None
+        preds[attr] = vals
+    return preds if preds else None
+
+
 TYPE_CONDITION = re.compile(r"^\[type=(['\"])([a-zA-Z0-9-]+)\1 i\]$")
 LEADING_ATTR = re.compile(r"^\[([a-z0-9-]+)\]")
 TYPE_PREFIX = re.compile(r'^\[type=([\'"])([a-z0-9-]+)\1 i\]')
@@ -131,7 +191,8 @@ def main() -> None:
     elements = {}
     natives = {}
     native_by_type = {}
-    native_presence = {}
+    native_rules = {}
+    role_rules = {}
     permitted = {}
     for spec in sorted(source["specs"], key=lambda s: s["name"]):
         if ":" in spec["name"] or any(
@@ -151,9 +212,12 @@ def main() -> None:
         base_native = property_natives(aria.get("properties"))
         if isinstance(aria.get("implicitProperties"), dict):
             base_native |= set(aria["implicitProperties"])
-        conds = aria.get("conditions") if isinstance(aria.get("conditions"), dict) else {}
+        conds = (
+            aria.get("conditions") if isinstance(aria.get("conditions"), dict) else {}
+        )
         simple_conds = {}
-        other_role_conds = []
+        tag_native_rules = []
+        tag_role_rules = []
         for key, cond in conds.items():
             if not isinstance(cond, dict):
                 continue
@@ -162,21 +226,25 @@ def main() -> None:
                 t = m.group(2).lower()
                 simple_conds[t] = cond
                 continue
-            if "permittedRoles" in cond or "implicitRole" in cond:
-                other_role_conds.append(cond)
-            if "[type=" in key:
+            preds = simple_predicates(key)
+            is_role_cond = "permittedRoles" in cond or "implicitRole" in cond
+            if "[type=" in key and preds is None:
                 continue
-            # Non-type native conditions: an exact leading [attr] requirement must
-            # hold for the condition to apply; other selectors (such as ancestor
-            # selectors) can apply here, so treat their states conservatively.
             states = property_natives(cond.get("properties"))
-            if states:
-                lead = LEADING_ATTR.match(key)
-                if lead:
-                    attr = lead.group(1)
-                    native_presence.setdefault(spec["name"], {}).setdefault(attr, set()).update(states)
-                else:
-                    base_native |= states
+            if preds is not None and states:
+                tag_native_rules.append({"preds": preds, "out": sorted(states)})
+            elif states and preds is None and "[type=" not in key:
+                base_native |= states
+            if is_role_cond and preds is not None:
+                cand = resolve_allowed(
+                    cond.get("permittedRoles", perm), cond.get("implicitRole", imp)
+                )
+                if cand is None or cand:
+                    tag_role_rules.append({"preds": preds, "out": cand})
+        if tag_native_rules:
+            native_rules[spec["name"]] = tag_native_rules
+        if tag_role_rules:
+            role_rules[spec["name"]] = tag_role_rules
         if base_native:
             natives[spec["name"]] = sorted(base_native)
         if simple_conds:
@@ -187,7 +255,7 @@ def main() -> None:
         perm = aria.get("permittedRoles")
         imp = aria.get("implicitRole")
 
-        def allowed_for_type(t: str | None) -> list[str] | None:
+        def widen_type(t: str | None) -> list[str] | None:
             cond = simple_conds.get(t) if t is not None else None
             perm_c = cond.get("permittedRoles", perm) if cond else perm
             imp_c = cond.get("implicitRole", imp) if cond else imp
@@ -198,12 +266,12 @@ def main() -> None:
             for sel, cond_o in conds.items():
                 if TYPE_CONDITION.match(sel) or not isinstance(cond_o, dict):
                     continue
+                if simple_predicates(sel) is not None:
+                    continue
                 if "permittedRoles" not in cond_o and "implicitRole" not in cond_o:
                     continue
                 prefix = TYPE_PREFIX.match(sel)
-                if prefix and t is not None and prefix.group(2).lower() != t:
-                    continue
-                if prefix and t is None:
+                if prefix and (t is None or prefix.group(2).lower() != t):
                     continue
                 cand = resolve_allowed(
                     cond_o.get("permittedRoles", perm), cond_o.get("implicitRole", imp)
@@ -213,18 +281,19 @@ def main() -> None:
                 out |= set(cand)
             return sorted(out)
 
-        if isinstance(perm, list) or perm is False or simple_conds:
-            base_allowed = allowed_for_type("text" if simple_conds else None)
-            types_allowed = {t: allowed_for_type(t) for t in simple_conds}
+        type_names = set(simple_conds)
+        for sel in conds:
+            prefix = TYPE_PREFIX.match(sel)
+            if prefix:
+                type_names.add(prefix.group(2).lower())
+        if isinstance(perm, list) or perm is False or type_names:
+            base_allowed = widen_type("text" if type_names else None)
+            types_allowed = {t: widen_type(t) for t in sorted(type_names)}
             if base_allowed is not None or types_allowed:
                 permitted[spec["name"]] = {
                     "base": base_allowed,
                     "types": types_allowed,
                 }
-    native_presence_lists = {
-        tag: {attr: sorted(vals) for attr, vals in attrs.items()}
-        for tag, attrs in native_presence.items()
-    }
     data = {
         "source": f"{package['name']} {package['version']} (MIT)",
         "globals": attrs(groups["#HTMLGlobalAttrs"]),
@@ -232,7 +301,8 @@ def main() -> None:
         "elements": elements,
         "native": natives,
         "native_by_type": native_by_type,
-        "native_presence": native_presence_lists,
+        "native_rules": native_rules,
+        "role_rules": role_rules,
         "permitted": permitted,
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n")

@@ -2046,20 +2046,59 @@
    "week": []
   }
  },
- "native_presence": {
-  "button": {
-   "popovertarget": [
-    "aria-expanded"
-   ],
-   "commandfor": [
-    "aria-expanded"
-   ]
-  },
-  "select": {
-   "multiple": [
-    "aria-multiselectable"
-   ]
-  }
+ "native_rules": {
+  "button": [
+   {
+    "preds": {
+     "popovertarget": null
+    },
+    "out": [
+     "aria-expanded"
+    ]
+   },
+   {
+    "preds": {
+     "commandfor": null,
+     "command": [
+      "toggle-popover",
+      "show-popover",
+      "hide-popover"
+     ]
+    },
+    "out": [
+     "aria-expanded"
+    ]
+   }
+  ],
+  "input": [
+   {
+    "preds": {
+     "type": [
+      "checkbox"
+     ],
+     "aria-pressed": null
+    },
+    "out": [
+     "aria-checked"
+    ]
+   }
+  ]
+ },
+ "role_rules": {
+  "input": [
+   {
+    "preds": {
+     "type": [
+      "checkbox"
+     ],
+     "aria-pressed": null
+    },
+    "out": [
+     "button",
+     "checkbox"
+    ]
+   }
+  ]
  },
  "permitted": {
   "area": {
@@ -2371,7 +2410,6 @@
      "treeitem"
     ],
     "checkbox": [
-     "button",
      "checkbox",
      "menuitemcheckbox",
      "option",
@@ -2380,6 +2418,12 @@
     "color": [],
     "date": [],
     "datetime-local": [],
+    "email": [
+     "combobox",
+     "searchbox",
+     "spinbutton",
+     "textbox"
+    ],
     "file": [],
     "hidden": [],
     "image": [
@@ -2423,6 +2467,12 @@
      "tab",
      "treeitem"
     ],
+    "search": [
+     "combobox",
+     "searchbox",
+     "spinbutton",
+     "textbox"
+    ],
     "submit": [
      "button",
      "checkbox",
@@ -2440,7 +2490,19 @@
      "tab",
      "treeitem"
     ],
+    "tel": [
+     "combobox",
+     "searchbox",
+     "spinbutton",
+     "textbox"
+    ],
     "time": [],
+    "url": [
+     "combobox",
+     "searchbox",
+     "spinbutton",
+     "textbox"
+    ],
     "week": []
    }
   },

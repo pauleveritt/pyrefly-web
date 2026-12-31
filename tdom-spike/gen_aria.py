@@ -84,7 +84,11 @@ def role_functions(data: dict, roles: list[str]) -> list[str]:
             for p in props
             if not (inherit and p in globals_ and p not in spec["requiredProps"])
         ]
-        req_global = [p for p in spec["requiredProps"] if p in globals_ and not (p in spec["prohibitedProps"])]
+        req_global = [
+            p
+            for p in spec["requiredProps"]
+            if p in globals_ and not (p in spec["prohibitedProps"])
+        ]
         if inherit and not req_global:
             lines.append(typed_dict(stem + "Own", own))
             lines.append(

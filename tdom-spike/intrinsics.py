@@ -3618,19 +3618,41 @@ def ul(**attrs: Unpack[GlobalAttrs]) -> None: ...
 def var(**attrs: Unpack[GlobalAttrs]) -> None: ...
 def video(**attrs: Unpack[VideoAttrs]) -> None: ...
 def wbr(**attrs: Unpack[GlobalAttrs]) -> None: ...
-native_presence_button = TypedDict(
-    "native_presence_button",
+native_rule_button_0 = TypedDict(
+    "native_rule_button_0",
     {
-        "commandfor": Literal["aria-expanded"],
-        "popovertarget": Literal["aria-expanded"],
+        "__out__": Literal["aria-expanded"],
+        "popovertarget": Literal[True],
     },
     total=False,
 )
 
-native_presence_select = TypedDict(
-    "native_presence_select",
+native_rule_button_1 = TypedDict(
+    "native_rule_button_1",
     {
-        "multiple": Literal["aria-multiselectable"],
+        "__out__": Literal["aria-expanded"],
+        "command": Literal["toggle-popover", "show-popover", "hide-popover"],
+        "commandfor": Literal[True],
+    },
+    total=False,
+)
+
+native_rule_input_0 = TypedDict(
+    "native_rule_input_0",
+    {
+        "__out__": Literal["aria-checked"],
+        "aria-pressed": Literal[True],
+        "type": Literal["checkbox"],
+    },
+    total=False,
+)
+
+role_rule_input_0 = TypedDict(
+    "role_rule_input_0",
+    {
+        "__out__": Literal["button", "checkbox"],
+        "aria-pressed": Literal[True],
+        "type": Literal["checkbox"],
     },
     total=False,
 )
@@ -3720,9 +3742,11 @@ def permitted_roles_input(*, type: Literal["text"] = ...) -> Literal["combobox",
 @overload
 def permitted_roles_input(*, type: Literal["button", "reset", "submit"]) -> Literal["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]: ...
 @overload
-def permitted_roles_input(*, type: Literal["checkbox"]) -> Literal["button", "checkbox", "menuitemcheckbox", "option", "switch"]: ...
+def permitted_roles_input(*, type: Literal["checkbox"]) -> Literal["checkbox", "menuitemcheckbox", "option", "switch"]: ...
 @overload
 def permitted_roles_input(*, type: Literal["color", "date", "datetime-local", "file", "hidden", "month", "number", "password", "range", "time", "week"]) -> Never: ...
+@overload
+def permitted_roles_input(*, type: Literal["email", "search", "tel", "url"]) -> Literal["combobox", "searchbox", "spinbutton", "textbox"]: ...
 @overload
 def permitted_roles_input(*, type: Literal["image"]) -> Literal["button", "checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]: ...
 @overload

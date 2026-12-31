@@ -84,7 +84,9 @@ def str_literal(values: list[str]) -> str:
     return "Literal[" + ", ".join(json.dumps(v) for v in values) + "]"
 
 
-def overload_helper(name: str, base_values, by_type: dict, *, permitted: bool) -> list[str]:
+def overload_helper(
+    name: str, base_values, by_type: dict, *, permitted: bool
+) -> list[str]:
     """Overloads for a ``type``-keyed schema helper with a default text overload."""
 
     def ret(values):
@@ -98,7 +100,7 @@ def overload_helper(name: str, base_values, by_type: dict, *, permitted: bool) -
 
     text_values = by_type.get("text", base_values)
     lines = [
-        f"@overload\ndef {name}(*, type: Literal[\"text\"] = ...) -> {ret(text_values)}: ...\n"
+        f'@overload\ndef {name}(*, type: Literal["text"] = ...) -> {ret(text_values)}: ...\n'
     ]
     groups: dict[tuple[str, ...] | None, list[str]] = {}
     for t, values in sorted(by_type.items()):
@@ -157,20 +159,43 @@ def generate(data: dict) -> str:
             f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
         )
     out += functions
-    for tag, attrs_map in sorted(data.get("native_presence", {}).items()):
-        fields_ = [(attr, str_literal(vals)) for attr, vals in sorted(attrs_map.items())]
-        out.append(typed_dict(f"native_presence_{tag}", fields_))
+    for kind in ("native_rules", "role_rules"):
+        for tag, rules in sorted(data.get(kind, {}).items()):
+            prefix = "native_rule_" if kind == "native_rules" else "role_rule_"
+            for i, rule in enumerate(rules):
+                out_values = rule["out"]
+                if kind == "native_rules":
+                    out_ty = str_literal(out_values)
+                else:
+                    out_ty = (
+                        "None"
+                        if out_values is None
+                        else ("Never" if not out_values else str_literal(out_values))
+                    )
+                fields_ = [("__out__", out_ty)]
+                for attr, vals in sorted(rule["preds"].items()):
+                    ty = "Literal[True]" if vals is None else str_literal(vals)
+                    fields_.append((attr, ty))
+                out.append(typed_dict(f"{prefix}{tag}_{i}", fields_))
     for tag in sorted(data.get("native_by_type", {})):
         base_native = data["native"].get(tag)
-        out += overload_helper(f"native_{tag}", base_native, data["native_by_type"][tag], permitted=False)
+        out += overload_helper(
+            f"native_{tag}", base_native, data["native_by_type"][tag], permitted=False
+        )
     for tag in sorted(data.get("permitted", {})):
         spec = data["permitted"][tag]
         if spec["types"]:
-            out += overload_helper(f"permitted_roles_{tag}", spec["base"], spec["types"], permitted=True)
+            out += overload_helper(
+                f"permitted_roles_{tag}", spec["base"], spec["types"], permitted=True
+            )
         else:
             base = spec["base"]
-            ret = ("None" if base is None else ("Never" if not base else str_literal(base)))
-            out.append(f"def permitted_roles_{tag}(*, type: str = ...) -> {ret}: ...\n\n")
+            ret = (
+                "None" if base is None else ("Never" if not base else str_literal(base))
+            )
+            out.append(
+                f"def permitted_roles_{tag}(*, type: str = ...) -> {ret}: ...\n\n"
+            )
     out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)

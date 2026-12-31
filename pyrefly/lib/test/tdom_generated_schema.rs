@@ -46,3 +46,27 @@ html(t'<main><header role="generic">h</header></main>')
 html(t'<input type="checkbox" role="switch" />')
 "#,
 );
+
+testcase!(
+    test_real_schema_condition_predicates,
+    env(),
+    r#"
+from tdom import html
+html(t'<input type="email" role="heading" aria-level="2" />')  # E: Role `heading` is not permitted on `<input>`
+html(t'<input type="search" role="heading" aria-level="2" />')  # E: Role `heading` is not permitted on `<input>`
+html(t'<input type="tel" role="heading" aria-level="2" />')  # E: Role `heading` is not permitted on `<input>`
+html(t'<input type="url" role="heading" aria-level="2" />')  # E: Role `heading` is not permitted on `<input>`
+html(t'<input type="email" role="textbox" />')
+html(t'<input type="search" role="searchbox" />')
+html(t'<input type="tel" role="textbox" />')
+html(t'<input type="url" role="textbox" />')
+html(t'<input type={None} role="switch" />')  # E: Role `switch` is not permitted on `<input>`
+html(t'<input role="switch" />')  # E: Role `switch` is not permitted on `<input>`
+html(t'<button popovertarget={None} role="combobox" aria-controls="p">b</button>')  # E: Missing argument `aria-expanded` in role `combobox`
+html(t'<input type="checkbox" role="button" />')  # E: Role `button` is not permitted on `<input>`
+html(t'<input type="checkbox" aria-pressed="true" role="button" />')
+html(t'<button commandfor="x" role="combobox" aria-controls="p">b</button>')  # E: Missing argument `aria-expanded` in role `combobox`
+html(t'<button commandfor="x" command="other" role="combobox" aria-controls="p">b</button>')  # E: Missing argument `aria-expanded` in role `combobox`
+html(t'<button commandfor="x" command="toggle-popover" role="combobox" aria-controls="p">b</button>')
+"#,
+);

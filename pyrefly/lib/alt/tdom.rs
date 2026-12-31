@@ -46,6 +46,7 @@ use pyrefly_config::error_kind::ErrorKind;
 use pyrefly_types::callable::Callable;
 use pyrefly_types::callable::Param;
 use pyrefly_types::callable::Params;
+use pyrefly_types::class::Class;
 use pyrefly_types::class::ClassType;
 use pyrefly_types::function::FunctionKind;
 use pyrefly_types::literal::Lit;
@@ -878,6 +879,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 .find_map(|(name, value)| name.filter(|n| n.name == "type").map(|_| value));
             let type_arg: Option<Type> = match type_attr {
                 None => None,
+                Some(v) if is_definitely_omitted_value(v) => None,
                 Some(CallValue::Plain(TypeOrExpr::Type(ty, _))) if matches!(ty, Type::Literal(lit) if matches!(lit.value, Lit::Str(_))) => {
                     Some((*ty).clone())
                 }
@@ -889,36 +891,32 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 Some(t) => literal_string_names(t),
                 None => literal_string_names(&native),
             };
-            // Native states from simple `[attr]` conditions: a named attribute or
-            // a spread that could supply the attribute may satisfy the condition.
+            // Native states from attribute/value rules apply only when their
+            // predicates hold (or are unknown via a spread).
             let has_spread = attrs.iter().any(|(n, _)| n.is_none());
-            if let Some(Type::ClassDef(cls)) = self.try_get_from_export(
-                self.bindings().tdom().intrinsics,
-                Name::new(format!("native_presence_{tag}")),
-            ) && let Type::ClassType(typed_cls) = self.instantiate(cls)
-            {
-                for (key, _) in self
-                    .get_metadata_for_class(cls)
-                    .typed_dict_metadata()
-                    .into_iter()
-                    .flat_map(|m| m.fields.iter())
-                {
-                    let present_or_unknown =
-                        has_spread || attrs.iter().any(|(n, _)| n.is_some_and(|n| &n.name == key));
-                    if present_or_unknown
-                        && let Some(field) = self.typed_dict_field(&typed_cls, key)
-                    {
-                        for state in literal_string_names(&field.ty) {
-                            native_states.insert(state);
-                        }
-                    }
+            for out in self.eval_condition_rules("native_rule_", tag, attrs, has_spread) {
+                for state in literal_string_names(&out) {
+                    native_states.insert(state);
                 }
             }
             if let Some(ret) =
                 self.call_schema_helper("permitted_roles", tag, type_arg, tag_range, errors)
             {
-                let allowed = literal_string_names(&ret);
-                if ret.is_never() || (!allowed.is_empty() && !allowed.contains(&Name::new(role))) {
+                let base_never = ret.is_never();
+                let mut allowed = literal_string_names(&ret);
+                let mut rule_unrestricted = false;
+                for out in self.eval_condition_rules("role_rule_", tag, attrs, has_spread) {
+                    if out.is_none() {
+                        rule_unrestricted = true;
+                    }
+                    for name in literal_string_names(&out) {
+                        allowed.insert(name);
+                    }
+                }
+                let disallowed = !rule_unrestricted
+                    && ((base_never && allowed.is_empty())
+                        || (!allowed.is_empty() && !allowed.contains(&Name::new(role))));
+                if disallowed {
                     self.error(
                         errors,
                         role_range,
@@ -975,6 +973,88 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         } else {
             None
         }
+    }
+
+    /// Evaluate `prefix_<tag>_<i>` rule TypedDicts until the first missing index and
+    /// return the `__out__` field types of those whose predicates match or could match.
+    fn eval_condition_rules(
+        &self,
+        prefix: &str,
+        tag: &Name,
+        attrs: &[(Option<&TdomName>, CallValue)],
+        has_spread: bool,
+    ) -> Vec<Type> {
+        let mut out = Vec::new();
+        for i in 0.. {
+            let Some(export) = self.try_get_from_export(
+                self.bindings().tdom().intrinsics,
+                Name::new(format!("{prefix}{tag}_{i}")),
+            ) else {
+                break;
+            };
+            let Type::ClassDef(cls) = export else {
+                continue;
+            };
+            if let Type::ClassType(typed_cls) = self.instantiate(cls)
+                && let Some(value) = self.match_rule_typed_dict(&typed_cls, cls, attrs, has_spread)
+            {
+                out.push(value);
+            }
+        }
+        out
+    }
+
+    /// Check the predicate fields of a rule TypedDict (`Literal[True]` for presence,
+    /// string literals for attribute values; `__out__` holds the result). A missing
+    /// attribute is unknown when a spread is present, and a non-literal attribute
+    /// value satisfies a value predicate conservatively. Returns `__out__` type.
+    fn match_rule_typed_dict(
+        &self,
+        typed_cls: &ClassType,
+        cls: &Class,
+        attrs: &[(Option<&TdomName>, CallValue)],
+        has_spread: bool,
+    ) -> Option<Type> {
+        let metadata = self.get_metadata_for_class(cls).typed_dict_metadata()?;
+        for key in metadata.fields.keys() {
+            if key.as_str() == "__out__" {
+                continue;
+            }
+            let field = self.typed_dict_field(typed_cls, key)?;
+            let mut allowed_strs: Vec<&str> = Vec::new();
+            let mut presence_only = false;
+            for u in field.ty.as_unions() {
+                if let Type::Literal(lit) = u {
+                    match &lit.value {
+                        Lit::Str(s) => allowed_strs.push(s.as_str()),
+                        Lit::Bool(true) => presence_only = true,
+                        _ => {}
+                    }
+                }
+            }
+            let found = attrs
+                .iter()
+                .find_map(|(n, v)| n.filter(|n| &n.name == key).map(|_| *v));
+            let Some(value) = found else {
+                if has_spread {
+                    continue;
+                }
+                return None;
+            };
+            if is_definitely_omitted_value(&value) {
+                return None;
+            }
+            if !presence_only
+                && !allowed_strs.is_empty()
+                && let CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), _)) = value
+                && let Lit::Str(text) = &lit.value
+                && !allowed_strs.contains(&text.as_str())
+            {
+                return None;
+            }
+        }
+        self.typed_dict_field(typed_cls, &Name::new_static("__out__"))
+            .map(|f| f.ty)
     }
 
     /// Check the `aria-*` attributes of an element whose primary role is `role` (the
@@ -1296,6 +1376,17 @@ fn hole_value<'a>(
             TdomValue::Callback(&interp.expression)
         }
         _ => TdomValue::Str(interp.range),
+    }
+}
+
+/// Whether an attribute value omits the attribute at runtime as `None` (tdom's
+/// `Omit` for optional attributes), either as the literal `None` expression or a
+/// value typed `None`.
+fn is_definitely_omitted_value(value: &CallValue) -> bool {
+    match value {
+        CallValue::Plain(TypeOrExpr::Type(ty, _)) => ty.is_none(),
+        CallValue::Plain(TypeOrExpr::Expr(e)) => matches!(e, Expr::NoneLiteral(_)),
+        _ => false,
     }
 }
 
