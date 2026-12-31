@@ -430,3 +430,14 @@ def f(a: dict[str, str | int], b: dict[str, str | float]):
     html(t'<div style={b}></div>')
 "#,
 );
+
+testcase!(
+    test_css_fragment_kind_not_accepted_alone,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="box-shadow: 10px"></div>')  # E: is not a complete value for CSS property `box-shadow`
+html(t'<div style="box-shadow: 0 0 10px red"></div>')
+html(t'<div style="box-shadow: none"></div>')
+"#,
+);

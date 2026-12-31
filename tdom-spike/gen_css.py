@@ -1,6 +1,9 @@
 """Generate the CSS block of intrinsics.py from mdn-data.
 
-Usage: python gen_css.py [--check] [--patch <css-tree patch.json>] <mdn-data package dir> [intrinsics.py]
+Usage: python gen_css.py [--check] [--patch <css-tree patch.json>] [--css-tree <css-tree package dir>] <mdn-data package dir> [intrinsics.py]
+
+With --css-tree, css_complete.js asks css-tree's lexer which keywords, kinds,
+and lone numbers are complete values on their own, marking the rest with `+`.
 
 Pass --patch with css-tree's data/patch.json to supply types mdn-data lacks (such as <autospace>).
 
@@ -75,10 +78,14 @@ ARGV = sys.argv[1:]
 CHECK = "--check" in ARGV
 ARGS = []
 patch_path = None
+css_tree_dir = None
 _i = 0
 while _i < len(ARGV):
     if ARGV[_i] == "--patch" and _i + 1 < len(ARGV):
         patch_path = Path(ARGV[_i + 1])
+        _i += 2
+    elif ARGV[_i] == "--css-tree" and _i + 1 < len(ARGV):
+        css_tree_dir = ARGV[_i + 1]
         _i += 2
     elif ARGV[_i] == "--check":
         _i += 1
@@ -298,10 +305,16 @@ def literal(words) -> str:
     return "Literal[" + ", ".join(json.dumps(w) for w in words) + "]"
 
 
-def field_type(name: str, node) -> str:
+def field_type(name: str, node, oracle: dict | None = None) -> str:
     keywords = closed_keywords(node)
     if keywords is not None:
         return f"{literal(dict.fromkeys(keywords + EXTRA_KEYWORDS.get(name, [])))} | _CssWide | None"
+    if oracle and not oracle.get("failed"):
+        if oracle.get("number"):
+            return "str | float | None"
+        if oracle.get("integer"):
+            return "str | int | None"
+        return "str | None"
     found = lone(node)
     if "<number>" in found:
         return "str | float | None"
@@ -317,22 +330,62 @@ for _name, _data in sorted(properties.items()):
         if _slug in properties and _slug != _name and "syntax" in properties[_slug]:
             deprecated_props[_name] = _slug
 
-props, vocab = [], []
+# Candidate keywords and kind markers per property, for the css-tree completeness
+# oracle (css_complete.js) when --css-tree is given.
+parsed = {}
+candidates = {}
 for name, data in sorted(properties.items()):
     if "syntax" not in data:
         continue
     node = parse(data["syntax"])
+    parsed[name] = node
+    all_words = words(node) | set(EXTRA_KEYWORDS.get(name, []))
+    candidates[name] = {
+        "keywords": sorted(w for w in all_words if not w.startswith("<")),
+        "kinds": sorted(w for w in all_words if w.startswith("<")),
+    }
+
+oracles = {}
+if css_tree_dir:
+    import subprocess
+    import tempfile
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tmp:
+        json.dump(candidates, tmp)
+        cand_path = tmp.name
+    helper = Path(__file__).parent / "css_complete.js"
+    patch_arg = str(patch_path) if patch_path else "-"
+    result = subprocess.run(
+        ["node", str(helper), css_tree_dir, ARGS[0], patch_arg, cand_path],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    oracles = json.loads(result.stdout)
+    Path(cand_path).unlink(missing_ok=True)
+
+props, vocab = [], []
+for name, node in parsed.items():
+    oracle = oracles.get(name)
     # `display` combines outside and inside keywords (`inline flex`); the checker's
     # vocabulary rule handles it, so its Python type stays open.
     props.append(
-        f"    {json.dumps(name)}: {'str | None' if name == 'display' else field_type(name, node)},\n"
+        f"    {json.dumps(name)}: {'str | None' if name == 'display' else field_type(name, node, oracle)},\n"
     )
-    # A keyword valid only beside other tokens (`safe` in `safe center`) is marked
-    # `+safe`: the checker accepts it but does not list it as a value to write.
-    complete = lone(node) | set(EXTRA_KEYWORDS.get(name, []))
+    # Tokens that are not complete values on their own are marked `+`: fragments
+    # accepted beside other tokens but never as the whole value.
+    all_words = words(node) | set(EXTRA_KEYWORDS.get(name, []))
+    if oracle and not oracle.get("failed"):
+        complete_kw = set(oracle["keywords"]) | set(EXTRA_KEYWORDS.get(name, []))
+        complete_kinds = set(oracle["kinds"])
+    else:
+        complete_kw = lone(node) | set(EXTRA_KEYWORDS.get(name, []))
+        complete_kinds = {w for w in all_words if w.startswith("<")}
     vocab_words = sorted(
-        w if w.startswith("<") or w in complete else f"+{w}"
-        for w in words(node) | set(EXTRA_KEYWORDS.get(name, []))
+        (w if w in complete_kinds else f"+{w}")
+        if w.startswith("<")
+        else (w if w in complete_kw else f"+{w}")
+        for w in all_words
     )
     # A grammar of literal characters only (`0 | 1`) has no vocabulary to check.
     if vocab_words:

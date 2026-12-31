@@ -40,6 +40,7 @@ from typing import Literal, Required, TypedDict, Unpack, overload
 type _CssWide = Literal["inherit", "initial", "unset", "revert", "revert-layer"]
 CSSProperties = TypedDict("CSSProperties", {
     "align-items": str | None,
+    "box-shadow": str | None,
     "background-color": str | None,
     "color": str | None,
     "cursor": str | None,
@@ -62,6 +63,7 @@ CSSProperties = TypedDict("CSSProperties", {
 _Colors = Literal["black", "blue", "currentcolor", "red", "transparent", "white"]
 CSSVocabulary = TypedDict("CSSVocabulary", {
     "align-items": Literal["+safe", "+unsafe", "baseline", "center", "end", "flex-end", "flex-start", "normal", "start", "stretch"],
+    "box-shadow": Literal["+<color>", "+<length>", "+red", "none"],
     "background-color": _Colors,
     "color": _Colors,
     "cursor": Literal["auto", "default", "move", "pointer", "text"],
