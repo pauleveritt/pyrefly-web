@@ -623,12 +623,16 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     }
                     keywords
                 });
-                for bad in tokens
-                    .iter()
-                    .copied()
-                    .filter(|token| !keywords.contains(&Name::new(token)))
-                {
-                    bad_role_tokens.push((bad, value.range()));
+                // Only a schema with literal `role` names defines a closed set of
+                // roles; a free-form `role: str` field accepts any token.
+                if !keywords.is_empty() {
+                    for bad in tokens
+                        .iter()
+                        .copied()
+                        .filter(|token| !keywords.contains(&Name::new(token)))
+                    {
+                        bad_role_tokens.push((bad, value.range()));
+                    }
                 }
                 let ty = mappings.push(Lit::Str(tokens[0].to_owned().into()).to_implicit_type());
                 CallValue::Plain(TypeOrExpr::Type(ty, value.range()))
