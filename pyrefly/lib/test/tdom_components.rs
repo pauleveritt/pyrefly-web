@@ -431,6 +431,36 @@ tdom_svcs.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable 
 );
 
 testcase!(
+    test_tdom_imports_setting_triggers_on_a_dotted_module,
+    {
+        let mut env = env().with_tdom_imports(&["acme.tdom"]);
+        env.add("acme.tdom", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+import acme.tdom
+def Heading(*, name: str) -> Template: ...
+acme.tdom.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_triggers_on_a_dotted_submodule,
+    {
+        let mut env = env().with_tdom_imports(&["acme.tdom"]);
+        env.add("acme.tdom.helpers", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+import acme.tdom.helpers
+def Heading(*, name: str) -> Template: ...
+acme.tdom.helpers.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
     test_tdom_imports_setting_replaces_the_default,
     env().with_tdom_imports(&["tdom_svcs"]),
     r#"

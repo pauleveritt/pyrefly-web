@@ -131,10 +131,14 @@ impl Default for TdomSettings {
 impl TdomSettings {
     /// Whether importing `module` turns on tdom checking in the importing module.
     pub fn is_trigger(&self, module: ModuleName) -> bool {
-        let first = module.first_component();
-        self.imports
-            .iter()
-            .any(|import| import.as_str() == first.as_str())
+        let module = module.as_str();
+        self.imports.iter().any(|import| {
+            let import = import.as_str();
+            module == import
+                || module
+                    .strip_prefix(import)
+                    .is_some_and(|rest| rest.starts_with('.'))
+        })
     }
 }
 
