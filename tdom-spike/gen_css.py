@@ -4,9 +4,10 @@ Usage: python gen_css.py [--check] [--patch <css-tree patch.json>] <mdn-data pac
 
 Pass --patch with css-tree's data/patch.json to supply types mdn-data lacks (such as <autospace>).
 
-Two TypedDicts come out, both keyed by property name and generated from the value
+Three TypedDicts come out, each keyed by property name and generated from the value
 grammars in mdn-data's ``css/properties.json``, with ``<name>`` and ``<'property'>``
-references expanded through ``css/syntaxes.json``:
+references expanded through ``css/syntaxes.json`` (plus optional css-tree patch
+types):
 
 ``CSSProperties`` -- the Python values tdom renders correctly:
 
@@ -20,10 +21,14 @@ references expanded through ``css/syntaxes.json``:
 ``CSSVocabulary`` -- what the property's value text may contain, as a ``Literal`` of
 its keywords (lowercased) plus markers for the kinds of token it takes: ``<length>``,
 ``<percentage>``, ``<number>``, ``<integer>``, ``<time>``, ``<angle>``,
-``<frequency>``, ``<resolution>``, ``<flex>``, ``<string>``, and ``<ident>`` when it also takes
+``<frequency>``, ``<resolution>``, ``<flex>``, ``<string>``, ``<color>``,
+``<color-pair>`` for two-color grammars, and ``<ident>`` when it also takes
 identifiers no list can hold (``<custom-ident>``, font family names, anything this
 generator does not know). The checker uses it to name the right unit and to reject
 a misspelled keyword in a multi-token value.
+
+``CSSDeprecated`` maps a deprecated property to its replacement property name,
+such as ``grid-gap`` to ``gap``.
 
 Every ``CSSProperties`` field also accepts ``None``, which tdom omits. Obsolete
 properties such as ``grid-gap`` are kept: browsers still honor them.
