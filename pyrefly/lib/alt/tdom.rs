@@ -573,10 +573,43 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // an opaque spread, so that only the main call reports a missing attribute.
         let mut seen: SmallSet<&Name> = SmallSet::new();
         let mut repeats: Vec<CallKeyword> = Vec::new();
-        // Each literal role value (including a repeat) is normalized on its own;
-        // fallback tokens are checked against the role names of every overload.
+        // Each literal role value (including a repeat) is normalized on its own.
+        // Fallback tokens are checked only when every overload's `role` field
+        // is a closed set of literal roles; a free-form field accepts any token.
+        let role_fields: Vec<_> = if attrs.iter().any(|(name, value)| {
+            name.is_some_and(|n| n.name == "role") && role_fallback_tokens(value).is_some()
+        }) {
+            typed_dicts
+                .iter()
+                .filter_map(|td| self.typed_dict_field(td, &Name::new_static("role")))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let closed_roles = !role_fields.is_empty()
+            && role_fields.iter().all(|field| {
+                field
+                    .ty
+                    .as_unions()
+                    .iter()
+                    .all(|ty| matches!(ty, Type::Literal(_) | Type::None))
+            });
+        let mut role_keywords: Vec<Name> = Vec::new();
+        if closed_roles {
+            for field in &role_fields {
+                for ty in field.ty.as_unions() {
+                    if let Type::Literal(lit) = ty
+                        && let Lit::Str(role) = &lit.value
+                    {
+                        let role = Name::new(role.as_str());
+                        if !role_keywords.contains(&role) {
+                            role_keywords.push(role);
+                        }
+                    }
+                }
+            }
+        }
         let mut bad_role_tokens: Vec<(&str, TextRange)> = Vec::new();
-        let mut role_keywords: Option<Vec<Name>> = None;
         for (name, value) in attrs {
             let Some(name) = name else {
                 continue;
@@ -604,35 +637,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             let value = if name.name == "role"
                 && let Some(tokens) = role_fallback_tokens(value)
             {
-                let keywords = role_keywords.get_or_insert_with(|| {
-                    let mut keywords: Vec<Name> = Vec::new();
-                    for field in typed_dicts
-                        .iter()
-                        .filter_map(|td| self.typed_dict_field(td, &Name::new_static("role")))
-                    {
-                        for ty in field.ty.as_unions() {
-                            if let Type::Literal(lit) = ty
-                                && let Lit::Str(role) = &lit.value
-                            {
-                                let role = Name::new(role.as_str());
-                                if !keywords.contains(&role) {
-                                    keywords.push(role);
-                                }
-                            }
-                        }
-                    }
-                    keywords
-                });
-                // Only a schema with literal `role` names defines a closed set of
-                // roles; a free-form `role: str` field accepts any token.
-                if !keywords.is_empty() {
-                    for bad in tokens
-                        .iter()
-                        .copied()
-                        .filter(|token| !keywords.contains(&Name::new(token)))
-                    {
-                        bad_role_tokens.push((bad, value.range()));
-                    }
+                for bad in tokens.iter().copied().filter(|token| {
+                    !role_keywords.is_empty() && !role_keywords.contains(&Name::new(token))
+                }) {
+                    bad_role_tokens.push((bad, value.range()));
                 }
                 let ty = mappings.push(Lit::Str(tokens[0].to_owned().into()).to_implicit_type());
                 CallValue::Plain(TypeOrExpr::Type(ty, value.range()))
@@ -665,21 +673,19 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         for keyword in repeats {
             check(&[opaque(), keyword]);
         }
-        if let Some(keywords) = &role_keywords {
-            for (bad, range) in bad_role_tokens {
-                let nearest = best_suggestion(
-                    &Name::new(bad),
-                    keywords.iter().map(|k| Candidate::measured(k, 0)),
-                );
-                errors
-                    .error_builder(
-                        range,
-                        ErrorKind::BadArgumentType,
-                        format!("`{bad}` is not a valid `role` on `<{tag}>`"),
-                    )
-                    .with_detail_from(|| Some(format!("Did you mean `{}`?", nearest?)))
-                    .emit();
-            }
+        for (bad, range) in bad_role_tokens {
+            let nearest = best_suggestion(
+                &Name::new(bad),
+                role_keywords.iter().map(|k| Candidate::measured(k, 0)),
+            );
+            errors
+                .error_builder(
+                    range,
+                    ErrorKind::BadArgumentType,
+                    format!("`{bad}` is not a valid `role` on `<{tag}>`"),
+                )
+                .with_detail_from(|| Some(format!("Did you mean `{}`?", nearest?)))
+                .emit();
         }
         let primary_role = attrs.iter().find_map(|(name, value)| match (name, value) {
             (Some(name), value) if name.name == "role" => match value {

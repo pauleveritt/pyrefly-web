@@ -764,6 +764,34 @@ html(t'<div role="switch checkbox">x</div>')  # E: Missing argument `aria-checke
 );
 
 testcase!(
+    test_role_fallback_list_mixed_freeform_overloads,
+    {
+        let mut env = env();
+        env.add(
+            "tdom.intrinsics",
+            r#"
+from typing import Literal, Required, TypedDict, Unpack, overload
+_O1 = TypedDict("_O1", {"role": Literal["switch"]}, total=False)
+_O2 = TypedDict("_O2", {"role": str | None, "aria-checked": str | None}, total=False)
+@overload
+def div(**attrs: Unpack[_O1]) -> None: ...
+@overload
+def div(**attrs: Unpack[_O2]) -> None: ...
+def div(**attrs: object) -> None: ...
+_R = TypedDict("_R", {"aria-checked": Required[object]}, total=False)
+def role_switch(**attrs: Unpack[_R]) -> None: ...
+"#,
+        );
+        env
+    },
+    r#"
+from tdom import html
+html(t'<div role="switch checkbox" aria-checked="true">x</div>')
+html(t'<div role="switch checkbox">x</div>')  # E: Missing argument `aria-checked` in role `switch`
+"#,
+);
+
+testcase!(
     test_role_hyphenated_name_resolves,
     env(),
     r#"
