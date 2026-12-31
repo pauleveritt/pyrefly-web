@@ -1993,7 +1993,18 @@ fn parse_tag<'a>(
                     // a value. Their interpolations stay unconsumed.
                     ("class" | "style", value) if component => {
                         let value = match value {
-                            Some((_, range)) => TdomValue::Str(range),
+                            Some((run, range)) => {
+                                // A lone empty interpolation renders as `None`.
+                                let empty = matches!(
+                                    run,
+                                    [HtmlAtom::Hole(interp)] if expr_definitely_empty(&interp.expression)
+                                );
+                                if empty {
+                                    TdomValue::Type(Type::None, range)
+                                } else {
+                                    TdomValue::Str(range)
+                                }
+                            }
                             None => bare(),
                         };
                         let first = attrs.iter_mut().find_map(|attr| match attr {
@@ -2027,19 +2038,21 @@ fn parse_tag<'a>(
                             })
                             .collect();
                         // Text with interpolations, which stay unconsumed, joins into a
-                        // `str`. tdom also decodes character references such as `&amp;`,
-                        // so text with `&` is known only to be a `str`.
-                        if text.len() < run.len() || text.contains(&b'&') {
+                        // `str`.
+                        if text.len() < run.len() {
+                            TdomValue::Str(range)
+                        } else if component {
+                            // tdom decodes character references such as `&amp;` to `&`.
+                            let text = decode_html_entities(&decode(text));
+                            TdomValue::Type(Lit::Str(text.into()).to_implicit_type(), range)
+                        } else if text.contains(&b'&') {
+                            // Elements leave entity-bearing values as `str`.
                             TdomValue::Str(range)
                         } else {
                             // An element's schema spells enumerated values in lowercase,
                             // and HTML matches them ignoring ASCII case; a `str`
                             // attribute accepts the text either way.
-                            let text = if component {
-                                decode(text)
-                            } else {
-                                decode(text).to_ascii_lowercase()
-                            };
+                            let text = decode(text).to_ascii_lowercase();
                             TdomValue::Type(Lit::Str(text.into()).to_implicit_type(), range)
                         }
                     }
@@ -2055,6 +2068,65 @@ fn parse_tag<'a>(
 /// interpolations, so they are whole UTF-8.
 fn decode(bytes: Vec<u8>) -> String {
     String::from_utf8(bytes).expect("text runs end only at ASCII bytes or interpolations")
+}
+
+/// Whether a lone interpolation in a component's `class` or `style` is an empty
+/// value that tdom renders as `None` (empty string, list, tuple, dict, or None).
+fn expr_definitely_empty(expr: &Expr) -> bool {
+    match expr {
+        Expr::NoneLiteral(_) => true,
+        Expr::StringLiteral(lit) => lit.value.is_empty(),
+        Expr::List(list) => list.elts.is_empty(),
+        Expr::Tuple(tuple) => tuple.elts.is_empty(),
+        Expr::Dict(dict) => dict.items.is_empty(),
+        _ => false,
+    }
+}
+
+/// Decode HTML character references in component literal text (named common
+/// entities and numeric references). Unknown references are left as written,
+/// matching Python's HTML parser.
+fn decode_html_entities(text: &str) -> String {
+    if !text.contains('&') {
+        return text.to_owned();
+    }
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(i) = rest.find('&') {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 1..];
+        let Some(semi) = after.find(';') else {
+            out.push('&');
+            rest = after;
+            continue;
+        };
+        let name = &after[..semi];
+        let decoded = match name {
+            "amp" => Some('&'),
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "quot" => Some('"'),
+            "apos" => Some('\''),
+            "nbsp" => Some('\u{a0}'),
+            _ if name.starts_with("#x") || name.starts_with("#X") => {
+                u32::from_str_radix(&name[2..], 16)
+                    .ok()
+                    .and_then(char::from_u32)
+            }
+            _ if name.starts_with('#') => name[1..].parse::<u32>().ok().and_then(char::from_u32),
+            _ => None,
+        };
+        if let Some(ch) = decoded {
+            out.push(ch);
+        } else {
+            out.push('&');
+            out.push_str(name);
+            out.push(';');
+        }
+        rest = &after[semi + 1..];
+    }
+    out.push_str(rest);
+    out
 }
 
 #[cfg(test)]
