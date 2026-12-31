@@ -83,6 +83,7 @@ use crate::alt::callable::CallKeyword;
 use crate::alt::callable::CallValue;
 use crate::alt::callable::CallWithTypes;
 use crate::alt::expr::TypeOrExpr;
+use crate::alt::html_entities;
 use crate::error::collector::ErrorCollector;
 use crate::error::error::Error;
 
@@ -1993,7 +1994,18 @@ fn parse_tag<'a>(
                     // a value. Their interpolations stay unconsumed.
                     ("class" | "style", value) if component => {
                         let value = match value {
-                            Some((_, range)) => TdomValue::Str(range),
+                            Some((run, range)) => {
+                                // A lone empty interpolation renders as `None`.
+                                let empty = matches!(
+                                    run,
+                                    [HtmlAtom::Hole(interp)] if expr_definitely_empty(&interp.expression)
+                                );
+                                if empty {
+                                    TdomValue::Type(Type::None, range)
+                                } else {
+                                    TdomValue::Str(range)
+                                }
+                            }
                             None => bare(),
                         };
                         let first = attrs.iter_mut().find_map(|attr| match attr {
@@ -2027,19 +2039,21 @@ fn parse_tag<'a>(
                             })
                             .collect();
                         // Text with interpolations, which stay unconsumed, joins into a
-                        // `str`. tdom also decodes character references such as `&amp;`,
-                        // so text with `&` is known only to be a `str`.
-                        if text.len() < run.len() || text.contains(&b'&') {
+                        // `str`.
+                        if text.len() < run.len() {
+                            TdomValue::Str(range)
+                        } else if component {
+                            // tdom decodes character references such as `&amp;` to `&`.
+                            let text = decode_html_entities(&decode(text));
+                            TdomValue::Type(Lit::Str(text.into()).to_implicit_type(), range)
+                        } else if text.contains(&b'&') {
+                            // Elements leave entity-bearing values as `str`.
                             TdomValue::Str(range)
                         } else {
                             // An element's schema spells enumerated values in lowercase,
                             // and HTML matches them ignoring ASCII case; a `str`
                             // attribute accepts the text either way.
-                            let text = if component {
-                                decode(text)
-                            } else {
-                                decode(text).to_ascii_lowercase()
-                            };
+                            let text = decode(text).to_ascii_lowercase();
                             TdomValue::Type(Lit::Str(text.into()).to_implicit_type(), range)
                         }
                     }
@@ -2055,6 +2069,116 @@ fn parse_tag<'a>(
 /// interpolations, so they are whole UTF-8.
 fn decode(bytes: Vec<u8>) -> String {
     String::from_utf8(bytes).expect("text runs end only at ASCII bytes or interpolations")
+}
+
+/// Whether a lone interpolation in a component's `class` or `style` is an empty
+/// value that tdom renders as `None` (empty string, list, tuple, dict, or None).
+fn expr_definitely_empty(expr: &Expr) -> bool {
+    match expr {
+        Expr::NoneLiteral(_) => true,
+        Expr::StringLiteral(lit) => lit.value.is_empty(),
+        Expr::List(list) => list.elts.is_empty(),
+        Expr::Tuple(tuple) => tuple.elts.is_empty(),
+        Expr::Dict(dict) => dict.items.is_empty(),
+        _ => false,
+    }
+}
+
+/// Decode HTML character references in component literal text (named common
+/// entities and numeric references). Unknown references are left as written,
+/// matching Python's HTML parser.
+fn decode_html_entities(text: &str) -> String {
+    // Match Python's HTMLParser attribute decoding (attr_charref): numeric refs
+    // (no semicolon required), exact HTML5 named refs with or without `;`, and
+    // no decoding when a named ref is followed by `=`.
+    if !text.contains('&') {
+        return text.to_owned();
+    }
+    let bytes = text.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] != b'&' {
+            let ch = text[i..].chars().next().expect("index at char boundary");
+            out.push(ch);
+            i += ch.len_utf8();
+            continue;
+        }
+        let j = i + 1;
+        if j < bytes.len() && bytes[j] == b'#' {
+            let mut k = j + 1;
+            let hex = bytes.get(k).is_some_and(|b| *b == b'x' || *b == b'X');
+            if hex {
+                k += 1;
+            }
+            let start = k;
+            while k < bytes.len()
+                && (if hex {
+                    bytes[k].is_ascii_hexdigit()
+                } else {
+                    bytes[k].is_ascii_digit()
+                })
+            {
+                k += 1;
+            }
+            if k > start {
+                let digit_end = k;
+                if matches!(bytes.get(k), Some(b';') | Some(b'=')) {
+                    k += 1;
+                }
+                let digits = &text[start..digit_end];
+                let num = if hex {
+                    u32::from_str_radix(digits, 16).ok()
+                } else {
+                    digits.parse::<u32>().ok()
+                };
+                if let Some(num) = num {
+                    if let Some(repl) = html_entities::invalid_charref(num) {
+                        out.push_str(repl);
+                    } else if (0xD800..=0xDFFF).contains(&num) || num > 0x10FFFF {
+                        out.push('\u{FFFD}');
+                    } else if html_entities::is_invalid_codepoint(num) {
+                        // Replaced with nothing.
+                    } else if let Some(ch) = char::from_u32(num) {
+                        out.push(ch);
+                    } else {
+                        out.push('\u{FFFD}');
+                    }
+                    i = k;
+                    continue;
+                }
+            }
+            out.push('&');
+            i += 1;
+            continue;
+        }
+        if j < bytes.len() && bytes[j].is_ascii_alphabetic() {
+            let mut k = j + 1;
+            while k < bytes.len() && bytes[k].is_ascii_alphanumeric() {
+                k += 1;
+            }
+            let mut end = k;
+            let mut followed_by_eq = false;
+            if bytes.get(end) == Some(&b';') {
+                end += 1;
+            } else if bytes.get(end) == Some(&b'=') {
+                end += 1;
+                followed_by_eq = true;
+            }
+            let key = &text[i + 1..end];
+            if !followed_by_eq && let Some(decoded) = html_entities::lookup(key) {
+                out.push_str(decoded);
+                i = end;
+                continue;
+            }
+            out.push_str(&text[i..end]);
+            i = end;
+            continue;
+        }
+        out.push('&');
+        i += 1;
+    }
+    out
 }
 
 #[cfg(test)]

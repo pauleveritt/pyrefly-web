@@ -16,6 +16,7 @@ mod debugging;
 pub(crate) mod expr;
 mod function;
 mod functools;
+mod html_entities;
 mod int_list_literal;
 mod jaxtyping;
 mod map_int_tuples;

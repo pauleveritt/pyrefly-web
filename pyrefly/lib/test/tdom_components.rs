@@ -714,9 +714,8 @@ html(t"<{K} class='a' class={['b']} />")
 "#,
 );
 
-// Pyrefly does not decode character references, so a value containing one is a `str`.
+// tdom decodes character references such as `&amp;` to `&`.
 testcase!(
-    bug = "tdom decodes `&amp;` to `&`, so this value matches the `Literal`",
     test_tdom_char_ref_value_into_literal,
     env(),
     r#"
@@ -724,7 +723,19 @@ from string.templatelib import Template
 from typing import Literal
 from tdom import html
 def K(*, kind: Literal["a & b"]) -> Template: ...
-html(t"<{K} kind='a &amp; b' />")  # E: Argument `str` is not assignable to parameter `kind`
+def C(*, kind: Literal["©"]) -> Template: ...
+def B(*, kind: Literal["Foo & Bar © 2025"]) -> Template: ...
+def T(*, kind: Literal["AT&T & more"]) -> Template: ...
+def N(*, kind: Literal["\u00a0 ' € \ufffd"]) -> Template: ...
+def L(*, kind: Literal["&ampfoo;"]) -> Template: ...
+html(t"<{K} kind='a &amp; b' />")
+html(t"<{C} kind='&copy;' />")
+html(t"<{B} kind='Foo & Bar &copy; 2025' />")
+html(t"<{T} kind='AT&T &amp; more' />")
+html(t"<{N} kind='&nbsp &#39 &#128; &#0;' />")
+html(t"<{L} kind='&ampfoo;' />")
+html(t"<{C} kind='&copy' />")
+html(t"<{K} kind='a &#65; b' />")  # E: Argument `Literal['a A b']` is not assignable to parameter `kind`
 "#,
 );
 
@@ -1150,10 +1161,9 @@ html(t"<{N} n={name=} />")  # E: Argument `str` is not assignable to parameter `
 "#,
 );
 
-// tdom decodes character references such as `&amp;`, so the exact text is unknown
-// and the value is typed `str`.
+// tdom decodes character references such as `&amp;` in component attribute text.
 testcase!(
-    test_tdom_char_ref_value_is_str,
+    test_tdom_char_ref_value_decoded,
     env(),
     r#"
 from string.templatelib import Template
@@ -1161,7 +1171,23 @@ from tdom import html
 def K(*, kind: str) -> Template: ...
 def I(*, n: int) -> Template: ...
 html(t"<{K} kind='a &amp; b' />")
-html(t"<{I} n='a &amp; b' />")  # E: Argument `str` is not assignable to parameter `n`
+html(t"<{I} n='&#49;' />")  # E: Argument `Literal['1']` is not assignable to parameter `n`
+"#,
+);
+
+testcase!(
+    test_tdom_empty_interpolated_class_style_is_none,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def S(*, style: str) -> Template: ...
+def C(*, style: str | None = None, class_: str | None = None, **kw: object) -> Template: ...
+html(t"<{S} style={''} />")  # E: Argument `None` is not assignable to parameter `style`
+html(t"<{S} style={None} />")  # E: Argument `None` is not assignable to parameter `style`
+html(t"<{C} style={''} class_={''} />")
+extra = "top: 1px"
+html(t"<{S} style={extra} />")
 "#,
 );
 

@@ -35,7 +35,7 @@ Section numbers below refer to the capture named in the source column.
 
 | Area | State in this tree | Record | Docs |
 | --- | --- | --- | --- |
-| tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 85 tests, two of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
+| tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 88 tests, one of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
 | HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
 | CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 42 CSS tests and generated-schema tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
@@ -136,7 +136,6 @@ The checker is in this tree. Its remaining work is the gaps below.
 | T2 | Arguments a tdom extension adds at runtime, such as a component processor's `provided_attrs`, produce false missing-argument errors. Documented, not solved. | Components capture §6; [tdom.mdx](website/docs/tdom.mdx) |
 | T3 | An overloaded component passes `children` if any overload declares it, while tdom decides from the implementation's signature. A `bug`-marked test pins this. | Components capture §6 |
 | T4 | Report what tdom rejects but Pyrefly accepts: a component with `*args` or a positional-only parameter without a default, a component's return type, mismatched closing tags, and content dropped by a component without `children`. | Components capture §6 |
-| T5 | Fix the wrong types: an empty interpolated `class` or `style` passes `None` at runtime but is typed `str`, and character references such as `&amp;` are not decoded, so a value cannot match a `Literal`. A `bug`-marked test covers the second. | Components capture §6 |
 | T6 | For an overloaded component, `children` shows in "no matching overload" errors as `**dict[str, Template]` rather than by name. | Components capture §6 |
 | T7 | Three crate-private helpers were made visible within the crate. An upstream maintainer may object. | Components capture §6 |
 | T8 | Prove that each interpolation is inferred exactly once. Expressions are tracked by source range and duplicate errors are merged, so no direct test proves it. | Components capture §6 |
