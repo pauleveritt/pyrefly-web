@@ -64,16 +64,16 @@ generators, configurable activation (`tdom-intrinsics`, `tdom-imports` and
 
 | # | Work | Source |
 | --- | --- | --- |
-| H9 | The data is ARIA 1.2 (aria-query). ARIA 1.3 changes rules, such as `heading` no longer requiring `aria-level`. | `INTRINSICS.md` gap 6 |
-| H10 | Token lists such as `aria-relevant`, `rel` and `sandbox` are plain `str`. | `INTRINSICS.md` gap 7 |
-| H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 10; Intrinsics capture §7 |
+| H9 | The data is ARIA 1.2 (aria-query). ARIA 1.3 changes rules, such as `heading` no longer requiring `aria-level`. | `INTRINSICS.md` gap 3 |
+| H10 | Token lists such as `aria-relevant`, `rel` and `sandbox` are plain `str`. | `INTRINSICS.md` gap 4 |
+| H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 5; Intrinsics capture §7 |
 | H15 | Audit the seed: an attribute-by-attribute diff of markuplint against html-validate. | Intrinsics capture §7 |
 
 ### Editor support
 
 | # | Work | Source |
 | --- | --- | --- |
-| H17 | Map a cursor in literal t-string text to the synthetic keyword, for hover, go-to-definition, completion and rename. Completion was called probably the most visible feature for users. Shared with components. | `INTRINSICS.md` gap 2; Intrinsics capture §7 |
+| H17 | Map a cursor in literal t-string text to the synthetic keyword, for hover, go-to-definition, completion and rename. Completion was called probably the most visible feature for users. Shared with components. | `INTRINSICS.md` gap 1; Intrinsics capture §7 |
 
 ### Not planned
 
