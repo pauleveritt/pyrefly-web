@@ -35,7 +35,7 @@ Section numbers below refer to the capture named in the source column.
 
 | Area | State in this tree | Record | Docs |
 | --- | --- | --- | --- |
-| tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 90 tests, one of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
+| tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 91 tests, one of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
 | HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
 | CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 42 CSS tests and generated-schema tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
