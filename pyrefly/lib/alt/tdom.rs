@@ -41,8 +41,8 @@
 //! `Literal` of the states the element provides natively, which count as written.
 
 use dupe::Dupe;
+use pyrefly_config::base::TdomCheck;
 use pyrefly_config::error_kind::ErrorKind;
-use pyrefly_python::module_name::ModuleName;
 use pyrefly_types::callable::Callable;
 use pyrefly_types::callable::Param;
 use pyrefly_types::callable::Params;
@@ -146,9 +146,6 @@ impl Ranged for TdomValue<'_> {
     }
 }
 
-/// The module whose functions declare the attributes of plain elements, one per tag.
-const INTRINSICS_MODULE: &str = "tdom.intrinsics";
-
 /// An attribute that takes more keywords than this, such as `role`, is reported for
 /// bad text without listing them all.
 const MAX_LISTED_KEYWORDS: usize = 8;
@@ -163,11 +160,18 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         errors: &ErrorCollector,
     ) -> SmallSet<TextRange> {
         // Before Python 3.14 there is no `Template`, and a t-string is an error.
-        let (true, Some(template)) = (self.bindings().imports_tdom(), self.stdlib.template())
-        else {
+        let Some(template) = self.stdlib.template() else {
             return SmallSet::new();
         };
+        let tdom = self.bindings().tdom();
+        if tdom.check == TdomCheck::Imports && !self.bindings().imports_tdom() {
+            return SmallSet::new();
+        }
         let (tags, consumed, balanced) = parse_tags(x);
+        // In `markup` mode a t-string that is not balanced markup is not checked.
+        if tdom.check == TdomCheck::Markup && (tags.is_empty() || !balanced) {
+            return SmallSet::new();
+        }
         let template_ty = self.heap.mk_class_type(template.clone());
         let str_ty = self.heap.mk_class_type(self.stdlib.str().clone());
         let opaque_ty = self.heap.mk_class_type(
@@ -415,8 +419,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         } else {
             tag.clone()
         };
-        let Some(schema) =
-            self.try_get_from_export(ModuleName::from_str(INTRINSICS_MODULE), export)
+        let Some(schema) = self.try_get_from_export(self.bindings().tdom().intrinsics, export)
         else {
             return false;
         };
@@ -645,8 +648,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             return;
         };
         let export = Name::new(format!("role_{}", role.replace('-', "_")));
-        let Some(schema) =
-            self.try_get_from_export(ModuleName::from_str(INTRINSICS_MODULE), export)
+        let Some(schema) = self.try_get_from_export(self.bindings().tdom().intrinsics, export)
         else {
             return;
         };

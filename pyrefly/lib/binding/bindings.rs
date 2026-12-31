@@ -20,6 +20,7 @@ use std::sync::OnceLock;
 use dupe::Dupe;
 use fxhash::FxHashMap;
 use pyrefly_config::base::InferReturnTypes;
+use pyrefly_config::base::TdomSettings;
 use pyrefly_config::error_kind::ErrorKind;
 use pyrefly_graph::index::Idx;
 use pyrefly_graph::index::Index;
@@ -614,6 +615,8 @@ pub(crate) struct Bindings {
     pytest_info: Option<PytestBindingInfo>,
     /// See `Bindings::imports_tdom`.
     imports_tdom: bool,
+    /// The tdom settings the module was bound with; the solver reads them for elements.
+    tdom: TdomSettings,
     /// Literal setter names and their receiver ranges, retained only for IDE operations.
     setattr_name_literals: Vec<(Identifier, TextRange)>,
     /// See `Bindings::linked_definitions`.
@@ -748,8 +751,10 @@ pub(crate) struct BindingsBuilder<'a> {
     unused_variables: Vec<UnusedVariable>,
     django_relation_classes: Vec<DjangoRelationClass>,
     pytest_info: Option<crate::binding::pytest::PytestBindingInfo>,
-    /// Set when the binder visits an import of `tdom` or one of its submodules.
+    /// Set when the binder visits an import of a module that triggers tdom checking.
     pub(crate) imports_tdom: bool,
+    /// The tdom settings from the module's config.
+    pub(crate) tdom: TdomSettings,
     /// Names that a function or class body declares `global`.
     global_declarations: SmallSet<Name>,
     /// See `Bindings::environment_definitions`.
@@ -1004,10 +1009,16 @@ impl Bindings {
         self.pytest_info.as_ref()
     }
 
-    /// Whether any import statement in this module, at any nesting level, imports `tdom` or one
-    /// of its submodules. tdom component checking runs only in such modules.
+    /// Whether any import statement in this module, at any nesting level, imports a module
+    /// that triggers tdom checking. In the default `imports` mode, tdom checking runs only
+    /// in such modules.
     pub(crate) fn imports_tdom(&self) -> bool {
         self.imports_tdom
+    }
+
+    /// The tdom settings the module was bound with.
+    pub(crate) fn tdom(&self) -> &TdomSettings {
+        &self.tdom
     }
 
     /// Returns the yield and yield-from indices for a lambda at the given range,
@@ -1452,6 +1463,7 @@ impl Bindings {
         treat_all_caps_as_final: bool,
         infer_param_types_from_docstring: bool,
         use_shape_comments_and_stubs: bool,
+        tdom: TdomSettings,
     ) -> Self {
         let dunder_all_entries = exports
             .dunder_all_names()
@@ -1508,6 +1520,7 @@ impl Bindings {
             django_relation_classes: Vec::new(),
             pytest_info,
             imports_tdom: false,
+            tdom,
             global_declarations: SmallSet::new(),
             environment_definitions: SmallMap::new(),
             environment_names: SmallSet::new(),
@@ -1719,6 +1732,7 @@ impl Bindings {
             unused_variables: builder.unused_variables,
             pytest_info: builder.pytest_info,
             imports_tdom: builder.imports_tdom,
+            tdom: builder.tdom,
             setattr_name_literals: builder.setattr_name_literals.unwrap_or_default(),
             linked_definitions: builder.linked_definitions.unwrap_or_default(),
             lambda_yield_keys: builder.lambda_yield_keys,

@@ -19,6 +19,7 @@ use pyrefly_build::handle::Handle;
 use pyrefly_config::base::ClassDecoratorBehavior;
 use pyrefly_config::base::InferReturnTypes;
 use pyrefly_config::base::RecursionLimitConfig;
+use pyrefly_config::base::TdomSettings;
 use pyrefly_python::ignore::PhysicalLines;
 use pyrefly_python::module_key::ModuleKey;
 use pyrefly_python::sys_info::SysInfo;
@@ -79,6 +80,7 @@ pub(crate) struct Context<'a, Lookup> {
     pub(crate) legacy_generator_send_type: bool,
     pub(crate) treat_all_caps_as_final: bool,
     pub(crate) infer_param_types_from_docstring: bool,
+    pub(crate) tdom: TdomSettings,
     pub(crate) reveal_type_qualified_names: bool,
     pub(crate) recursion_limit_config: Option<RecursionLimitConfig>,
     /// Pysa context for building PysaSolutions during the Solutions step.
@@ -741,6 +743,7 @@ impl Step {
             ctx.treat_all_caps_as_final,
             ctx.infer_param_types_from_docstring,
             ctx.use_shape_comments_and_stubs,
+            ctx.tdom.clone(),
         );
         Arc::new(Answers::new(
             bindings,

@@ -11,6 +11,7 @@
 //! `t'<a href={x}>'` is checked as the call `tdom.intrinsics.a(href=x)`, whose
 //! `**attrs: Unpack[AAttrs]` declares the attributes `<a>` accepts.
 
+use pyrefly_config::base::TdomCheck;
 use pyrefly_python::sys_info::PythonVersion;
 
 use crate::test::util::TestEnv;
@@ -747,5 +748,40 @@ testcase!(
     r#"
 from tdom import html
 html(t'<a rel="nope" rel="author">x\ty</a>')  # E: not assignable to parameter `rel`
+"#,
+);
+
+/// `env()` with a schema at another module name and `tdom-intrinsics` naming it.
+/// The alternate schema gives `href` the type `int | None`.
+fn env_alt_intrinsics() -> TestEnv {
+    let mut env = env().with_tdom_intrinsics("tdom_svcs.intrinsics");
+    env.add(
+        "tdom_svcs.intrinsics",
+        r#"
+from typing import TypedDict, Unpack
+_A = TypedDict("_A", {"href": int | None}, total=False)
+def a(**attrs: Unpack[_A]) -> None: ...
+"#,
+    );
+    env
+}
+
+testcase!(
+    test_tdom_intrinsics_setting_names_the_schema_module,
+    env_alt_intrinsics(),
+    r#"
+from tdom import html
+html(t'<a href="x">x</a>')  # E: not assignable to parameter `href`
+html(t'<a hreff="x">x</a>')  # E: Unknown attribute `hreff`
+"#,
+);
+
+testcase!(
+    test_tdom_check_markup_mode_checks_elements_without_an_import,
+    env().with_tdom_check(TdomCheck::Markup),
+    r#"
+t'<a hreff="x">a</a>'  # E: Unknown attribute `hreff`
+t'<a hreff="x">a'
+t'plain text, no tags'
 "#,
 );

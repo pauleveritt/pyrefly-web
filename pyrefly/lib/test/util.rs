@@ -23,6 +23,7 @@ use pyrefly_build::source_db::buck_check::BuckCheckSourceDatabase;
 use pyrefly_build::source_db::map_db::MapDatabase;
 use pyrefly_config::base::ClassDecoratorBehavior;
 use pyrefly_config::base::InferReturnTypes;
+use pyrefly_config::base::TdomCheck;
 use pyrefly_config::base::UntypedDefBehavior;
 use pyrefly_config::config::ConfigFile;
 use pyrefly_config::error::ErrorDisplayConfig;
@@ -315,6 +316,9 @@ pub(crate) struct TestEnv {
     treat_all_caps_as_final: bool,
     infer_param_types_from_docstring: bool,
     use_shape_comments_and_stubs: bool,
+    tdom_intrinsics: Option<ModuleName>,
+    tdom_imports: Option<Vec<ModuleName>>,
+    tdom_check: Option<TdomCheck>,
     reveal_type_qualified_names: bool,
     type_ignore_unknown_tag_behavior: TypeIgnoreUnknownTagBehavior,
     no_any_return_error: bool,
@@ -416,6 +420,9 @@ impl TestEnv {
             treat_all_caps_as_final: false,
             infer_param_types_from_docstring: false,
             use_shape_comments_and_stubs: true,
+            tdom_intrinsics: None,
+            tdom_imports: None,
+            tdom_check: None,
             reveal_type_qualified_names: false,
             type_ignore_unknown_tag_behavior: TypeIgnoreUnknownTagBehavior::Suppress,
             no_any_return_error: false,
@@ -806,6 +813,21 @@ impl TestEnv {
         self
     }
 
+    pub(crate) fn with_tdom_intrinsics(mut self, module: &str) -> Self {
+        self.tdom_intrinsics = Some(ModuleName::from_str(module));
+        self
+    }
+
+    pub(crate) fn with_tdom_imports(mut self, imports: &[&str]) -> Self {
+        self.tdom_imports = Some(imports.iter().map(|m| ModuleName::from_str(m)).collect());
+        self
+    }
+
+    pub(crate) fn with_tdom_check(mut self, check: TdomCheck) -> Self {
+        self.tdom_check = Some(check);
+        self
+    }
+
     pub(crate) fn enable_reveal_type_qualified_names(mut self) -> Self {
         self.reveal_type_qualified_names = true;
         self
@@ -1050,6 +1072,9 @@ impl TestEnv {
         config.root.legacy_generator_send_type = Some(self.legacy_generator_send_type);
         config.root.treat_all_caps_as_final = Some(self.treat_all_caps_as_final);
         config.root.infer_param_types_from_docstring = Some(self.infer_param_types_from_docstring);
+        config.root.tdom_intrinsics = self.tdom_intrinsics;
+        config.root.tdom_imports = self.tdom_imports.clone();
+        config.root.tdom_check = self.tdom_check;
         config.use_shape_comments_and_stubs = Some(self.use_shape_comments_and_stubs);
         config.reveal_type_qualified_names = self.reveal_type_qualified_names;
         if !self.replace_imports_with_any.is_empty() {
