@@ -546,12 +546,28 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 }
             });
         };
+        // Infer attribute expressions once and pass their types to the schema
+        // calls, keeping expression diagnostics separate from schema errors.
+        let call_types: Owner<Type> = Owner::new();
         let check = |kws: &[CallKeyword], closed_keys: &[(Name, TextRange)]| {
+            let expr_errors = ErrorCollector::new(self.module().dupe(), errors.style());
+            let typed_kws: Vec<CallKeyword> = kws
+                .iter()
+                .map(|kw| {
+                    let ty = call_types.push(kw.value.infer(self, &expr_errors));
+                    CallKeyword {
+                        range: kw.range,
+                        arg: kw.arg,
+                        value: CallValue::Plain(TypeOrExpr::Type(ty, kw.value.range())),
+                    }
+                })
+                .collect();
+            errors.extend(expr_errors);
             let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
             let returned = self.freeform_call_infer(
                 schema.clone(),
                 &[],
-                kws,
+                &typed_kws,
                 tag_range,
                 tag_range,
                 None,
@@ -562,31 +578,14 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 && main_diag
                     .iter()
                     .any(|e| e.error_kind() == ErrorKind::NoMatchingOverload);
-            // Closed spread keys also have to be declared by the overload's own
-            // TypedDict, which `**` unpacking alone does not enforce.
             if overload_sigs.len() > 1 && (overload_failed || !closed_keys.is_empty()) {
-                // Resolve each keyword's value type once for the retries so no
-                // expression is inferred again per overload.
-                let retry_owner: Owner<Type> = Owner::new();
-                let discard = ErrorCollector::new(self.module().dupe(), errors.style());
-                let retry_kws: Vec<CallKeyword> = kws
-                    .iter()
-                    .map(|kw| {
-                        let ty = retry_owner.push(kw.value.infer(self, &discard));
-                        CallKeyword {
-                            range: kw.range,
-                            arg: kw.arg,
-                            value: CallValue::Plain(TypeOrExpr::Type(ty, kw.value.range())),
-                        }
-                    })
-                    .collect();
                 let mut best: Option<(ErrorCollector, Vec<(Name, TextRange)>, Type)> = None;
                 for (i, sig_ty) in overload_sigs.iter().enumerate() {
                     let attempt = ErrorCollector::new(self.module().dupe(), errors.style());
                     let outcome = self.freeform_call_infer(
                         sig_ty.clone(),
                         &[],
-                        &retry_kws,
+                        &typed_kws,
                         tag_range,
                         tag_range,
                         None,
@@ -596,12 +595,12 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     value_errors.extend_filtered(attempt, is_kept_error);
                     let undeclared: Vec<(Name, TextRange)> = closed_keys
                         .iter()
-                        .cloned()
                         .filter(|(key, _)| {
                             typed_dicts.get(i).is_some_and(|td| {
                                 !self.schema_declares(std::slice::from_ref(td), key)
                             })
                         })
+                        .cloned()
                         .collect();
                     let count = value_errors.len() + undeclared.len();
                     if count == 0 {
@@ -688,7 +687,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 let mut seen_keys: SmallSet<Name> = SmallSet::new();
                 for (keys, _, _) in &member_info {
                     for key in keys {
-                        if !seen_keys.insert(key.clone()) || declared(&key) {
+                        if !seen_keys.insert(key.clone()) || declared(key) {
                             continue;
                         }
                         let html_like = key.starts_with(|c: char| c.is_ascii_alphabetic())
@@ -704,20 +703,18 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     }
                 }
             }
-            if single_closed_class {
-                if let Type::ClassType(cls) = ty {
-                    for key in member_info[0]
-                        .0
-                        .iter()
-                        .filter(|&k| declared(k) && !named_keys.contains(k))
-                    {
-                        if let Some(field) = self.typed_dict_field(cls, key) {
-                            kws.push(self.mapping_keyword(&mappings, key.clone(), field.ty, range));
-                            closed_keys.push((key.clone(), range));
-                        }
+            if single_closed_class && let Type::ClassType(cls) = ty {
+                for key in member_info
+                    .iter()
+                    .flat_map(|(keys, _, _)| keys.iter())
+                    .filter(|&k| declared(k) && !named_keys.contains(k))
+                {
+                    if let Some(field) = self.typed_dict_field(cls, key) {
+                        kws.push(self.mapping_keyword(&mappings, key.clone(), field.ty, range));
+                        closed_keys.push((key.clone(), range));
                     }
-                    continue;
                 }
+                continue;
             }
             let typed_kw_ty = if !all_typed_dict {
                 if self.unwrap_mapping_for_unpacking(ty).is_none() {

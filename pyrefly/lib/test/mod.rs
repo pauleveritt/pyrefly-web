@@ -104,6 +104,7 @@ mod suppression;
 mod sys_info;
 mod tdom_components;
 mod tdom_intrinsics;
+mod tdom_spread_overload;
 mod tsp;
 mod tuple;
 mod type_alias;
