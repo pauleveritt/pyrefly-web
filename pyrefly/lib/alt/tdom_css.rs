@@ -263,16 +263,26 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     ) -> bool {
         match value {
             TdomValue::Expr(Expr::Dict(dict)) => {
+                // Dicts with non-literal keys or `**` spreads are not statically
+                // known by key; leave the whole dict to the schema's `style` type.
+                // Return before inferring items so nothing is inferred twice.
+                let mut keys = Vec::new();
                 for item in &dict.items {
+                    match &item.key {
+                        Some(Expr::StringLiteral(lit)) => keys.push(lit),
+                        _ => return false,
+                    }
+                }
+                for (item, key) in dict.items.iter().zip(keys) {
                     let value_ty = self.expr_infer(&item.value, errors);
-                    let Some(key) = &item.key else {
-                        // A `**mapping` entry, whose keys are not known statically.
-                        continue;
-                    };
-                    self.expr_infer(key, errors);
-                    let Expr::StringLiteral(key) = key else {
-                        continue;
-                    };
+                    consumed.insert(key.range);
+                    consumed.insert(item.value.range());
+                    self.expr_infer(
+                        item.key
+                            .as_ref()
+                            .expect("string literal key collected above"),
+                        errors,
+                    );
                     let Some((prop, field_ty, vocab)) =
                         self.css_property(css, key.value.to_str(), key.range, errors)
                     else {

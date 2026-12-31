@@ -376,3 +376,15 @@ html(t'<div style="align-items: unsaf center"></div>')  # E: `unsaf` is not a va
 html(t'<div style="align-items: centre"></div>')  # E: Did you mean `center`? Valid values include: `baseline`, `center`, `end`, `flex-end`, `flex-start`, `normal`, `start`, `stretch`
 "#,
 );
+
+testcase!(
+    test_css_dict_non_string_keys_and_spreads_checked_by_schema,
+    env(),
+    r#"
+from tdom import html
+def f(w: int, v: list[int], m: dict[str, list[int]]):
+    html(t'<div style={ {123: "10px"} }></div>')  # E: not assignable to parameter `style`
+    html(t'<div style={ {w: v} }></div>')  # E: not assignable to parameter `style`
+    html(t'<div style={ {**m} }></div>')  # E: not assignable to parameter `style`
+"#,
+);
