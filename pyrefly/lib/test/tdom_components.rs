@@ -1290,3 +1290,34 @@ html(t'<{Card}\ttitle="y">kids</{Card}>')
     assert_eq!(references("title"), [(7, "title"), (9, "title")]);
     assert_eq!(references("children"), [(8, "children")]);
 }
+
+testcase!(
+    test_tdom_component_required_positional_rejected,
+    env(),
+    r#"
+from string.templatelib import Template
+from tdom import html
+def Star(*args: object) -> Template: ...
+def Pos(a: str, /) -> Template: ...
+def PosDef(a: str = "x", /) -> Template: ...
+html(t"<{Star} />")  # E: Component callable cannot have required positional arguments
+html(t"<{Pos} a='x' />")  # E: Expected argument `a` to be positional
+html(t"<{PosDef} />")
+"#,
+);
+
+testcase!(
+    test_tdom_component_must_return_template_or_callable,
+    env(),
+    r#"
+from collections.abc import Callable
+from string.templatelib import Template
+from tdom import html
+def RetStr() -> str: ...
+def RetTemplate() -> Template: ...
+def RetCallable() -> Callable[..., Template]: ...
+html(t"<{RetStr} />")  # E: Component returns `str`, but tdom requires a `Template` or callable
+html(t"<{RetTemplate} />")
+html(t"<{RetCallable} />")
+"#,
+);
