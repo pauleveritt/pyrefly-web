@@ -359,8 +359,9 @@ if css_tree_dir:
         ["node", str(helper), css_tree_dir, ARGS[0], patch_arg, cand_path],
         capture_output=True,
         text=True,
-        check=True,
     )
+    if result.returncode != 0:
+        raise SystemExit(f"css_complete.js failed: {result.stderr}")
     oracles = json.loads(result.stdout)
     Path(cand_path).unlink(missing_ok=True)
 

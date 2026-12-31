@@ -20,11 +20,16 @@ if (patchPath && patchPath !== '-') {
     if (v && typeof v.syntax === 'string' && !(k in syntaxes)) syntaxes[k] = v;
   }
 }
+// mdn-data sometimes writes a range after the type (`<length> [0,∞]`), while
+// css-tree expects it inside (`<length [0,∞]>`). Normalize before forking so a
+// known-valid sample is not misread as an incomplete value.
+const normalizeRange = (syntax) =>
+  syntax.replace(/<([a-zA-Z-]+)>\s*(\[[0-9∞,+.-]+\])/g, '<$1 $2>');
 const typesIn = Object.fromEntries(
-  Object.entries(syntaxes).map(([k, v]) => [k, v.syntax]),
+  Object.entries(syntaxes).map(([k, v]) => [k, normalizeRange(v.syntax)]),
 );
 const propsIn = Object.fromEntries(
-  Object.entries(props).map(([k, v]) => [k, v.syntax]),
+  Object.entries(props).map(([k, v]) => [k, normalizeRange(v.syntax)]),
 );
 const lexer = csstree.fork({ types: typesIn, properties: propsIn }).lexer;
 const candidates = JSON.parse(fs.readFileSync(candidatesPath, 'utf8'));

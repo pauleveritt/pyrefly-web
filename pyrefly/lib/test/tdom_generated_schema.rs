@@ -121,3 +121,13 @@ html(t'<div style="text-autospace: normal"></div>')
 html(t'<div style="text-autospace: ideograph-alphaa"></div>')  # E: is not a valid value for CSS property `text-autospace`
 "#,
 );
+
+testcase!(
+    test_real_schema_path_length_lone_length,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="path-length: 10px"></div>')
+html(t'<div style="path-length: none"></div>')
+"#,
+);

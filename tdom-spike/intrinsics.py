@@ -3745,7 +3745,7 @@ CSSVocabulary = TypedDict("CSSVocabulary", {
     "page-break-before": Literal["always", "auto", "avoid", "left", "recto", "right", "verso"],
     "page-break-inside": Literal["auto", "avoid"],
     "paint-order": Literal["fill", "markers", "normal", "stroke"],
-    "path-length": Literal["+<length>", "none"],
+    "path-length": Literal["<length>", "none"],
     "perspective": Literal["<length>", "none"],
     "perspective-origin": Literal["<length>", "<percentage>", "bottom", "center", "left", "right", "top"],
     "place-content": Literal["+first", "+last", "+left", "+right", "+safe", "+unsafe", "baseline", "center", "end", "flex-end", "flex-start", "normal", "space-around", "space-between", "space-evenly", "start", "stretch"],
