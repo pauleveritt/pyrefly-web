@@ -84,19 +84,42 @@ def str_literal(values: list[str]) -> str:
     return "Literal[" + ", ".join(json.dumps(v) for v in values) + "]"
 
 
-def overload_helper(name: str, base_values: list[str] | None, by_type: dict[str, list[str] | None]) -> list[str]:
-    """Overloads of a helper keyed on a literal ``type`` attribute and a default ``type`` overload."""
-    lines = []
+def overload_helper(name: str, base_values, by_type: dict, *, permitted: bool) -> list[str]:
+    """Overloads for a ``type``-keyed schema helper with a default text overload."""
+
+    def ret(values):
+        if permitted:
+            if values is None:
+                return "None"
+            if not values:
+                return "Never"
+            return str_literal(values)
+        return str_literal(values) if values else "None"
+
+    text_values = by_type.get("text", base_values)
+    lines = [
+        f"@overload\ndef {name}(*, type: Literal[\"text\"] = ...) -> {ret(text_values)}: ...\n"
+    ]
     groups: dict[tuple[str, ...] | None, list[str]] = {}
     for t, values in sorted(by_type.items()):
+        if t == "text":
+            continue
         key = tuple(values) if values is not None else None
         groups.setdefault(key, []).append(t)
     for values, types in groups.items():
-        ret = str_literal(list(values)) if values else "None"
-        types_lit = str_literal(types)
-        lines.append(f"@overload\ndef {name}(*, type: {types_lit}) -> {ret}: ...\n")
-    base_ret = str_literal(base_values) if base_values else "None"
-    lines.append(f"@overload\ndef {name}(*, type: str = ...) -> {base_ret}: ...\n")
+        values_list = list(values) if values is not None else None
+        lines.append(
+            f"@overload\ndef {name}(*, type: {str_literal(types)}) -> {ret(values_list)}: ...\n"
+        )
+    if permitted:
+        # A non-literal type can be any input type, so unknown roles stay unrestricted.
+        catch_ret = "None"
+    else:
+        all_states: set[str] = set(base_values or [])
+        for values in by_type.values():
+            all_states |= set(values or [])
+        catch_ret = str_literal(sorted(all_states)) if all_states else "None"
+    lines.append(f"@overload\ndef {name}(*, type: str) -> {catch_ret}: ...\n")
     lines.append(f"def {name}(*, type: str = ...) -> builtins.object: ...\n\n")
     return lines
 
@@ -134,14 +157,20 @@ def generate(data: dict) -> str:
             f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
         )
     out += functions
+    for tag, attrs_map in sorted(data.get("native_presence", {}).items()):
+        fields_ = [(attr, str_literal(vals)) for attr, vals in sorted(attrs_map.items())]
+        out.append(typed_dict(f"native_presence_{tag}", fields_))
     for tag in sorted(data.get("native_by_type", {})):
         base_native = data["native"].get(tag)
-        out += overload_helper(f"native_{tag}", base_native, data["native_by_type"][tag])
+        out += overload_helper(f"native_{tag}", base_native, data["native_by_type"][tag], permitted=False)
     for tag in sorted(data.get("permitted", {})):
         spec = data["permitted"][tag]
-        out += overload_helper(
-            f"permitted_roles_{tag}", spec["base"], spec["types"]
-        )
+        if spec["types"]:
+            out += overload_helper(f"permitted_roles_{tag}", spec["base"], spec["types"], permitted=True)
+        else:
+            base = spec["base"]
+            ret = ("None" if base is None else ("Never" if not base else str_literal(base)))
+            out.append(f"def permitted_roles_{tag}(*, type: str = ...) -> {ret}: ...\n\n")
     out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)

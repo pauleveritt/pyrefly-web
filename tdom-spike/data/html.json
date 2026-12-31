@@ -2002,6 +2002,9 @@
    "aria-valuemin",
    "aria-valuenow"
   ],
+  "option": [
+   "aria-selected"
+  ],
   "progress": [
    "aria-valuemax",
    "aria-valuenow"
@@ -2043,20 +2046,27 @@
    "week": []
   }
  },
+ "native_presence": {
+  "button": {
+   "popovertarget": [
+    "aria-expanded"
+   ],
+   "commandfor": [
+    "aria-expanded"
+   ]
+  },
+  "select": {
+   "multiple": [
+    "aria-multiselectable"
+   ]
+  }
+ },
  "permitted": {
-  "a": {
+  "area": {
    "base": [
     "button",
-    "checkbox",
-    "link",
-    "menuitem",
-    "menuitemcheckbox",
-    "menuitemradio",
-    "option",
-    "radio",
-    "switch",
-    "tab",
-    "treeitem"
+    "generic",
+    "link"
    ],
    "types": {}
   },
@@ -2077,6 +2087,7 @@
    "base": [
     "complementary",
     "feed",
+    "generic",
     "none",
     "note",
     "presentation",
@@ -2089,6 +2100,14 @@
    "base": [
     "application"
    ],
+   "types": {}
+  },
+  "base": {
+   "base": [],
+   "types": {}
+  },
+  "body": {
+   "base": [],
    "types": {}
   },
   "br": {
@@ -2116,6 +2135,30 @@
     "tab",
     "treeitem"
    ],
+   "types": {}
+  },
+  "caption": {
+   "base": [],
+   "types": {}
+  },
+  "col": {
+   "base": [],
+   "types": {}
+  },
+  "colgroup": {
+   "base": [],
+   "types": {}
+  },
+  "datalist": {
+   "base": [],
+   "types": {}
+  },
+  "dd": {
+   "base": [],
+   "types": {}
+  },
+  "details": {
+   "base": [],
    "types": {}
   },
   "dialog": {
@@ -2170,6 +2213,7 @@
   "footer": {
    "base": [
     "contentinfo",
+    "generic",
     "group",
     "none",
     "presentation"
@@ -2178,6 +2222,7 @@
   },
   "form": {
    "base": [
+    "form",
     "none",
     "presentation",
     "search"
@@ -2238,9 +2283,14 @@
    ],
    "types": {}
   },
+  "head": {
+   "base": [],
+   "types": {}
+  },
   "header": {
    "base": [
     "banner",
+    "generic",
     "group",
     "none",
     "presentation"
@@ -2321,16 +2371,17 @@
      "treeitem"
     ],
     "checkbox": [
+     "button",
      "checkbox",
      "menuitemcheckbox",
      "option",
      "switch"
     ],
-    "color": null,
-    "date": null,
-    "datetime-local": null,
-    "file": null,
-    "hidden": null,
+    "color": [],
+    "date": [],
+    "datetime-local": [],
+    "file": [],
+    "hidden": [],
     "image": [
      "button",
      "checkbox",
@@ -2347,14 +2398,14 @@
      "tab",
      "treeitem"
     ],
-    "month": null,
-    "number": null,
-    "password": null,
+    "month": [],
+    "number": [],
+    "password": [],
     "radio": [
      "menuitemradio",
      "radio"
     ],
-    "range": null,
+    "range": [],
     "reset": [
      "button",
      "checkbox",
@@ -2389,9 +2440,17 @@
      "tab",
      "treeitem"
     ],
-    "time": null,
-    "week": null
+    "time": [],
+    "week": []
    }
+  },
+  "label": {
+   "base": [],
+   "types": {}
+  },
+  "legend": {
+   "base": [],
+   "types": {}
   },
   "li": {
    "base": [
@@ -2409,8 +2468,21 @@
    ],
    "types": {}
   },
+  "link": {
+   "base": [],
+   "types": {}
+  },
+  "main": {
+   "base": [],
+   "types": {}
+  },
+  "map": {
+   "base": [],
+   "types": {}
+  },
   "menu": {
    "base": [
+    "directory",
     "group",
     "list",
     "listbox",
@@ -2423,6 +2495,14 @@
     "toolbar",
     "tree"
    ],
+   "types": {}
+  },
+  "meta": {
+   "base": [],
+   "types": {}
+  },
+  "meter": {
+   "base": [],
    "types": {}
   },
   "nav": {
@@ -2436,6 +2516,10 @@
    ],
    "types": {}
   },
+  "noscript": {
+   "base": [],
+   "types": {}
+  },
   "object": {
    "base": [
     "application",
@@ -2446,6 +2530,7 @@
   },
   "ol": {
    "base": [
+    "directory",
     "group",
     "list",
     "listbox",
@@ -2458,6 +2543,30 @@
     "toolbar",
     "tree"
    ],
+   "types": {}
+  },
+  "optgroup": {
+   "base": [],
+   "types": {}
+  },
+  "option": {
+   "base": [],
+   "types": {}
+  },
+  "output": {
+   "base": [],
+   "types": {}
+  },
+  "picture": {
+   "base": [],
+   "types": {}
+  },
+  "progress": {
+   "base": [],
+   "types": {}
+  },
+  "script": {
+   "base": [],
    "types": {}
   },
   "search": {
@@ -2490,6 +2599,7 @@
     "none",
     "note",
     "presentation",
+    "region",
     "search",
     "status",
     "tabpanel"
@@ -2503,8 +2613,41 @@
    ],
    "types": {}
   },
+  "slot": {
+   "base": [],
+   "types": {}
+  },
+  "source": {
+   "base": [],
+   "types": {}
+  },
+  "style": {
+   "base": [],
+   "types": {}
+  },
+  "summary": {
+   "base": [],
+   "types": {}
+  },
+  "template": {
+   "base": [],
+   "types": {}
+  },
+  "textarea": {
+   "base": [],
+   "types": {}
+  },
+  "title": {
+   "base": [],
+   "types": {}
+  },
+  "track": {
+   "base": [],
+   "types": {}
+  },
   "ul": {
    "base": [
+    "directory",
     "group",
     "list",
     "listbox",

@@ -84,13 +84,26 @@ def role_functions(data: dict, roles: list[str]) -> list[str]:
             for p in props
             if not (inherit and p in globals_ and p not in spec["requiredProps"])
         ]
-        if inherit:
+        req_global = [p for p in spec["requiredProps"] if p in globals_ and not (p in spec["prohibitedProps"])]
+        if inherit and not req_global:
             lines.append(typed_dict(stem + "Own", own))
             lines.append(
                 f"class {stem}(_RoleGlobal, {stem}Own, total=False): ...\n\n\n"
             )
         else:
-            lines.append(typed_dict(stem, own))
+            # A role requiring a global property cannot narrow that field from
+            # non-required in _RoleGlobal, so spell out every field directly.
+            all_fields = [
+                (
+                    p,
+                    "Required[builtins.object]"
+                    if p in spec["requiredProps"]
+                    else "builtins.object",
+                )
+                for p in sorted(set(props) | (set(globals_) if inherit else set()))
+                if p not in spec["prohibitedProps"]
+            ]
+            lines.append(typed_dict(stem, all_fields))
         lines.append(
             f"def role_{role.replace('-', '_')}(**attrs: Unpack[{stem}]) -> None: ...\n\n\n"
         )

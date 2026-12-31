@@ -1,0 +1,48 @@
+/*
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+//! Element and role checks run against the real generated `tdom-spike` schema.
+
+use pyrefly_python::sys_info::PythonVersion;
+
+use crate::test::util::TestEnv;
+use crate::testcase;
+
+fn env() -> TestEnv {
+    let mut env = TestEnv::new_with_version(PythonVersion::new(3, 14, 0));
+    env.add(
+        "tdom",
+        "from string.templatelib import Template\ndef html(t: Template) -> object: ...\n",
+    );
+    env.add(
+        "tdom.intrinsics",
+        include_str!("../../../tdom-spike/intrinsics.py"),
+    );
+    env
+}
+
+testcase!(
+    test_real_schema_native_and_permitted_roles,
+    env(),
+    r#"
+from typing import Any
+from tdom import html
+def dyn(t: Any):
+    html(t'<button type={t} role="heading">x</button>')  # E: Role `heading` is not permitted on `<button>`
+    html(t'<input type={t} role="switch" />')
+html(t'<button aria-controls="p" role="combobox">b</button>')  # E: Missing argument `aria-expanded` in role `combobox`
+html(t'<button popovertarget="p" role="combobox" aria-controls="p">b</button>')
+html(t'<input type="hidden" role="button" />')  # E: Role `button` is not permitted on `<input>`
+html(t'<summary role="button">s</summary>')  # E: Role `button` is not permitted on `<summary>`
+html(t'<label role="button">l</label>')  # E: Role `button` is not permitted on `<label>`
+html(t'<button role="heading">x</button>')  # E: Role `heading` is not permitted on `<button>`
+html(t'<form aria-label="Search" role="form"></form>')
+html(t'<input type="checkbox" aria-pressed="true" role="button" />')
+html(t'<main><header role="generic">h</header></main>')
+html(t'<input type="checkbox" role="switch" />')
+"#,
+);

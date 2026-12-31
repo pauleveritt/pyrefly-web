@@ -103,6 +103,7 @@ mod subscript_narrow;
 mod suppression;
 mod sys_info;
 mod tdom_components;
+mod tdom_generated_schema;
 mod tdom_intrinsics;
 mod tdom_spread_overload;
 mod tsp;
