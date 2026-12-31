@@ -37,7 +37,7 @@ Section numbers below refer to the capture named in the source column.
 | --- | --- | --- | --- |
 | tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 85 tests, two of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
 | HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
-| CSS | Not implemented here. Published as a draft design that describes behavior this build does not have: `unknown-css-property` and `bad-css-value` exist in neither `error_kind.rs` nor `error_presets.json`. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
+| CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 36 CSS tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
 The CSS prototype is on `spike/tdom-css` in the original Pyrefly checkout at
 `/Users/pauleveritt/PycharmProjects/pyrefly`, with `pyrefly/lib/alt/tdom_css.rs`
@@ -48,9 +48,8 @@ a hand port of the checker onto the newer parsed-tag model.
 
 | # | Decision | Why it gates work | Source |
 | --- | --- | --- | --- |
-| D2 | How a project in the first Localpowers case gets the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which reports `unexpected-keyword` and hides `missing-argument`, `bad-argument-type`, `bad-return` and `unknown-html-attribute`, and would hide the CSS kinds. A project configuration with a preset, or an explicit `--preset default`, is the fix. This one applies to a plain FastAPI project as much as to a tdom one. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
+| D2 | How a project in the first Localpowers case gets the errors that the `basic` preset hides. | With no configuration, Pyrefly runs `basic`, which reports `unexpected-keyword` and hides `missing-argument`, `bad-argument-type`, `bad-return` and `unknown-html-attribute`, and hides the CSS kinds. A project configuration with a preset, or an explicit `--preset default`, is the fix. This one applies to a plain FastAPI project as much as to a tdom one. | Components capture §1, §7; CSS capture §6; [tdom.mdx](website/docs/tdom.mdx) |
 | D3 | Where `tdom.intrinsics` comes from: a vendored module, a project package, or upstream tdom. Settled for the tdom-svcs case: the `tdom-svcs` distribution ships `tdom_svcs/intrinsics.py`, and this build reaches it through the `tdom-intrinsics` setting. | Element, role and CSS checking all read that module, tdom 0.1.20 ships none, and the version it describes must be pinned. The Localpowers app needs it for HTML, ARIA and CSS checking. The alternative that needs no change to this build is a partial stub package, `tdom-stubs/` holding `intrinsics.pyi` and a `py.typed` file containing `partial`, which installs a folder named after a package tdom-svcs does not own and collides if tdom later ships its own schema. Points to weigh before shipping the schema in `tdom-svcs`: the generated file is 98 KB with about 1,360 lines of CSS; it encodes tdom 0.1.20 and must be regenerated when tdom changes; the licences of aria-query, @markuplint/html-spec and mdn-data are unchecked. | Intrinsics capture §7; [html.mdx](website/docs/html.mdx); tdom-svcs session |
-| D4 | Whether the CSS checker is rebuilt from the `integration` port or from `spike/tdom-css`. | The capture recommends building further work on `integration`, which already carries the newer model. | CSS capture §6, §7 |
 | D5 | Whether a neutral JSON form of the CSS data is emitted for t-linter and other tools. | Not started. | CSS capture §6 |
 | D6 | Whether the tdom bugs in the CSS capture are reported upstream. | None was filed. | CSS capture §4.4, §6 |
 | D7 | Whether the proposal report and probe files are committed. | They are untracked in the other checkout. | CSS capture §6 |
@@ -93,16 +92,7 @@ tdom maintainers are the module name, a `.py` module or a `.pyi` stub, the
 
 ## CSS
 
-Nothing of the CSS checker is in this tree. Rebuild it here, then close its
-gaps.
-
-### Rebuild
-
-| # | Work | Source |
-| --- | --- | --- |
-| C1 | Settle D2 and D4 first, then add the checker on the newer model: `pyrefly/lib/alt/tdom_css.rs`, its tests, the `unknown-css-property` and `bad-css-value` error kinds, their preset entries, `tdom-spike/gen_css.py` with the generated `css_properties` and `css_vocabulary` declarations, and the documentation, including removing the draft warning from [css.mdx](website/docs/css.mdx). | CSS capture §2.3, §7 |
-
-### Gaps to close in the rebuild
+The CSS checker is rebuilt on the newer element model. Its remaining gaps:
 
 | # | Work | Source |
 | --- | --- | --- |

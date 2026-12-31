@@ -60,11 +60,13 @@ use pyrefly_util::suggest::Candidate;
 use pyrefly_util::suggest::best_suggestion;
 use ruff_python_ast::ConversionFlag;
 use ruff_python_ast::Expr;
+use ruff_python_ast::ExprStringLiteral;
 use ruff_python_ast::ExprTString;
 use ruff_python_ast::Identifier;
 use ruff_python_ast::InterpolatedElement;
 use ruff_python_ast::InterpolatedStringElement;
 use ruff_python_ast::InterpolatedStringFormatSpec;
+use ruff_python_ast::StringFlags;
 use ruff_python_ast::name::Name;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
@@ -125,7 +127,7 @@ enum TdomAttr<'a> {
 }
 
 /// The value tdom passes for an attribute.
-enum TdomValue<'a> {
+pub(crate) enum TdomValue<'a> {
     /// A lone interpolation passed as-is, as in `a={v}` or `a="{v}"`.
     Expr(&'a Expr),
     /// A lone interpolation with tdom's `callback` format spec, as in `a={f:callback}`.
@@ -137,13 +139,16 @@ enum TdomValue<'a> {
     /// A `str` whose exact text is not known statically, as in `a="x {v}"`, with its
     /// source range.
     Str(TextRange),
+    /// CSS text of a plain element's `style` attribute, as in `style="width: {w}px"`,
+    /// with its source range.
+    Css(Vec<HtmlAtom<'a>>, TextRange),
 }
 
 impl Ranged for TdomValue<'_> {
     fn range(&self) -> TextRange {
         match self {
             TdomValue::Expr(e) | TdomValue::Callback(e) => e.range(),
-            TdomValue::Type(_, range) | TdomValue::Str(range) => *range,
+            TdomValue::Type(_, range) | TdomValue::Str(range) | TdomValue::Css(_, range) => *range,
         }
     }
 }
@@ -169,7 +174,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         if tdom.check == TdomCheck::Imports && !self.bindings().imports_tdom() {
             return SmallSet::new();
         }
-        let (tags, consumed, balanced, leading_text) = parse_tags(x);
+        let (tags, mut consumed, balanced, leading_text) = parse_tags(x);
         // In `markup` mode a t-string that is not balanced markup, or whose markup
         // follows literal prose, is not checked.
         if tdom.check == TdomCheck::Markup && (tags.is_empty() || !balanced || leading_text) {
@@ -189,7 +194,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     let callee_ty = self.expr_infer(callee, errors);
                     let callee_range = callee.range();
                     let attrs =
-                        self.call_values(&tag.attrs, &computed, &str_ty, &opaque_ty, errors);
+                        self.call_values(tag.attrs.iter(), &computed, &str_ty, &opaque_ty, errors);
                     match self.as_call_target(callee_ty) {
                         CallTargetLookup::Ok(target) => {
                             self.report_call_deprecation(&target, callee_range, errors, None);
@@ -212,8 +217,23 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     }
                 }
                 TdomCallee::Element(name, range) => {
+                    // A `style` whose CSS is known statically is checked as CSS on
+                    // balanced markup, on any plain element.
+                    let css = if balanced { self.css_schema() } else { None };
+                    let mut rest = Vec::new();
+                    for attr in &tag.attrs {
+                        let checked = match (&css, attr) {
+                            (Some(css), TdomAttr::Named(name, value)) if name.name == "style" => {
+                                self.check_style(css, value, &mut consumed, errors)
+                            }
+                            _ => false,
+                        };
+                        if !checked {
+                            rest.push(attr);
+                        }
+                    }
                     let attrs =
-                        self.call_values(&tag.attrs, &computed, &str_ty, &opaque_ty, errors);
+                        self.call_values(rest.into_iter(), &computed, &str_ty, &opaque_ty, errors);
                     // tdom rejects a t-string whose tags do not balance, so such a
                     // t-string is text rather than markup, as in `t"x <a AND {n}> 3"`.
                     if !(balanced && self.check_element(name, *range, &attrs, &opaque_ty, errors)) {
@@ -232,7 +252,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// and owned by `computed`.
     fn call_values<'v>(
         &self,
-        attrs: &'v [TdomAttr<'v>],
+        attrs: impl Iterator<Item = &'v TdomAttr<'v>>,
         computed: &'v Owner<Type>,
         str_ty: &'v Type,
         opaque_ty: &'v Type,
@@ -254,10 +274,9 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 outcome.ty
             }
             TdomValue::Type(ty, _) => ty.clone(),
-            TdomValue::Str(_) => str_ty.clone(),
+            TdomValue::Str(_) | TdomValue::Css(..) => str_ty.clone(),
         };
         attrs
-            .iter()
             .filter_map(|attr| match attr {
                 TdomAttr::Named(name, value) => Some((
                     Some(name),
@@ -267,7 +286,9 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                             TypeOrExpr::Type(computed.push(value_ty(value)), e.range())
                         }
                         TdomValue::Type(ty, range) => TypeOrExpr::Type(ty, *range),
-                        TdomValue::Str(range) => TypeOrExpr::Type(str_ty, *range),
+                        TdomValue::Str(range) | TdomValue::Css(_, range) => {
+                            TypeOrExpr::Type(str_ty, *range)
+                        }
                     }),
                 )),
                 // tdom passes nothing for a `None` spread, so only the rest of its type is
@@ -1328,7 +1349,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     /// The TypedDicts a schema function's `**attrs: Unpack[...]` parameter takes, one
     /// per overload, which declare the element's attributes, and the function's kind.
     /// `None` if it is not a function, or overloads, each with such a parameter.
-    fn schema_attrs<'s>(&self, schema: &'s Type) -> Option<(Vec<&'s ClassType>, &'s FunctionKind)> {
+    pub(crate) fn schema_attrs<'s>(
+        &self,
+        schema: &'s Type,
+    ) -> Option<(Vec<&'s ClassType>, &'s FunctionKind)> {
         let (sigs, kind) = match schema {
             Type::Function(func) => (vec![&func.signature], &func.metadata.kind),
             Type::Overload(overload) => (
@@ -1405,9 +1429,52 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
     }
 }
 
+/// Append literal text bytes to `atoms`, each with its exact source range when the
+/// decoded text has the same length as its source (no escapes), else `source`.
+pub(crate) fn push_text(atoms: &mut Vec<HtmlAtom<'_>>, value: &str, source: TextRange) {
+    let exact = value.len() == source.len().to_usize();
+    for (j, &byte) in value.as_bytes().iter().enumerate() {
+        let range = if exact {
+            let offset = TextSize::try_from(j).expect("a literal fits in TextSize");
+            TextRange::at(source.start() + offset, 1.into())
+        } else {
+            source
+        };
+        atoms.push(HtmlAtom::Ch(byte, range));
+    }
+}
+
+/// The atoms of literal text and interpolations of a t-string or f-string.
+pub(crate) fn interpolated_atoms<'a>(
+    elements: impl Iterator<Item = &'a InterpolatedStringElement>,
+) -> Vec<HtmlAtom<'a>> {
+    let mut atoms = Vec::new();
+    for e in elements {
+        match e {
+            InterpolatedStringElement::Literal(lit) => push_text(&mut atoms, &lit.value, lit.range),
+            InterpolatedStringElement::Interpolation(interp) => atoms.push(HtmlAtom::Hole(interp)),
+        }
+    }
+    atoms
+}
+
+/// The atoms of a string literal's text, each part between its quotes.
+pub(crate) fn string_literal_atoms(lit: &ExprStringLiteral) -> Vec<HtmlAtom<'static>> {
+    let mut atoms = Vec::new();
+    for part in lit.value.iter() {
+        let content = TextRange::new(
+            part.range.start() + part.flags.opener_len(),
+            part.range.end() - part.flags.closer_len(),
+        );
+        push_text(&mut atoms, &part.value, content);
+    }
+    atoms
+}
+
 /// One unit of a t-string scanned as HTML: a byte of literal text with its source
 /// range, or an interpolation.
-enum HtmlAtom<'a> {
+#[derive(Clone, Copy)]
+pub(crate) enum HtmlAtom<'a> {
     Ch(u8, TextRange),
     Hole(&'a InterpolatedElement),
 }
@@ -1621,19 +1688,7 @@ fn parse_tags(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>, bool, 
     for e in x.value.elements() {
         match e {
             InterpolatedStringElement::Literal(lit) => {
-                // When the decoded text is as long as its source, the literal has no
-                // escapes (such as `\n` or `{{`), so byte `j` is at `start + j`. Otherwise
-                // decoded and source offsets differ, and each byte gets the literal's range.
-                let exact = lit.value.len() == lit.range.len().to_usize();
-                for (j, &byte) in lit.value.as_bytes().iter().enumerate() {
-                    let range = if exact {
-                        let offset = TextSize::try_from(j).expect("a literal fits in TextSize");
-                        TextRange::at(lit.range.start() + offset, 1.into())
-                    } else {
-                        lit.range
-                    };
-                    atoms.push(HtmlAtom::Ch(byte, range));
-                }
+                push_text(&mut atoms, &lit.value, lit.range);
             }
             InterpolatedStringElement::Interpolation(interp) => {
                 atoms.push(HtmlAtom::Hole(interp));
@@ -1877,6 +1932,9 @@ fn parse_tag<'a>(
                         continue;
                     }
                     (_, Some(([HtmlAtom::Hole(interp)], _))) => hole_value(interp, consumed),
+                    ("style", Some((run, range))) if !component => {
+                        TdomValue::Css(run.to_vec(), range)
+                    }
                     (_, Some((run, range))) => {
                         let text: Vec<u8> = run
                             .iter()

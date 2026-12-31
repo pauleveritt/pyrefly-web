@@ -134,6 +134,9 @@ pub enum ErrorKind {
     BadClassDefinition,
     /// Attempting to use a type that cannot be used as a contextmanager in a `with` statement.
     BadContextManager,
+    /// A CSS property in the `style` attribute of a plain HTML element in a tdom t-string has
+    /// a value that `tdom.intrinsics.CSSProperties` does not accept.
+    BadCssValue,
     /// A dataclass field is typed as a descriptor whose read-back type does not match
     /// what the synthesized `__init__` writes.
     BadDataclassDescriptor,
@@ -552,6 +555,9 @@ pub enum ErrorKind {
     UnknownBaseClass,
     /// Accessing a DataFrame column that does not exist in the inferred schema.
     UnknownColumn,
+    /// The `style` attribute of a plain HTML element in a tdom t-string names a CSS property
+    /// that `tdom.intrinsics.CSSProperties` does not declare.
+    UnknownCssProperty,
     /// A value whose type is unknown because it comes from an error, such as an unresolved import
     /// or name. Reported only where the unknown type arises, and not where a shown or suppressed
     /// error lies within its range.
