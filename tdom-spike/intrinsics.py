@@ -3179,7 +3179,6 @@ class MeterAttrs(GlobalAttrs, _Meter, total=False): ...
 _Object = TypedDict(
     "_Object",
     {
-        "data": str | Omit,
         "form": str | Omit,
         "height": int | str | Omit,
         "name": str | Omit,
