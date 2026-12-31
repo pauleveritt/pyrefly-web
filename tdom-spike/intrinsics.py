@@ -3631,28 +3631,8 @@ native_rule_button_1 = TypedDict(
     "native_rule_button_1",
     {
         "__out__": Literal["aria-expanded"],
-        "command": Literal["toggle-popover", "show-popover", "hide-popover"],
+        "?command": Literal["hide-popover", "show-popover", "toggle-popover"],
         "commandfor": Literal[True],
-    },
-    total=False,
-)
-
-native_rule_input_0 = TypedDict(
-    "native_rule_input_0",
-    {
-        "__out__": Literal["aria-checked"],
-        "aria-pressed": Literal[True],
-        "type": Literal["checkbox"],
-    },
-    total=False,
-)
-
-role_rule_input_0 = TypedDict(
-    "role_rule_input_0",
-    {
-        "__out__": Literal["button", "checkbox"],
-        "aria-pressed": Literal[True],
-        "type": Literal["checkbox"],
     },
     total=False,
 )
@@ -3669,157 +3649,1517 @@ def native_input(*, type: Literal["number", "range"]) -> Literal["aria-valuemax"
 def native_input(*, type: str) -> Literal["aria-checked", "aria-valuemax", "aria-valuemin", "aria-valuenow"]: ...
 def native_input(*, type: str = ...) -> builtins.object: ...
 
-def permitted_roles_area(*, type: str = ...) -> Literal["button", "generic", "link"]: ...
-
-def permitted_roles_article(*, type: str = ...) -> Literal["application", "article", "document", "feed", "main", "none", "presentation", "region"]: ...
-
-def permitted_roles_aside(*, type: str = ...) -> Literal["complementary", "feed", "generic", "none", "note", "presentation", "region", "search"]: ...
-
-def permitted_roles_audio(*, type: str = ...) -> Literal["application"]: ...
-
-def permitted_roles_base(*, type: str = ...) -> Never: ...
-
-def permitted_roles_body(*, type: str = ...) -> Never: ...
-
-def permitted_roles_br(*, type: str = ...) -> Literal["none", "presentation"]: ...
-
-def permitted_roles_button(*, type: str = ...) -> Literal["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]: ...
-
-def permitted_roles_caption(*, type: str = ...) -> Never: ...
-
-def permitted_roles_col(*, type: str = ...) -> Never: ...
-
-def permitted_roles_colgroup(*, type: str = ...) -> Never: ...
-
-def permitted_roles_datalist(*, type: str = ...) -> Never: ...
-
-def permitted_roles_dd(*, type: str = ...) -> Never: ...
-
-def permitted_roles_details(*, type: str = ...) -> Never: ...
-
-def permitted_roles_dialog(*, type: str = ...) -> Literal["alertdialog", "dialog"]: ...
-
-def permitted_roles_dl(*, type: str = ...) -> Literal["group", "list", "none", "presentation"]: ...
-
-def permitted_roles_dt(*, type: str = ...) -> Literal["listitem"]: ...
-
-def permitted_roles_embed(*, type: str = ...) -> Literal["application", "document", "img", "none", "presentation"]: ...
-
-def permitted_roles_fieldset(*, type: str = ...) -> Literal["group", "none", "presentation", "radiogroup"]: ...
-
-def permitted_roles_figcaption(*, type: str = ...) -> Literal["group", "none", "presentation"]: ...
-
-def permitted_roles_footer(*, type: str = ...) -> Literal["contentinfo", "generic", "group", "none", "presentation"]: ...
-
-def permitted_roles_form(*, type: str = ...) -> Literal["form", "none", "presentation", "search"]: ...
-
-def permitted_roles_h1(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_h2(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_h3(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_h4(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_h5(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_h6(*, type: str = ...) -> Literal["heading", "none", "presentation", "tab"]: ...
-
-def permitted_roles_head(*, type: str = ...) -> Never: ...
-
-def permitted_roles_header(*, type: str = ...) -> Literal["banner", "generic", "group", "none", "presentation"]: ...
-
-def permitted_roles_hr(*, type: str = ...) -> Literal["none", "presentation", "separator"]: ...
-
-def permitted_roles_html(*, type: str = ...) -> Literal["document", "generic"]: ...
-
-def permitted_roles_iframe(*, type: str = ...) -> Literal["application", "document", "img", "none", "presentation"]: ...
-
-def permitted_roles_img(*, type: str = ...) -> Literal["button", "checkbox", "img", "link", "math", "menuitem", "menuitemcheckbox", "menuitemradio", "meter", "option", "progressbar", "radio", "scrollbar", "separator", "slider", "switch", "tab", "treeitem"]: ...
-
-@overload
-def permitted_roles_input(*, type: Literal["text"] = ...) -> Literal["combobox", "searchbox", "spinbutton", "textbox"]: ...
-@overload
-def permitted_roles_input(*, type: Literal["button", "reset", "submit"]) -> Literal["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]: ...
-@overload
-def permitted_roles_input(*, type: Literal["checkbox"]) -> Literal["checkbox", "menuitemcheckbox", "option", "switch"]: ...
-@overload
-def permitted_roles_input(*, type: Literal["color", "date", "datetime-local", "file", "hidden", "month", "number", "password", "range", "time", "week"]) -> Never: ...
-@overload
-def permitted_roles_input(*, type: Literal["email", "search", "tel", "url"]) -> Literal["combobox", "searchbox", "spinbutton", "textbox"]: ...
-@overload
-def permitted_roles_input(*, type: Literal["image"]) -> Literal["button", "checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]: ...
-@overload
-def permitted_roles_input(*, type: Literal["radio"]) -> Literal["menuitemradio", "radio"]: ...
-@overload
-def permitted_roles_input(*, type: str) -> None: ...
-def permitted_roles_input(*, type: str = ...) -> builtins.object: ...
-
-def permitted_roles_label(*, type: str = ...) -> Never: ...
-
-def permitted_roles_legend(*, type: str = ...) -> Never: ...
-
-def permitted_roles_li(*, type: str = ...) -> Literal["listitem", "menuitem", "menuitemcheckbox", "menuitemradio", "none", "option", "presentation", "radio", "separator", "tab", "treeitem"]: ...
-
-def permitted_roles_link(*, type: str = ...) -> Never: ...
-
-def permitted_roles_main(*, type: str = ...) -> Never: ...
-
-def permitted_roles_map(*, type: str = ...) -> Never: ...
-
-def permitted_roles_menu(*, type: str = ...) -> Literal["directory", "group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]: ...
-
-def permitted_roles_meta(*, type: str = ...) -> Never: ...
-
-def permitted_roles_meter(*, type: str = ...) -> Never: ...
-
-def permitted_roles_nav(*, type: str = ...) -> Literal["menu", "menubar", "navigation", "none", "presentation", "tablist"]: ...
-
-def permitted_roles_noscript(*, type: str = ...) -> Never: ...
-
-def permitted_roles_object(*, type: str = ...) -> Literal["application", "document", "img"]: ...
-
-def permitted_roles_ol(*, type: str = ...) -> Literal["directory", "group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]: ...
-
-def permitted_roles_optgroup(*, type: str = ...) -> Never: ...
-
-def permitted_roles_option(*, type: str = ...) -> Never: ...
-
-def permitted_roles_output(*, type: str = ...) -> Never: ...
-
-def permitted_roles_picture(*, type: str = ...) -> Never: ...
-
-def permitted_roles_progress(*, type: str = ...) -> Never: ...
-
-def permitted_roles_script(*, type: str = ...) -> Never: ...
-
-def permitted_roles_search(*, type: str = ...) -> Literal["form", "group", "none", "presentation", "region", "search"]: ...
-
-def permitted_roles_section(*, type: str = ...) -> Literal["alert", "alertdialog", "application", "banner", "complementary", "contentinfo", "dialog", "document", "feed", "group", "log", "main", "marquee", "navigation", "none", "note", "presentation", "region", "search", "status", "tabpanel"]: ...
-
-def permitted_roles_select(*, type: str = ...) -> Literal["combobox", "menu"]: ...
-
-def permitted_roles_slot(*, type: str = ...) -> Never: ...
-
-def permitted_roles_source(*, type: str = ...) -> Never: ...
-
-def permitted_roles_style(*, type: str = ...) -> Never: ...
-
-def permitted_roles_summary(*, type: str = ...) -> Never: ...
-
-def permitted_roles_template(*, type: str = ...) -> Never: ...
-
-def permitted_roles_textarea(*, type: str = ...) -> Never: ...
-
-def permitted_roles_title(*, type: str = ...) -> Never: ...
-
-def permitted_roles_track(*, type: str = ...) -> Never: ...
-
-def permitted_roles_ul(*, type: str = ...) -> Literal["directory", "group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]: ...
-
-def permitted_roles_video(*, type: str = ...) -> Literal["application"]: ...
-
-def permitted_roles_wbr(*, type: str = ...) -> Literal["none", "presentation"]: ...
+permitted_base_a = TypedDict(
+    "permitted_base_a",
+    {
+        "__perm__": Literal["button", "checkbox", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "switch", "tab", "treeitem"],
+        "__imp__": Literal["link"],
+    },
+    total=False,
+)
+
+permitted_rule_a_0 = TypedDict(
+    "permitted_rule_a_0",
+    {
+        "!href": Literal[True],
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_abbr = TypedDict(
+    "permitted_base_abbr",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_address = TypedDict(
+    "permitted_base_address",
+    {
+        "__perm__": None,
+        "__imp__": Literal["group"],
+    },
+    total=False,
+)
+
+permitted_base_area = TypedDict(
+    "permitted_base_area",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["link"],
+    },
+    total=False,
+)
+
+permitted_rule_area_0 = TypedDict(
+    "permitted_rule_area_0",
+    {
+        "!href": Literal[True],
+        "__perm__": Literal["button", "link"],
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_article = TypedDict(
+    "permitted_base_article",
+    {
+        "__perm__": Literal["application", "document", "feed", "main", "none", "presentation", "region"],
+        "__imp__": Literal["article"],
+    },
+    total=False,
+)
+
+permitted_base_aside = TypedDict(
+    "permitted_base_aside",
+    {
+        "__perm__": Literal["feed", "none", "note", "presentation", "region", "search"],
+        "__imp__": Literal["complementary"],
+    },
+    total=False,
+)
+
+permitted_rule_aside_0 = TypedDict(
+    "permitted_rule_aside_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_rule_aside_1 = TypedDict(
+    "permitted_rule_aside_1",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["complementary"],
+    },
+    total=False,
+)
+
+permitted_base_audio = TypedDict(
+    "permitted_base_audio",
+    {
+        "__perm__": Literal["application"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_b = TypedDict(
+    "permitted_base_b",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_base = TypedDict(
+    "permitted_base_base",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_bdi = TypedDict(
+    "permitted_base_bdi",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_bdo = TypedDict(
+    "permitted_base_bdo",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_blockquote = TypedDict(
+    "permitted_base_blockquote",
+    {
+        "__perm__": None,
+        "__imp__": Literal["blockquote"],
+    },
+    total=False,
+)
+
+permitted_base_body = TypedDict(
+    "permitted_base_body",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_br = TypedDict(
+    "permitted_base_br",
+    {
+        "__perm__": Literal["none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_button = TypedDict(
+    "permitted_base_button",
+    {
+        "__perm__": Literal["checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_rule_button_0 = TypedDict(
+    "permitted_rule_button_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_canvas = TypedDict(
+    "permitted_base_canvas",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_caption = TypedDict(
+    "permitted_base_caption",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["caption"],
+    },
+    total=False,
+)
+
+permitted_base_cite = TypedDict(
+    "permitted_base_cite",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_code = TypedDict(
+    "permitted_base_code",
+    {
+        "__perm__": None,
+        "__imp__": Literal["code"],
+    },
+    total=False,
+)
+
+permitted_base_col = TypedDict(
+    "permitted_base_col",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_colgroup = TypedDict(
+    "permitted_base_colgroup",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_data = TypedDict(
+    "permitted_base_data",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_datalist = TypedDict(
+    "permitted_base_datalist",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["listbox"],
+    },
+    total=False,
+)
+
+permitted_base_dd = TypedDict(
+    "permitted_base_dd",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_del = TypedDict(
+    "permitted_base_del",
+    {
+        "__perm__": None,
+        "__imp__": Literal["deletion"],
+    },
+    total=False,
+)
+
+permitted_base_details = TypedDict(
+    "permitted_base_details",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["group"],
+    },
+    total=False,
+)
+
+permitted_base_dfn = TypedDict(
+    "permitted_base_dfn",
+    {
+        "__perm__": None,
+        "__imp__": Literal["term"],
+    },
+    total=False,
+)
+
+permitted_base_dialog = TypedDict(
+    "permitted_base_dialog",
+    {
+        "__perm__": Literal["alertdialog"],
+        "__imp__": Literal["dialog"],
+    },
+    total=False,
+)
+
+permitted_base_div = TypedDict(
+    "permitted_base_div",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_rule_div_0 = TypedDict(
+    "permitted_rule_div_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Literal["none", "presentation"],
+    },
+    total=False,
+)
+
+permitted_base_dl = TypedDict(
+    "permitted_base_dl",
+    {
+        "__perm__": Literal["group", "list", "none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_dt = TypedDict(
+    "permitted_base_dt",
+    {
+        "__perm__": Literal["listitem"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_em = TypedDict(
+    "permitted_base_em",
+    {
+        "__perm__": None,
+        "__imp__": Literal["emphasis"],
+    },
+    total=False,
+)
+
+permitted_base_embed = TypedDict(
+    "permitted_base_embed",
+    {
+        "__perm__": Literal["application", "document", "img", "none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_fieldset = TypedDict(
+    "permitted_base_fieldset",
+    {
+        "__perm__": Literal["none", "presentation", "radiogroup"],
+        "__imp__": Literal["group"],
+    },
+    total=False,
+)
+
+permitted_base_figcaption = TypedDict(
+    "permitted_base_figcaption",
+    {
+        "__perm__": Literal["group", "none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_figure = TypedDict(
+    "permitted_base_figure",
+    {
+        "__perm__": None,
+        "__imp__": Literal["figure"],
+    },
+    total=False,
+)
+
+permitted_rule_figure_0 = TypedDict(
+    "permitted_rule_figure_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+    },
+    total=False,
+)
+
+permitted_base_footer = TypedDict(
+    "permitted_base_footer",
+    {
+        "__perm__": Literal["group", "none", "presentation"],
+        "__imp__": Literal["contentinfo"],
+    },
+    total=False,
+)
+
+permitted_rule_footer_0 = TypedDict(
+    "permitted_rule_footer_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_form = TypedDict(
+    "permitted_base_form",
+    {
+        "__perm__": Literal["none", "presentation", "search"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_form_0 = TypedDict(
+    "permitted_rule_form_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["form"],
+    },
+    total=False,
+)
+
+permitted_base_h1 = TypedDict(
+    "permitted_base_h1",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_h2 = TypedDict(
+    "permitted_base_h2",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_h3 = TypedDict(
+    "permitted_base_h3",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_h4 = TypedDict(
+    "permitted_base_h4",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_h5 = TypedDict(
+    "permitted_base_h5",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_h6 = TypedDict(
+    "permitted_base_h6",
+    {
+        "__perm__": Literal["none", "presentation", "tab"],
+        "__imp__": Literal["heading"],
+    },
+    total=False,
+)
+
+permitted_base_head = TypedDict(
+    "permitted_base_head",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_header = TypedDict(
+    "permitted_base_header",
+    {
+        "__perm__": Literal["group", "none", "presentation"],
+        "__imp__": Literal["banner"],
+    },
+    total=False,
+)
+
+permitted_rule_header_0 = TypedDict(
+    "permitted_rule_header_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_hgroup = TypedDict(
+    "permitted_base_hgroup",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_hr = TypedDict(
+    "permitted_base_hr",
+    {
+        "__perm__": Literal["none", "presentation"],
+        "__imp__": Literal["separator"],
+    },
+    total=False,
+)
+
+permitted_base_html = TypedDict(
+    "permitted_base_html",
+    {
+        "__perm__": Literal["document", "generic"],
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_i = TypedDict(
+    "permitted_base_i",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_iframe = TypedDict(
+    "permitted_base_iframe",
+    {
+        "__perm__": Literal["application", "document", "img", "none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_img = TypedDict(
+    "permitted_base_img",
+    {
+        "__perm__": Literal["button", "checkbox", "link", "math", "menuitem", "menuitemcheckbox", "menuitemradio", "meter", "option", "progressbar", "radio", "scrollbar", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["img"],
+    },
+    total=False,
+)
+
+permitted_rule_img_0 = TypedDict(
+    "permitted_rule_img_0",
+    {
+        "alt": Literal[""],
+        "__perm__": Never,
+        "__imp__": Literal["none", "presentation"],
+    },
+    total=False,
+)
+
+permitted_rule_img_1 = TypedDict(
+    "permitted_rule_img_1",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+        "__imp__": Literal["img"],
+    },
+    total=False,
+)
+
+permitted_base_input = TypedDict(
+    "permitted_base_input",
+    {
+        "__perm__": Literal["combobox", "searchbox", "spinbutton"],
+        "__imp__": Literal["textbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_0 = TypedDict(
+    "permitted_rule_input_0",
+    {
+        "type": Literal["button"],
+        "__perm__": Literal["checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_rule_input_1 = TypedDict(
+    "permitted_rule_input_1",
+    {
+        "type": Literal["checkbox"],
+        "__perm__": Literal["menuitemcheckbox", "option", "switch"],
+        "__imp__": Literal["checkbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_2 = TypedDict(
+    "permitted_rule_input_2",
+    {
+        "aria-pressed": Literal[True],
+        "type": Literal["checkbox"],
+        "__perm__": Literal["button"],
+        "__imp__": Literal["checkbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_3 = TypedDict(
+    "permitted_rule_input_3",
+    {
+        "type": Literal["color"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_4 = TypedDict(
+    "permitted_rule_input_4",
+    {
+        "type": Literal["date"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_5 = TypedDict(
+    "permitted_rule_input_5",
+    {
+        "type": Literal["datetime-local"],
+        "__perm__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_6 = TypedDict(
+    "permitted_rule_input_6",
+    {
+        "!list": Literal[True],
+        "type": Literal["email"],
+        "__perm__": Never,
+        "__imp__": Literal["textbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_7 = TypedDict(
+    "permitted_rule_input_7",
+    {
+        "type": Literal["file"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_8 = TypedDict(
+    "permitted_rule_input_8",
+    {
+        "type": Literal["hidden"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_9 = TypedDict(
+    "permitted_rule_input_9",
+    {
+        "type": Literal["image"],
+        "__perm__": Literal["checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_rule_input_10 = TypedDict(
+    "permitted_rule_input_10",
+    {
+        "type": Literal["month"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_11 = TypedDict(
+    "permitted_rule_input_11",
+    {
+        "type": Literal["number"],
+        "__perm__": Never,
+        "__imp__": Literal["spinbutton"],
+    },
+    total=False,
+)
+
+permitted_rule_input_12 = TypedDict(
+    "permitted_rule_input_12",
+    {
+        "type": Literal["password"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_13 = TypedDict(
+    "permitted_rule_input_13",
+    {
+        "type": Literal["radio"],
+        "__perm__": Literal["menuitemradio"],
+        "__imp__": Literal["radio"],
+    },
+    total=False,
+)
+
+permitted_rule_input_14 = TypedDict(
+    "permitted_rule_input_14",
+    {
+        "type": Literal["range"],
+        "__perm__": Never,
+        "__imp__": Literal["slider"],
+    },
+    total=False,
+)
+
+permitted_rule_input_15 = TypedDict(
+    "permitted_rule_input_15",
+    {
+        "type": Literal["reset"],
+        "__perm__": Literal["checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_rule_input_16 = TypedDict(
+    "permitted_rule_input_16",
+    {
+        "!list": Literal[True],
+        "type": Literal["search"],
+        "__perm__": Never,
+        "__imp__": Literal["searchbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_17 = TypedDict(
+    "permitted_rule_input_17",
+    {
+        "type": Literal["submit"],
+        "__perm__": Literal["checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"],
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_rule_input_18 = TypedDict(
+    "permitted_rule_input_18",
+    {
+        "!list": Literal[True],
+        "type": Literal["tel"],
+        "__perm__": Never,
+        "__imp__": Literal["textbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_19 = TypedDict(
+    "permitted_rule_input_19",
+    {
+        "?type": Literal["email", "search", "tel", "text", "url"] | None,
+        "list": Literal[True],
+        "__perm__": Never,
+        "__imp__": Literal["combobox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_20 = TypedDict(
+    "permitted_rule_input_20",
+    {
+        "type": Literal["time"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_input_21 = TypedDict(
+    "permitted_rule_input_21",
+    {
+        "!list": Literal[True],
+        "type": Literal["url"],
+        "__perm__": Never,
+        "__imp__": Literal["textbox"],
+    },
+    total=False,
+)
+
+permitted_rule_input_22 = TypedDict(
+    "permitted_rule_input_22",
+    {
+        "type": Literal["week"],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_ins = TypedDict(
+    "permitted_base_ins",
+    {
+        "__perm__": None,
+        "__imp__": Literal["insertion"],
+    },
+    total=False,
+)
+
+permitted_base_kbd = TypedDict(
+    "permitted_base_kbd",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_label = TypedDict(
+    "permitted_base_label",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_legend = TypedDict(
+    "permitted_base_legend",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_li = TypedDict(
+    "permitted_base_li",
+    {
+        "__perm__": Literal["menuitem", "menuitemcheckbox", "menuitemradio", "none", "option", "presentation", "radio", "separator", "tab", "treeitem"],
+        "__imp__": Literal["listitem"],
+    },
+    total=False,
+)
+
+permitted_base_link = TypedDict(
+    "permitted_base_link",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_main = TypedDict(
+    "permitted_base_main",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["main"],
+    },
+    total=False,
+)
+
+permitted_base_map = TypedDict(
+    "permitted_base_map",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_mark = TypedDict(
+    "permitted_base_mark",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_menu = TypedDict(
+    "permitted_base_menu",
+    {
+        "__perm__": Literal["directory", "group", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"],
+        "__imp__": Literal["list"],
+    },
+    total=False,
+)
+
+permitted_base_meta = TypedDict(
+    "permitted_base_meta",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_meter = TypedDict(
+    "permitted_base_meter",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["meter"],
+    },
+    total=False,
+)
+
+permitted_base_nav = TypedDict(
+    "permitted_base_nav",
+    {
+        "__perm__": Literal["menu", "menubar", "none", "presentation", "tablist"],
+        "__imp__": Literal["navigation"],
+    },
+    total=False,
+)
+
+permitted_base_noscript = TypedDict(
+    "permitted_base_noscript",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_object = TypedDict(
+    "permitted_base_object",
+    {
+        "__perm__": Literal["application", "document", "img"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_ol = TypedDict(
+    "permitted_base_ol",
+    {
+        "__perm__": Literal["directory", "group", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"],
+        "__imp__": Literal["list"],
+    },
+    total=False,
+)
+
+permitted_base_optgroup = TypedDict(
+    "permitted_base_optgroup",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["group"],
+    },
+    total=False,
+)
+
+permitted_base_option = TypedDict(
+    "permitted_base_option",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_option_0 = TypedDict(
+    "permitted_rule_option_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["option"],
+    },
+    total=False,
+)
+
+permitted_base_output = TypedDict(
+    "permitted_base_output",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["status"],
+    },
+    total=False,
+)
+
+permitted_base_p = TypedDict(
+    "permitted_base_p",
+    {
+        "__perm__": None,
+        "__imp__": Literal["paragraph"],
+    },
+    total=False,
+)
+
+permitted_base_picture = TypedDict(
+    "permitted_base_picture",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_pre = TypedDict(
+    "permitted_base_pre",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_progress = TypedDict(
+    "permitted_base_progress",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["progressbar"],
+    },
+    total=False,
+)
+
+permitted_base_q = TypedDict(
+    "permitted_base_q",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_rp = TypedDict(
+    "permitted_base_rp",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_rt = TypedDict(
+    "permitted_base_rt",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_ruby = TypedDict(
+    "permitted_base_ruby",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_s = TypedDict(
+    "permitted_base_s",
+    {
+        "__perm__": None,
+        "__imp__": Literal["deletion"],
+    },
+    total=False,
+)
+
+permitted_base_samp = TypedDict(
+    "permitted_base_samp",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_script = TypedDict(
+    "permitted_base_script",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_search = TypedDict(
+    "permitted_base_search",
+    {
+        "__perm__": Literal["form", "group", "none", "presentation", "region"],
+        "__imp__": Literal["search"],
+    },
+    total=False,
+)
+
+permitted_base_section = TypedDict(
+    "permitted_base_section",
+    {
+        "__perm__": Literal["alert", "alertdialog", "application", "banner", "complementary", "contentinfo", "dialog", "document", "feed", "group", "log", "main", "marquee", "navigation", "none", "note", "presentation", "search", "status", "tabpanel"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_section_0 = TypedDict(
+    "permitted_rule_section_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["region"],
+    },
+    total=False,
+)
+
+permitted_base_select = TypedDict(
+    "permitted_base_select",
+    {
+        "__perm__": Literal["menu"],
+        "__imp__": Literal["combobox"],
+    },
+    total=False,
+)
+
+permitted_rule_select_0 = TypedDict(
+    "permitted_rule_select_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+        "__imp__": Literal["listbox"],
+    },
+    total=False,
+)
+
+permitted_rule_select_1 = TypedDict(
+    "permitted_rule_select_1",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Literal["menu"],
+        "__imp__": Literal["combobox"],
+    },
+    total=False,
+)
+
+permitted_base_selectedcontent = TypedDict(
+    "permitted_base_selectedcontent",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_rule_selectedcontent_0 = TypedDict(
+    "permitted_rule_selectedcontent_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_slot = TypedDict(
+    "permitted_base_slot",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_small = TypedDict(
+    "permitted_base_small",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_source = TypedDict(
+    "permitted_base_source",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_span = TypedDict(
+    "permitted_base_span",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_strong = TypedDict(
+    "permitted_base_strong",
+    {
+        "__perm__": None,
+        "__imp__": Literal["strong"],
+    },
+    total=False,
+)
+
+permitted_base_style = TypedDict(
+    "permitted_base_style",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_sub = TypedDict(
+    "permitted_base_sub",
+    {
+        "__perm__": None,
+        "__imp__": Literal["subscript"],
+    },
+    total=False,
+)
+
+permitted_base_summary = TypedDict(
+    "permitted_base_summary",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["button"],
+    },
+    total=False,
+)
+
+permitted_base_sup = TypedDict(
+    "permitted_base_sup",
+    {
+        "__perm__": None,
+        "__imp__": Literal["superscript"],
+    },
+    total=False,
+)
+
+permitted_base_table = TypedDict(
+    "permitted_base_table",
+    {
+        "__perm__": None,
+        "__imp__": Literal["table"],
+    },
+    total=False,
+)
+
+permitted_base_tbody = TypedDict(
+    "permitted_base_tbody",
+    {
+        "__perm__": None,
+        "__imp__": Literal["rowgroup"],
+    },
+    total=False,
+)
+
+permitted_base_td = TypedDict(
+    "permitted_base_td",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_td_0 = TypedDict(
+    "permitted_rule_td_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["cell"],
+    },
+    total=False,
+)
+
+permitted_rule_td_1 = TypedDict(
+    "permitted_rule_td_1",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["gridcell"],
+    },
+    total=False,
+)
+
+permitted_rule_td_2 = TypedDict(
+    "permitted_rule_td_2",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+    },
+    total=False,
+)
+
+permitted_base_template = TypedDict(
+    "permitted_base_template",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_textarea = TypedDict(
+    "permitted_base_textarea",
+    {
+        "__perm__": Never,
+        "__imp__": Literal["textbox"],
+    },
+    total=False,
+)
+
+permitted_base_tfoot = TypedDict(
+    "permitted_base_tfoot",
+    {
+        "__perm__": None,
+        "__imp__": Literal["rowgroup"],
+    },
+    total=False,
+)
+
+permitted_base_th = TypedDict(
+    "permitted_base_th",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_rule_th_0 = TypedDict(
+    "permitted_rule_th_0",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["cell"],
+    },
+    total=False,
+)
+
+permitted_rule_th_1 = TypedDict(
+    "permitted_rule_th_1",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["gridcell"],
+    },
+    total=False,
+)
+
+permitted_rule_th_2 = TypedDict(
+    "permitted_rule_th_2",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["columnheader"],
+    },
+    total=False,
+)
+
+permitted_rule_th_3 = TypedDict(
+    "permitted_rule_th_3",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["rowheader"],
+    },
+    total=False,
+)
+
+permitted_rule_th_4 = TypedDict(
+    "permitted_rule_th_4",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["columnheader"],
+    },
+    total=False,
+)
+
+permitted_rule_th_5 = TypedDict(
+    "permitted_rule_th_5",
+    {
+        "__unknown__": Literal[True],
+        "__imp__": Literal["rowheader"],
+    },
+    total=False,
+)
+
+permitted_rule_th_6 = TypedDict(
+    "permitted_rule_th_6",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+    },
+    total=False,
+)
+
+permitted_base_thead = TypedDict(
+    "permitted_base_thead",
+    {
+        "__perm__": None,
+        "__imp__": Literal["rowgroup"],
+    },
+    total=False,
+)
+
+permitted_base_time = TypedDict(
+    "permitted_base_time",
+    {
+        "__perm__": None,
+        "__imp__": Literal["time"],
+    },
+    total=False,
+)
+
+permitted_base_title = TypedDict(
+    "permitted_base_title",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_tr = TypedDict(
+    "permitted_base_tr",
+    {
+        "__perm__": None,
+        "__imp__": Literal["row"],
+    },
+    total=False,
+)
+
+permitted_rule_tr_0 = TypedDict(
+    "permitted_rule_tr_0",
+    {
+        "__unknown__": Literal[True],
+        "__perm__": Never,
+    },
+    total=False,
+)
+
+permitted_base_track = TypedDict(
+    "permitted_base_track",
+    {
+        "__perm__": Never,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_u = TypedDict(
+    "permitted_base_u",
+    {
+        "__perm__": None,
+        "__imp__": Literal["generic"],
+    },
+    total=False,
+)
+
+permitted_base_ul = TypedDict(
+    "permitted_base_ul",
+    {
+        "__perm__": Literal["directory", "group", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"],
+        "__imp__": Literal["list"],
+    },
+    total=False,
+)
+
+permitted_base_var = TypedDict(
+    "permitted_base_var",
+    {
+        "__perm__": None,
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_video = TypedDict(
+    "permitted_base_video",
+    {
+        "__perm__": Literal["application"],
+        "__imp__": Never,
+    },
+    total=False,
+)
+
+permitted_base_wbr = TypedDict(
+    "permitted_base_wbr",
+    {
+        "__perm__": Literal["none", "presentation"],
+        "__imp__": Never,
+    },
+    total=False,
+)
 
 # fmt: on
 # END GENERATED by gen_html.py

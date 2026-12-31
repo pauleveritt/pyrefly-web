@@ -84,43 +84,48 @@ def str_literal(values: list[str]) -> str:
     return "Literal[" + ", ".join(json.dumps(v) for v in values) + "]"
 
 
-def overload_helper(
-    name: str, base_values, by_type: dict, *, permitted: bool
-) -> list[str]:
-    """Overloads for a ``type``-keyed schema helper with a default text overload."""
+def spec_type(spec: dict) -> str:
+    if spec["k"] == "all":
+        return "None"
+    if spec["k"] == "none":
+        return "Never"
+    return str_literal(spec["roles"])
 
-    def ret(values):
-        if permitted:
-            if values is None:
-                return "None"
-            if not values:
-                return "Never"
-            return str_literal(values)
+
+def pred_type(spec: dict) -> str:
+    if "present" in spec:
+        return "Literal[True]"
+    ty = str_literal(spec["values"])
+    if spec.get("absent"):
+        ty += " | None"
+    return ty
+
+
+def overload_helper(
+    name: str, base_values: list[str] | None, by_type: dict[str, list[str]]
+) -> list[str]:
+    """Overloads of a native-state helper keyed on literal ``type`` and a default."""
+
+    def ret(values: list[str]) -> str:
         return str_literal(values) if values else "None"
 
-    text_values = by_type.get("text", base_values)
+    text_values = by_type.get("text", base_values or [])
     lines = [
         f'@overload\ndef {name}(*, type: Literal["text"] = ...) -> {ret(text_values)}: ...\n'
     ]
-    groups: dict[tuple[str, ...] | None, list[str]] = {}
+    groups: dict[tuple[str, ...], list[str]] = {}
     for t, values in sorted(by_type.items()):
         if t == "text":
             continue
-        key = tuple(values) if values is not None else None
-        groups.setdefault(key, []).append(t)
+        groups.setdefault(tuple(values), []).append(t)
     for values, types in groups.items():
-        values_list = list(values) if values is not None else None
         lines.append(
-            f"@overload\ndef {name}(*, type: {str_literal(types)}) -> {ret(values_list)}: ...\n"
+            f"@overload\ndef {name}(*, type: {str_literal(types)}) -> {ret(list(values))}: ...\n"
         )
-    if permitted:
-        # A non-literal type can be any input type, so unknown roles stay unrestricted.
-        catch_ret = "None"
-    else:
-        all_states: set[str] = set(base_values or [])
-        for values in by_type.values():
-            all_states |= set(values or [])
-        catch_ret = str_literal(sorted(all_states)) if all_states else "None"
+    all_states: set[str] = set(base_values or [])
+    for values in by_type.values():
+        all_states |= set(values)
+    catch_ret = str_literal(sorted(all_states)) if all_states else "None"
     lines.append(f"@overload\ndef {name}(*, type: str) -> {catch_ret}: ...\n")
     lines.append(f"def {name}(*, type: str = ...) -> builtins.object: ...\n\n")
     return lines
@@ -159,43 +164,39 @@ def generate(data: dict) -> str:
             f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
         )
     out += functions
-    for kind in ("native_rules", "role_rules"):
-        for tag, rules in sorted(data.get(kind, {}).items()):
-            prefix = "native_rule_" if kind == "native_rules" else "role_rule_"
-            for i, rule in enumerate(rules):
-                out_values = rule["out"]
-                if kind == "native_rules":
-                    out_ty = str_literal(out_values)
-                else:
-                    out_ty = (
-                        "None"
-                        if out_values is None
-                        else ("Never" if not out_values else str_literal(out_values))
-                    )
-                fields_ = [("__out__", out_ty)]
-                for attr, vals in sorted(rule["preds"].items()):
-                    ty = "Literal[True]" if vals is None else str_literal(vals)
-                    fields_.append((attr, ty))
-                out.append(typed_dict(f"{prefix}{tag}_{i}", fields_))
+    for tag, rules in sorted(data.get("native_rules", {}).items()):
+        for i, rule in enumerate(rules):
+            fields_ = [("__out__", str_literal(rule["out"]))]
+            for attr, spec in sorted(rule["preds"].items()):
+                fields_.append((attr, pred_type(spec)))
+            out.append(typed_dict(f"native_rule_{tag}_{i}", fields_))
     for tag in sorted(data.get("native_by_type", {})):
         base_native = data["native"].get(tag)
         out += overload_helper(
-            f"native_{tag}", base_native, data["native_by_type"][tag], permitted=False
+            f"native_{tag}", base_native, data["native_by_type"][tag]
         )
-    for tag in sorted(data.get("permitted", {})):
-        spec = data["permitted"][tag]
-        if spec["types"]:
-            out += overload_helper(
-                f"permitted_roles_{tag}", spec["base"], spec["types"], permitted=True
+    for tag, spec in sorted(data.get("permitted", {}).items()):
+        out.append(
+            typed_dict(
+                f"permitted_base_{tag}",
+                [
+                    ("__perm__", spec_type(spec["perm"])),
+                    ("__imp__", spec_type(spec["imp"])),
+                ],
             )
-        else:
-            base = spec["base"]
-            ret = (
-                "None" if base is None else ("Never" if not base else str_literal(base))
-            )
-            out.append(
-                f"def permitted_roles_{tag}(*, type: str = ...) -> {ret}: ...\n\n"
-            )
+        )
+        for i, rule in enumerate(spec["rules"]):
+            if rule["preds"] is None:
+                # Unresolvable selector: no predicate fields means Unknown below
+                # unless the rule carries a special always-unknown marker.
+                fields_ = [("__unknown__", "Literal[True]")]
+            else:
+                fields_ = [(k, pred_type(v)) for k, v in sorted(rule["preds"].items())]
+            if "perm" in rule:
+                fields_.append(("__perm__", spec_type(rule["perm"])))
+            if "imp" in rule:
+                fields_.append(("__imp__", spec_type(rule["imp"])))
+            out.append(typed_dict(f"permitted_rule_{tag}_{i}", fields_))
     out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)
