@@ -2096,41 +2096,59 @@ fn decode_html_entities(text: &str) -> String {
     while let Some(i) = rest.find('&') {
         out.push_str(&rest[..i]);
         let after = &rest[i + 1..];
-        let Some(semi) = after.find(';') else {
+        // A reference name stops at `;`, `&`, `<`, `#`, or whitespace, so a bare
+        // `&` before a real reference (e.g. `Foo & Bar &copy;`) does not swallow
+        // the reference that follows.
+        if let Some(rest_after_hash) = after.strip_prefix('#') {
+            let hex = rest_after_hash.starts_with(['x', 'X']);
+            let digits = if hex {
+                &rest_after_hash[1..]
+            } else {
+                rest_after_hash
+            };
+            let n = digits
+                .bytes()
+                .take_while(|b| {
+                    if hex {
+                        b.is_ascii_hexdigit()
+                    } else {
+                        b.is_ascii_digit()
+                    }
+                })
+                .count();
+            if n > 0
+                && digits.as_bytes().get(n) == Some(&b';')
+                && let Some(ch) = (if hex {
+                    u32::from_str_radix(&digits[..n], 16).ok()
+                } else {
+                    digits[..n].parse::<u32>().ok()
+                })
+                .and_then(char::from_u32)
+            {
+                out.push(ch);
+                rest = &digits[n + 1..];
+                continue;
+            }
             out.push('&');
             rest = after;
             continue;
-        };
-        let name = &after[..semi];
-        if let Some(decoded) = html_entities::lookup(name) {
-            out.push_str(decoded);
-        } else if name.starts_with("#x") || name.starts_with("#X") {
-            match u32::from_str_radix(&name[2..], 16)
-                .ok()
-                .and_then(char::from_u32)
-            {
-                Some(ch) => out.push(ch),
-                None => {
-                    out.push('&');
-                    out.push_str(name);
-                    out.push(';');
-                }
-            }
-        } else if let Some(rest) = name.strip_prefix('#') {
-            match rest.parse::<u32>().ok().and_then(char::from_u32) {
-                Some(ch) => out.push(ch),
-                None => {
-                    out.push('&');
-                    out.push_str(name);
-                    out.push(';');
-                }
-            }
-        } else {
-            out.push('&');
-            out.push_str(name);
-            out.push(';');
         }
-        rest = &after[semi + 1..];
+        let mut n = 0;
+        for ch in after.chars() {
+            if ch == ';' || ch == '&' || ch == '<' || ch == '#' || ch.is_whitespace() || n >= 32 {
+                break;
+            }
+            n += ch.len_utf8();
+        }
+        if after.as_bytes().get(n) == Some(&b';')
+            && let Some(decoded) = html_entities::lookup(&after[..n])
+        {
+            out.push_str(decoded);
+            rest = &after[n + 1..];
+            continue;
+        }
+        out.push('&');
+        rest = after;
     }
     out.push_str(rest);
     out
