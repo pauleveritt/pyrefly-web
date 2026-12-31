@@ -254,11 +254,11 @@ def words(rep, seen=()) -> frozenset:
         sub = expand(*key)
         if sub is None:
             return frozenset() if key[1] in INERT else frozenset(["<ident>"])
-        extra = (
-            frozenset(["<color>"])
-            if (not key[0] and key[1] == "color")
-            else frozenset()
-        )
+        if not key[0] and key[1] == "color":
+            pair = (rep[1], rep[2]) in ((1, 2), (2, 2))
+            extra = frozenset(["<color-pair>" if pair else "<color>"])
+        else:
+            extra = frozenset()
         return words(sub, seen + (key,)) | extra
     if kind == "group":
         return words(node[1], seen)

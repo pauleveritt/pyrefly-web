@@ -25,9 +25,11 @@ pub(super) enum Kind {
     String,
     /// Color values, including two-color shorthands such as `scrollbar-color`.
     Color,
+    /// Color pairs for two-color shorthands such as `scrollbar-color`.
+    ColorPair,
 }
 
-pub(super) const KINDS: [(&str, Kind); 12] = [
+pub(super) const KINDS: [(&str, Kind); 13] = [
     ("<length>", Kind::Length),
     ("<percentage>", Kind::Percentage),
     ("<time>", Kind::Time),
@@ -40,6 +42,7 @@ pub(super) const KINDS: [(&str, Kind); 12] = [
     ("<ident>", Kind::Ident),
     ("<string>", Kind::String),
     ("<color>", Kind::Color),
+    ("<color-pair>", Kind::ColorPair),
 ];
 
 impl Kind {
@@ -57,7 +60,8 @@ impl Kind {
             Kind::Integer => ("a whole number", None),
             Kind::Ident => ("a name", None),
             Kind::String => ("a quoted string", None),
-            Kind::Color => ("two colors", None),
+            Kind::Color => ("a color", None),
+            Kind::ColorPair => ("two colors", None),
         }
     }
 }
@@ -133,3 +137,14 @@ pub(super) const UNITS: [(&str, Kind); 63] = [
 /// of the values they list, since they never fix a typo.
 pub(super) const CSS_WIDE_KEYWORDS: [&str; 5] =
     ["inherit", "initial", "unset", "revert", "revert-layer"];
+
+#[cfg(test)]
+mod tests {
+    use super::Kind;
+
+    #[test]
+    fn single_color_kind_is_named_a_color() {
+        assert_eq!(Kind::Color.describe().0, "a color");
+        assert_eq!(Kind::ColorPair.describe().0, "two colors");
+    }
+}

@@ -112,6 +112,7 @@ html(t'<div style="grid-gap: 4px"></div>')  # E: CSS property `grid-gap` is depr
 html(t'<div style="grid-column-gap: 4px"></div>')  # E: CSS property `grid-column-gap` is deprecated; write `column-gap` instead
 html(t'<div style="gap: 4px; column-gap: 4px"></div>')
 html(t'<div style="scrollbar-color: autoo"></div>')  # E: or two colors
+html(t'<div style="color: redd"></div>')  # E: or a color
 html(t'<div style="text-autospace: ideograph-alpha"></div>')
 html(t'<div style="text-autospace: normal"></div>')
 html(t'<div style="text-autospace: ideograph-alphaa"></div>')  # E: is not a valid value for CSS property `text-autospace`

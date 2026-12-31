@@ -76,7 +76,7 @@ CSSVocabulary = TypedDict("CSSVocabulary", {
     "content": Literal["<string>", "none", "normal"],
     "top": Literal["<length>", "<percentage>", "auto"],
     "rotate": Literal["<angle>", "<number>", "none", "x", "y", "z"],
-    "scrollbar-color": Literal["<color>", "auto"],
+    "scrollbar-color": Literal["<color-pair>", "auto"],
     "transition-duration": Literal["<time>"],
     "width": Literal["<length>", "<percentage>", "auto", "fit-content", "max-content", "min-content"],
     "z-index": Literal["<integer>", "auto"],

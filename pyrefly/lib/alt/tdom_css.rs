@@ -243,21 +243,23 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 let ty = self.expr_infer(e, errors);
                 if let Some((_, val_ty)) = self.unwrap_mapping_for_unpacking(&ty) {
                     let str_ty = self.heap.mk_class_type(self.stdlib.str().clone());
-                    let has_str = val_ty
-                        .as_unions()
-                        .iter()
-                        .any(|m| self.is_subset_eq(m, &str_ty));
-                    let has_other = val_ty
-                        .as_unions()
-                        .iter()
-                        .any(|m| !m.is_any() && !m.is_none() && !self.is_subset_eq(m, &str_ty));
-                    if val_ty.as_unions().len() > 1 && has_str && has_other {
+                    let float_ty = self.heap.mk_class_type(self.stdlib.float().clone());
+                    // Only flag unions with members outside the schema's accepted
+                    // style value types (str, float/int, None), so valid unions
+                    // such as str | int still fall through cleanly.
+                    let has_outside = val_ty.as_unions().iter().any(|m| {
+                        !(m.is_any()
+                            || m.is_none()
+                            || self.is_subset_eq(m, &str_ty)
+                            || self.is_subset_eq(m, &float_ty))
+                    });
+                    if val_ty.as_unions().len() > 1 && has_outside {
                         self.error(
                             errors,
                             value.range(),
                             ErrorKind::BadCssValue,
                             format!(
-                                "A style mapping with values of type `{}` mixes strings and non-string values, which tdom renders with no unit. Use strings with units such as \"10px\" or narrow the mapping's value type",
+                                "A style mapping with values of type `{}` includes values that are not CSS strings or numbers. Use strings with units such as \"10px\", numbers for number properties, or narrow the mapping's value type",
                                 self.display(val_ty)
                             ),
                         );

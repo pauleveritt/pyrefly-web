@@ -415,7 +415,18 @@ testcase!(
     env(),
     r#"
 from tdom import html
-def f(d: dict[str, str | int]):
+def f(d: dict[str, str | list[int]]):
     html(t'<div style={d}></div>')  # E: style mapping with values of type
+"#,
+);
+
+testcase!(
+    test_css_valid_str_number_mapping_not_flagged,
+    env(),
+    r#"
+from tdom import html
+def f(a: dict[str, str | int], b: dict[str, str | float]):
+    html(t'<div style={a}></div>')
+    html(t'<div style={b}></div>')
 "#,
 );

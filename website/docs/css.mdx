@@ -105,7 +105,7 @@ does not match the complete CSS grammar. Values such as `var()`, `calc()`, and
 - A component's `style` attribute is not checked as CSS. tdom converts it to a
   string before the component call.
 - A non-literal string or mapping falls back to the HTML schema's `style`
-  type, except mappings whose union value type mixes strings and other types.
+  type, except mappings with union value types beyond strings, numbers, and None.
 - Token order and keyword combinations are not fully checked. Some incomplete
   values pass when their individual tokens are valid.
 - Custom properties accept any CSS text. Vendor-prefixed values that are
