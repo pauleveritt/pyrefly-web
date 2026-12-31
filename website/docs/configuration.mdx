@@ -1849,9 +1849,10 @@ off by default and is enabled by the [`legacy`](#preset-legacy) preset.
 
 ### `tdom-intrinsics`
 
-The module whose functions declare the attributes of plain HTML elements and
-ARIA roles in tdom templates. The module is looked up like any Python import,
-so it can come from an installed package. See [HTML Support](html.mdx).
+The module whose functions and TypedDicts declare plain HTML elements, ARIA
+roles, and CSS properties in tdom templates. The module is looked up like any
+Python import, so it can come from an installed package. See [HTML
+Support](html.mdx) and [CSS Support](css.mdx).
 
 - Type: string module name
 - Default: `"tdom.intrinsics"`
@@ -1860,8 +1861,10 @@ so it can come from an installed package. See [HTML Support](html.mdx).
 ### `tdom-imports`
 
 Modules whose import turns on tdom checking in the importing module. An import
-of a module whose first component is in this list enables checking. See [tdom
-Support](tdom.mdx).
+enables checking when the imported module is an entry or a submodule of an
+entry, at component boundaries: with `["tdom"]`, both `tdom` and
+`tdom.helpers` count, while `tdom_extra` does not. Both `import` and `from`
+imports are recognized. See [tdom Support](tdom.mdx).
 
 - Type: list of strings
 - Default: `["tdom"]`

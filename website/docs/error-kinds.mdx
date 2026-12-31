@@ -259,7 +259,7 @@ with A(): ...  # `A` is missing an `__exit__` method!
 
 ## bad-css-value
 
-A CSS property in the `style` attribute of a plain HTML element in a [tdom](./tdom.mdx) t-string has a value that tdom would render as CSS the browser ignores: a number for a property that needs a unit, a `bool`, or a keyword the property does not accept. Property types come from `CSSProperties` in `tdom.intrinsics`.
+A CSS property in the `style` attribute of a plain HTML element in a [tdom](./tdom.mdx) t-string has a value that tdom would render as CSS the browser ignores: a number for a property that needs a unit, a `bool`, or a keyword the property does not accept. Property types come from `CSSProperties` and allowed keywords and token kinds from `CSSVocabulary` in `tdom.intrinsics`.
 
 ```python
 from tdom import html
@@ -3015,7 +3015,7 @@ Accessing a DataFrame column that does not exist in the inferred schema.
 
 ## unknown-css-property
 
-The `style` attribute of a plain HTML element in a [tdom](./tdom.mdx) t-string names a CSS property that `CSSProperties` in `tdom.intrinsics` does not declare. Custom properties (`--*`) are not checked.
+The `style` attribute of a plain HTML element in a [tdom](./tdom.mdx) t-string names a CSS property that `CSSProperties` in `tdom.intrinsics` does not declare. Property names match without regard to case, and deprecated properties report a hint naming their replacement. Custom properties (`--*`) and undeclared vendor-prefixed properties are not checked.
 
 ```python
 from tdom import html

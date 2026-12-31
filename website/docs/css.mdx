@@ -26,11 +26,13 @@ It also requires the schema module named by `tdom-intrinsics` (`tdom.intrinsics`
 by default) with a `css_properties` declaration. Without that declaration, CSS
 checking is off.
 
-The optional `css_vocabulary` declaration adds the allowed keywords and unit
-kinds for each property. Without it, the design still checks property names,
+The optional `css_vocabulary` declaration adds the allowed keywords and token
+kinds for each property. Without it, the checker still checks property names,
 unknown units, unitless numbers, and Python value types. It does not check
-keywords or whether a unit fits the property. The examples below assume both
-declarations.
+keywords or whether a unit fits the property. The optional `css_deprecated`
+declaration maps deprecated properties to their replacements, for the
+deprecation hint. The examples below assume both `css_properties` and
+`css_vocabulary`.
 
 CSS checks run only when the t-string has balanced tags. A non-void start tag
 must have a matching end tag. A void or self-closing element must use the HTML
@@ -94,9 +96,11 @@ In a style mapping, `None` omits the property. In CSS text, an interpolated
 `None` is rejected because tdom renders the word `None`.
 
 The checker reads dict literals (including string and f-string values), string
-literals, f-strings passed directly as the `style` value, and CSS text in the tag. It checks each token but
-does not match the complete CSS grammar. Values such as `var()`, `calc()`, and
-`url()` are accepted without checks inside the function.
+literals, f-strings passed directly as the `style` value, and CSS text in the
+tag. It checks each token but does not match the complete CSS grammar. Values
+such as `var()`, `calc()`, and `url()` are accepted without checks inside the
+function. Error ranges point at the offending token, including tokens inside
+escaped string literals and CSS text.
 
 ## Limitations
 

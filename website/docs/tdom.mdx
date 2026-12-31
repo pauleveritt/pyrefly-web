@@ -92,10 +92,20 @@ Pyrefly follows tdom's rules for turning a component tag into a call:
 - The content between the opening and closing tags passes as a `Template`
   named `children`, but only when the component declares that parameter.
 
-Repeated `class` and `style` attributes merge as they do in tdom. The
-`callback` format spec passes the result of calling the interpolated value.
+Literal attribute values are decoded as HTML character references, as tdom
+does, so `kind='a &amp; b'` passes `'a & b'`. An empty interpolated `class` or
+`style` value is typed as `None`, matching tdom's omitted attribute.
+
+Repeated `class` and `style` attributes merge as they do in tdom. An attribute
+literally named `children` is an error, as tdom reserves the name for the tag
+content. The `callback` format spec passes the result of calling the
+interpolated value.
+
 Components can be functions, classes, callable objects, or `functools.partial`
-objects. Pyrefly checks a class against its constructor.
+objects. Pyrefly checks a class against its constructor. A component callable
+cannot take `*args`, and a required positional-only parameter gets Pyrefly's
+positional argument error; tdom rejects both. A component that is not a class
+must return a `Template` or another callable, or Pyrefly reports `bad-return`.
 
 ## Limitations
 
@@ -119,4 +129,4 @@ objects. Pyrefly checks a class against its constructor.
 ### Feedback
 
 We welcome your feedback and suggestions. Please share your thoughts and ideas
-by opening an issue on [GitHub](https://github.com/pyrefly-org/pyrefly/issues).
+by opening an issue on [GitHub](https://github.com/pauleveritt/pyrefly-web/issues).

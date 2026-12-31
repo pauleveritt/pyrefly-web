@@ -12,6 +12,25 @@ description: How to install Pyrefly
 
 Pyrefly is available on [PyPI](https://pypi.org/project/pyrefly/) with a new minor release intended every ~2 months.
 
+<Since version="1.6.0">
+
+:::note pyrefly-web fork
+This site documents the unofficial [pyrefly-web](https://github.com/pauleveritt/pyrefly-web)
+fork, which adds tdom support. Install its release wheels without a Rust
+toolchain:
+
+```
+uv tool install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/web-v1.6.0.dev5+web.2
+```
+
+Or, in a virtual environment, use `pip` against the same link or install a
+downloaded wheel from the [latest release](https://github.com/pauleveritt/pyrefly-web/releases/tag/web-v1.6.0.dev5%2Bweb.2).
+The commands install the `pyrefly` command; uninstall the official `pyrefly`
+from the same environment first.
+:::
+
+</Since>
+
 ## Install
 
 You can use `uv`, `poetry`, `pip`, `pixi` or `conda` to install Pyrefly. The following commands show you how to install Pyrefly and run 2 basic commands: `init` and `check`.
