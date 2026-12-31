@@ -83,6 +83,7 @@ use crate::alt::callable::CallKeyword;
 use crate::alt::callable::CallValue;
 use crate::alt::callable::CallWithTypes;
 use crate::alt::expr::TypeOrExpr;
+use crate::alt::html_entities;
 use crate::error::collector::ErrorCollector;
 use crate::error::error::Error;
 
@@ -2101,23 +2102,29 @@ fn decode_html_entities(text: &str) -> String {
             continue;
         };
         let name = &after[..semi];
-        let decoded = match name {
-            "amp" => Some('&'),
-            "lt" => Some('<'),
-            "gt" => Some('>'),
-            "quot" => Some('"'),
-            "apos" => Some('\''),
-            "nbsp" => Some('\u{a0}'),
-            _ if name.starts_with("#x") || name.starts_with("#X") => {
-                u32::from_str_radix(&name[2..], 16)
-                    .ok()
-                    .and_then(char::from_u32)
+        if let Some(decoded) = html_entities::lookup(name) {
+            out.push_str(decoded);
+        } else if name.starts_with("#x") || name.starts_with("#X") {
+            match u32::from_str_radix(&name[2..], 16)
+                .ok()
+                .and_then(char::from_u32)
+            {
+                Some(ch) => out.push(ch),
+                None => {
+                    out.push('&');
+                    out.push_str(name);
+                    out.push(';');
+                }
             }
-            _ if name.starts_with('#') => name[1..].parse::<u32>().ok().and_then(char::from_u32),
-            _ => None,
-        };
-        if let Some(ch) = decoded {
-            out.push(ch);
+        } else if let Some(rest) = name.strip_prefix('#') {
+            match rest.parse::<u32>().ok().and_then(char::from_u32) {
+                Some(ch) => out.push(ch),
+                None => {
+                    out.push('&');
+                    out.push_str(name);
+                    out.push(';');
+                }
+            }
         } else {
             out.push('&');
             out.push_str(name);

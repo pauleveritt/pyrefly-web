@@ -723,7 +723,9 @@ from string.templatelib import Template
 from typing import Literal
 from tdom import html
 def K(*, kind: Literal["a & b"]) -> Template: ...
+def C(*, kind: Literal["©"]) -> Template: ...
 html(t"<{K} kind='a &amp; b' />")
+html(t"<{C} kind='&copy;' />")
 html(t"<{K} kind='a &#65; b' />")  # E: Argument `Literal['a A b']` is not assignable to parameter `kind`
 "#,
 );
