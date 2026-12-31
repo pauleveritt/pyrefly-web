@@ -47,8 +47,8 @@ jobs:
     if: ${{ (!inputs.is_rollback && success()) || inputs.is_rollback }}
     permissions:
       actions: read # download a previous run's artifacts for a rollback
-      contents: write # push the built site to the gh-pages branch
-      pages: read # read the Pages configuration in actions/configure-pages
+      pages: write # publish the site through the Pages deployment API
+      id-token: write # authenticate the Pages deployment
     steps:
       - name: Get current date
         id: date
@@ -84,9 +84,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Deploy to github pages
-        uses: JamesIves/github-pages-deploy-action@9d877eea73427180ae43cf98e8914934fe157a1a  # v4
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH: gh-pages # The branch the action should deploy to.
-          FOLDER: website/build # The folder the action should deploy.
+          path: website/build
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

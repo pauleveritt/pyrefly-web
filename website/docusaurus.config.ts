@@ -36,7 +36,7 @@ try {
 
 const baseUrl = process.env.DOCUSAURUS_BASE_URL || '/';
 
-const siteUrl = 'https://pyrefly.org';
+const siteUrl = process.env.DOCUSAURUS_SITE_URL || 'https://pyrefly.org';
 
 const repoRoot = path.resolve(__dirname, '..');
 const versionPolicy = loadVersionPolicy(repoRoot);
@@ -657,10 +657,10 @@ const config: Config = {
     scripts: [
         'https://buttons.github.io/buttons.js',
         'https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js',
-        '/js/code-block-buttons.js',
-        '/js/gtag-fragment-tracking.js',
+        baseUrl + 'js/code-block-buttons.js',
+        baseUrl + 'js/gtag-fragment-tracking.js',
     ],
-    stylesheets: ['/css/code-block-buttons.css']
+    stylesheets: [baseUrl + 'css/code-block-buttons.css']
 };
 
 export default async function createConfig(): Promise<Config> {

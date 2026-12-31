@@ -56,7 +56,13 @@ jobs:
         run: cargo install --locked wasm-opt --version 0.116.1
       - name: Build
         working-directory: ./website
+        env:
+          # This fork publishes the site at https://pauleveritt.github.io/pyrefly-web/.
+          DOCUSAURUS_BASE_URL: /pyrefly-web/
+          DOCUSAURUS_SITE_URL: https://pauleveritt.github.io
         run: cargo version && chmod +x scripts/build.sh && scripts/build.sh && yarn build-wasm-for-test
+      - name: Remove the upstream custom domain from the build
+        run: rm -f website/build/CNAME
       - name: Typecheck
         working-directory: ./website
         run: yarn tsc --noEmit
