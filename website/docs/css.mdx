@@ -67,6 +67,7 @@ page = html(t'<p style={ {"fontSize": "16px"} }>Text</p>')
 
 Custom properties such as `--accent-color` are accepted. Unknown properties
 with a vendor prefix, such as `-webkit-` or `-moz-`, are left to the browser.
+Deprecated properties such as `grid-gap` report a hint naming their replacement.
 
 ## Values and Python types
 
@@ -92,8 +93,8 @@ a number. A `bool` is rejected because tdom renders it as `True` or `False`.
 In a style mapping, `None` omits the property. In CSS text, an interpolated
 `None` is rejected because tdom renders the word `None`.
 
-The checker reads dict literals, string literals, f-strings passed directly as
-the `style` value, and CSS text written in the tag. It checks each token but
+The checker reads dict literals (including string and f-string values), string
+literals, f-strings passed directly as the `style` value, and CSS text in the tag. It checks each token but
 does not match the complete CSS grammar. Values such as `var()`, `calc()`, and
 `url()` are accepted without checks inside the function.
 
@@ -104,8 +105,7 @@ does not match the complete CSS grammar. Values such as `var()`, `calc()`, and
 - A component's `style` attribute is not checked as CSS. tdom converts it to a
   string before the component call.
 - A non-literal string or mapping falls back to the HTML schema's `style`
-  type. An f-string used as a dict value is accepted as `str` without CSS
-  checks.
+  type, except mappings whose union value type mixes strings and other types.
 - Token order and keyword combinations are not fully checked. Some incomplete
   values pass when their individual tokens are valid.
 - Custom properties accept any CSS text. Vendor-prefixed values that are

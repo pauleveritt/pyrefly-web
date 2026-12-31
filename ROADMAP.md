@@ -37,7 +37,7 @@ Section numbers below refer to the capture named in the source column.
 | --- | --- | --- | --- |
 | tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 85 tests, two of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
 | HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
-| CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 37 CSS tests and generated-schema tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
+| CSS | Implemented on the `integration` model: `style` checking on plain elements, `unknown-css-property` and `bad-css-value` error kinds and presets, `tdom-spike/gen_css.py` and generated declarations. 40 CSS tests and generated-schema tests. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
 The CSS prototype is on `spike/tdom-css` in the original Pyrefly checkout at
 `/Users/pauleveritt/PycharmProjects/pyrefly`, with `pyrefly/lib/alt/tdom_css.rs`
@@ -96,12 +96,6 @@ The CSS checker is rebuilt on the newer element model. Its remaining gaps:
 
 | # | Work | Source |
 | --- | --- | --- |
-| C2 | Add a color kind marker, so `scrollbar-color: autoo` can say "or two colors". | CSS capture §6, §7 |
-| C3 | Add hints for deprecated names, such as `grid-gap` to `gap`. | CSS capture §6, §7 |
-| C4 | Report a CSS message, not Pyrefly's generic assignment error, for dicts whose value type is a union, such as `dict[str, str \| int]`. | CSS capture §6 |
-| C5 | Check an f-string used as a dict value. | CSS capture §6 |
-| C6 | Give token-precise ranges inside string literals that contain escape sequences; the whole string is underlined today. | CSS capture §6 |
-| C7 | Fill the keywords for `text-autospace`, for example from css-tree's patched data. | CSS capture §6 |
 | C8 | Close the 29-property gap where a kind is accepted alone but the grammar needs a partner. | CSS capture §6 |
 | C9 | Answer "is this a complete value" in the generator with css-tree rather than by hand. | CSS capture §6, §7 |
 

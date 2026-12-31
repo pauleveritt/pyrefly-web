@@ -1,6 +1,8 @@
 """Generate the CSS block of intrinsics.py from mdn-data.
 
-Usage: python gen_css.py [--check] <mdn-data package dir> [intrinsics.py]
+Usage: python gen_css.py [--check] [--patch <css-tree patch.json>] <mdn-data package dir> [intrinsics.py]
+
+Pass --patch with css-tree's data/patch.json to supply types mdn-data lacks (such as <autospace>).
 
 Two TypedDicts come out, both keyed by property name and generated from the value
 grammars in mdn-data's ``css/properties.json``, with ``<name>`` and ``<'property'>``
@@ -64,11 +66,28 @@ EXTRA_KEYWORDS = {
     "writing-mode": ["lr", "lr-tb", "rl", "tb", "tb-rl"],
 }
 
-ARGS = [a for a in sys.argv[1:] if a != "--check"]
-CHECK = "--check" in sys.argv[1:]
+ARGV = sys.argv[1:]
+CHECK = "--check" in ARGV
+ARGS = []
+patch_path = None
+_i = 0
+while _i < len(ARGV):
+    if ARGV[_i] == "--patch" and _i + 1 < len(ARGV):
+        patch_path = Path(ARGV[_i + 1])
+        _i += 2
+    elif ARGV[_i] == "--check":
+        _i += 1
+    else:
+        ARGS.append(ARGV[_i])
+        _i += 1
+
 mdn = Path(ARGS[0]) / "css"
 properties = json.loads((mdn / "properties.json").read_text())
-syntaxes = json.loads((mdn / "syntaxes.json").read_text())
+syntaxes = dict(json.loads((mdn / "syntaxes.json").read_text()))
+if patch_path is not None:
+    for _k, _v in json.loads(patch_path.read_text()).get("types", {}).items():
+        if isinstance(_v, dict) and "syntax" in _v:
+            syntaxes.setdefault(_k, _v)
 
 TOKEN = re.compile(
     r"\s*(\|\||\||&&|\[|\]|<'[^']+'>|<[^>]+>|[A-Za-z-][A-Za-z0-9-]*\(|"
@@ -235,7 +254,12 @@ def words(rep, seen=()) -> frozenset:
         sub = expand(*key)
         if sub is None:
             return frozenset() if key[1] in INERT else frozenset(["<ident>"])
-        return words(sub, seen + (key,))
+        extra = (
+            frozenset(["<color>"])
+            if (not key[0] and key[1] == "color")
+            else frozenset()
+        )
+        return words(sub, seen + (key,)) | extra
     if kind == "group":
         return words(node[1], seen)
     if kind in ("|", "||", "&&", "seq"):
@@ -281,6 +305,13 @@ def field_type(name: str, node) -> str:
     return "str | None"
 
 
+deprecated_props = {}
+for _name, _data in sorted(properties.items()):
+    if _data.get("status") in ("obsolete", "deprecated") and "mdn_url" in _data:
+        _slug = _data["mdn_url"].rstrip("/").rsplit("/", 1)[-1].lower()
+        if _slug in properties and _slug != _name and "syntax" in properties[_slug]:
+            deprecated_props[_name] = _slug
+
 props, vocab = [], []
 for name, data in sorted(properties.items()):
     if "syntax" not in data:
@@ -314,9 +345,18 @@ def build_block() -> str:
         'CSSVocabulary = TypedDict("CSSVocabulary", {\n',
         *vocab,
         "}, total=False)\n",
+        'CSSDeprecated = TypedDict("CSSDeprecated", {\n',
+        *(
+            f"    {json.dumps(k)}: {literal([v])},\n"
+            for k, v in sorted(deprecated_props.items())
+        ),
+        "}, total=False)\n",
         "\n",
         "def css_properties(**props: Unpack[CSSProperties]) -> None:\n",
         '    """The declarations a `style` dict or string may contain, one per property."""\n',
+        "\n",
+        "def css_deprecated(**props: Unpack[CSSDeprecated]) -> None:\n",
+        '    """Deprecated CSS properties mapped to their replacement property."""\n',
         "\n",
         "def css_vocabulary(**props: Unpack[CSSVocabulary]) -> None:\n",
         '    """The keywords and token kinds each property\'s value text may contain."""\n',

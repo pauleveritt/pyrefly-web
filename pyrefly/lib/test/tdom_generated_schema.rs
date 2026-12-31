@@ -102,3 +102,18 @@ html(t'<div style="width: 10px; opacity: 0.5; transition-duration: 200ms"></div>
 html(t'<div style="-webkit-user-select: none; --brand: seafoam"></div>')
 "#,
 );
+
+testcase!(
+    test_real_schema_deprecated_and_text_autospace,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="grid-gap: 4px"></div>')  # E: CSS property `grid-gap` is deprecated; write `gap` instead
+html(t'<div style="grid-column-gap: 4px"></div>')  # E: CSS property `grid-column-gap` is deprecated; write `column-gap` instead
+html(t'<div style="gap: 4px; column-gap: 4px"></div>')
+html(t'<div style="scrollbar-color: autoo"></div>')  # E: or two colors
+html(t'<div style="text-autospace: ideograph-alpha"></div>')
+html(t'<div style="text-autospace: normal"></div>')
+html(t'<div style="text-autospace: ideograph-alphaa"></div>')  # E: is not a valid value for CSS property `text-autospace`
+"#,
+);

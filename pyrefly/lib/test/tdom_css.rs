@@ -388,3 +388,34 @@ def f(w: int, v: list[int], m: dict[str, list[int]]):
     html(t'<div style={ {**m} }></div>')  # E: not assignable to parameter `style`
 "#,
 );
+
+testcase!(
+    test_css_color_kind_listed_as_two_colors,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="scrollbar-color: autoo"></div>')  # E: or two colors
+"#,
+);
+
+testcase!(
+    test_css_fstring_dict_value_checked,
+    env(),
+    r#"
+from tdom import html
+def f(d: str, w: int):
+    html(t'<div style={ {"display": f"flx"} }></div>')  # E: `flx` is not a valid value for CSS property `display`
+    html(t'<div style={ {"width": f"{w}"} }></div>')  # E: CSS property `width`
+    html(t'<div style={ {"width": f"{w}px"} }></div>')
+"#,
+);
+
+testcase!(
+    test_css_union_mapping_value_gets_css_message,
+    env(),
+    r#"
+from tdom import html
+def f(d: dict[str, str | int]):
+    html(t'<div style={d}></div>')  # E: style mapping with values of type
+"#,
+);

@@ -1459,14 +1459,97 @@ pub(crate) fn interpolated_atoms<'a>(
 }
 
 /// The atoms of a string literal's text, each part between its quotes.
-pub(crate) fn string_literal_atoms(lit: &ExprStringLiteral) -> Vec<HtmlAtom<'static>> {
+/// Append decoded characters with source spans derived from their raw Python
+/// escape spellings in `raw`, so tokens inside escaped literals still get narrow
+/// source ranges.
+pub(crate) fn push_escaped_text(
+    raw: &str,
+    decoded: &str,
+    source_range: TextRange,
+    atoms: &mut Vec<HtmlAtom<'_>>,
+) {
+    let raw_bytes = raw.as_bytes();
+    let mut rpos = 0usize;
+    for ch in decoded.chars() {
+        // Skip line continuations (`\\\n`, `\\\r\n`, `\\\r`), which produce no character.
+        while rpos < raw.len() && raw_bytes[rpos] == b'\\' {
+            if raw_bytes.get(rpos + 1) == Some(&b'\n') {
+                rpos += 2;
+            } else if raw_bytes.get(rpos + 1) == Some(&b'\r') {
+                rpos += if raw_bytes.get(rpos + 2) == Some(&b'\n') {
+                    3
+                } else {
+                    2
+                };
+            } else {
+                break;
+            }
+        }
+        let start = rpos;
+        if rpos < raw.len() && raw_bytes[rpos] == b'\\' {
+            let next = raw_bytes.get(rpos + 1).copied();
+            let width = match next {
+                Some(b'x') => 4,
+                Some(b'u') => 6,
+                Some(b'U') => 10,
+                Some(b'N') if raw_bytes.get(rpos + 2) == Some(&b'{') => {
+                    raw[rpos..].find('}').map_or(2, |i| i + 1)
+                }
+                Some(b'0'..=b'7') => {
+                    let mut n = 1;
+                    while n < 4
+                        && raw_bytes
+                            .get(rpos + n)
+                            .is_some_and(|b| matches!(b, b'0'..=b'7'))
+                    {
+                        n += 1;
+                    }
+                    n
+                }
+                Some(_) if ch != '\\' => 2,
+                Some(_) => 1,
+                None => 1,
+            };
+            rpos = (rpos + width).min(raw.len());
+        } else if rpos < raw.len() {
+            let step = raw[rpos..].chars().next().map_or(1, |c| c.len_utf8());
+            rpos = (rpos + step).min(raw.len());
+        }
+        let span = if rpos > start {
+            TextRange::new(
+                source_range.start() + TextSize::try_from(start).expect("small"),
+                source_range.start() + TextSize::try_from(rpos).expect("small"),
+            )
+        } else {
+            TextRange::at(
+                source_range.start() + TextSize::try_from(start).expect("small"),
+                1.into(),
+            )
+        };
+        for b in ch.to_string().as_bytes() {
+            atoms.push(HtmlAtom::Ch(*b, span));
+        }
+    }
+}
+
+pub(crate) fn string_literal_atoms(
+    source: &str,
+    lit: &ExprStringLiteral,
+) -> Vec<HtmlAtom<'static>> {
     let mut atoms = Vec::new();
     for part in lit.value.iter() {
         let content = TextRange::new(
             part.range.start() + part.flags.opener_len(),
             part.range.end() - part.flags.closer_len(),
         );
-        push_text(&mut atoms, &part.value, content);
+        let raw = source
+            .get(content.start().to_usize()..content.end().to_usize())
+            .unwrap_or("");
+        if raw.len() == part.value.len() {
+            push_text(&mut atoms, &part.value, content);
+        } else {
+            push_escaped_text(raw, &part.value, content, &mut atoms);
+        }
     }
     atoms
 }
@@ -1972,4 +2055,41 @@ fn parse_tag<'a>(
 /// interpolations, so they are whole UTF-8.
 fn decode(bytes: Vec<u8>) -> String {
     String::from_utf8(bytes).expect("text runs end only at ASCII bytes or interpolations")
+}
+
+#[cfg(test)]
+mod css_range_tests {
+    use ruff_text_size::{Ranged, TextRange, TextSize};
+
+    use super::{HtmlAtom, push_escaped_text};
+
+    #[test]
+    fn escaped_string_atoms_map_colr_range() {
+        let raw = r"color: red;\n colr: blue";
+        let decoded = "color: red;\n colr: blue";
+        let base = TextSize::try_from(40usize).expect("small");
+        let mut atoms = Vec::new();
+        push_escaped_text(
+            raw,
+            decoded,
+            TextRange::new(base, base + TextSize::try_from(raw.len()).expect("len")),
+            &mut atoms,
+        );
+        let raw_pos = raw.find("colr").expect("colr in raw");
+        let colr_range = TextRange::new(
+            base + TextSize::try_from(raw_pos).expect("u"),
+            base + TextSize::try_from(raw_pos + 4).expect("u"),
+        );
+        let overlapping: Vec<TextRange> = atoms
+            .iter()
+            .map(|a| a.range())
+            .filter(|r| r.start() >= colr_range.start() && r.end() <= colr_range.end())
+            .collect();
+        assert_eq!(
+            overlapping.len(),
+            4,
+            "expected 4 byte atoms for colr, got {overlapping:?}"
+        );
+        assert!(overlapping.windows(2).all(|w| w[0].end() == w[1].start()));
+    }
 }
