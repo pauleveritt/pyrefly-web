@@ -1979,9 +1979,6 @@
   "wbr": {}
  },
  "native": {
-  "button": [
-   "aria-expanded"
-  ],
   "h1": [
    "aria-level"
   ],
@@ -2000,12 +1997,6 @@
   "h6": [
    "aria-level"
   ],
-  "input": [
-   "aria-checked",
-   "aria-valuemax",
-   "aria-valuemin",
-   "aria-valuenow"
-  ],
   "meter": [
    "aria-valuemax",
    "aria-valuemin",
@@ -2021,5 +2012,2345 @@
   "select": [
    "aria-multiselectable"
   ]
+ },
+ "native_by_type": {
+  "input": {
+   "button": [],
+   "checkbox": [
+    "aria-checked"
+   ],
+   "color": [],
+   "date": [],
+   "datetime-local": [],
+   "file": [],
+   "hidden": [],
+   "image": [],
+   "month": [],
+   "number": [
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow"
+   ],
+   "password": [],
+   "radio": [
+    "aria-checked"
+   ],
+   "range": [
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow"
+   ],
+   "reset": [],
+   "submit": [],
+   "time": [],
+   "week": []
+  }
+ },
+ "native_rules": {
+  "button": [
+   {
+    "preds": {
+     "popovertarget": {
+      "present": true
+     }
+    },
+    "out": [
+     "aria-expanded"
+    ]
+   },
+   {
+    "preds": {
+     "commandfor": {
+      "present": true
+     },
+     "?command": {
+      "values": [
+       "hide-popover",
+       "show-popover",
+       "toggle-popover"
+      ]
+     }
+    },
+    "out": [
+     "aria-expanded"
+    ]
+   }
+  ]
+ },
+ "permitted": {
+  "a": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "button",
+     "checkbox",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "switch",
+     "tab",
+     "treeitem"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "link"
+    ]
+   },
+   "rules": [
+    {
+     "preds": {
+      "!href": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "all"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "generic"
+      ]
+     }
+    }
+   ]
+  },
+  "abbr": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "address": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "group"
+    ]
+   },
+   "rules": []
+  },
+  "area": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "link"
+    ]
+   },
+   "rules": [
+    {
+     "preds": {
+      "!href": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "button",
+       "link"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "generic"
+      ]
+     }
+    }
+   ]
+  },
+  "article": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application",
+     "document",
+     "feed",
+     "main",
+     "none",
+     "presentation",
+     "region"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "article"
+    ]
+   },
+   "rules": []
+  },
+  "aside": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "feed",
+     "none",
+     "note",
+     "presentation",
+     "region",
+     "search"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "complementary"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "generic"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "complementary"
+      ]
+     }
+    }
+   ]
+  },
+  "audio": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "b": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "base": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "bdi": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "bdo": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "blockquote": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "blockquote"
+    ]
+   },
+   "rules": []
+  },
+  "body": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "br": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "button": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "checkbox",
+     "combobox",
+     "gridcell",
+     "link",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "button"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "canvas": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "caption": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "caption"
+    ]
+   },
+   "rules": []
+  },
+  "cite": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "code": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "code"
+    ]
+   },
+   "rules": []
+  },
+  "col": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "colgroup": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "data": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "datalist": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "listbox"
+    ]
+   },
+   "rules": []
+  },
+  "dd": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "del": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "deletion"
+    ]
+   },
+   "rules": []
+  },
+  "details": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "group"
+    ]
+   },
+   "rules": []
+  },
+  "dfn": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "term"
+    ]
+   },
+   "rules": []
+  },
+  "dialog": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "alertdialog"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "dialog"
+    ]
+   },
+   "rules": []
+  },
+  "div": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "list",
+      "roles": [
+       "none",
+       "presentation"
+      ]
+     }
+    }
+   ]
+  },
+  "dl": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "group",
+     "list",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "dt": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "listitem"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "em": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "emphasis"
+    ]
+   },
+   "rules": []
+  },
+  "embed": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application",
+     "document",
+     "img",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "fieldset": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "radiogroup"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "group"
+    ]
+   },
+   "rules": []
+  },
+  "figcaption": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "group",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "figure": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "figure"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "footer": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "group",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "contentinfo"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "generic"
+      ]
+     }
+    }
+   ]
+  },
+  "form": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "search"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "form"
+      ]
+     }
+    }
+   ]
+  },
+  "h1": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "h2": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "h3": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "h4": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "h5": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "h6": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation",
+     "tab"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "heading"
+    ]
+   },
+   "rules": []
+  },
+  "head": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "header": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "group",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "banner"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "generic"
+      ]
+     }
+    }
+   ]
+  },
+  "hgroup": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "hr": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "separator"
+    ]
+   },
+   "rules": []
+  },
+  "html": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "document",
+     "generic"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "i": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "iframe": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application",
+     "document",
+     "img",
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "img": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "button",
+     "checkbox",
+     "link",
+     "math",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "meter",
+     "option",
+     "progressbar",
+     "radio",
+     "scrollbar",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "img"
+    ]
+   },
+   "rules": [
+    {
+     "preds": {
+      "alt": {
+       "values": [
+        ""
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "none",
+       "presentation"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "img"
+      ]
+     }
+    }
+   ]
+  },
+  "input": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "combobox",
+     "searchbox",
+     "spinbutton"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "textbox"
+    ]
+   },
+   "rules": [
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "button"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "checkbox",
+       "combobox",
+       "gridcell",
+       "link",
+       "menuitem",
+       "menuitemcheckbox",
+       "menuitemradio",
+       "option",
+       "radio",
+       "separator",
+       "slider",
+       "switch",
+       "tab",
+       "treeitem"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "button"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "checkbox"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "menuitemcheckbox",
+       "option",
+       "switch"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "checkbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "checkbox"
+       ]
+      },
+      "aria-pressed": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "button"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "checkbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "color"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "date"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "datetime-local"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "email"
+       ]
+      },
+      "!list": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "textbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "file"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "hidden"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "image"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "checkbox",
+       "gridcell",
+       "link",
+       "menuitem",
+       "menuitemcheckbox",
+       "menuitemradio",
+       "option",
+       "radio",
+       "separator",
+       "slider",
+       "switch",
+       "tab",
+       "treeitem"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "button"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "month"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "number"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "spinbutton"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "password"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "radio"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "menuitemradio"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "radio"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "range"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "slider"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "reset"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "checkbox",
+       "combobox",
+       "gridcell",
+       "link",
+       "menuitem",
+       "menuitemcheckbox",
+       "menuitemradio",
+       "option",
+       "radio",
+       "separator",
+       "slider",
+       "switch",
+       "tab",
+       "treeitem"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "button"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "search"
+       ]
+      },
+      "!list": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "searchbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "submit"
+       ]
+      }
+     },
+     "perm": {
+      "k": "list",
+      "roles": [
+       "checkbox",
+       "combobox",
+       "gridcell",
+       "link",
+       "menuitem",
+       "menuitemcheckbox",
+       "menuitemradio",
+       "option",
+       "radio",
+       "separator",
+       "slider",
+       "switch",
+       "tab",
+       "treeitem"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "button"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "tel"
+       ]
+      },
+      "!list": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "textbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "?type": {
+       "values": [
+        "email",
+        "search",
+        "tel",
+        "text",
+        "url"
+       ],
+       "absent": true
+      },
+      "list": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "combobox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "time"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "url"
+       ]
+      },
+      "!list": {
+       "present": true
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "textbox"
+      ]
+     }
+    },
+    {
+     "preds": {
+      "type": {
+       "values": [
+        "week"
+       ]
+      }
+     },
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "ins": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "insertion"
+    ]
+   },
+   "rules": []
+  },
+  "kbd": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "label": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "legend": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "li": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "none",
+     "option",
+     "presentation",
+     "radio",
+     "separator",
+     "tab",
+     "treeitem"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "listitem"
+    ]
+   },
+   "rules": []
+  },
+  "link": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "main": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "main"
+    ]
+   },
+   "rules": []
+  },
+  "map": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "mark": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "menu": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "directory",
+     "group",
+     "listbox",
+     "menu",
+     "menubar",
+     "none",
+     "presentation",
+     "radiogroup",
+     "tablist",
+     "toolbar",
+     "tree"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "list"
+    ]
+   },
+   "rules": []
+  },
+  "meta": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "meter": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "meter"
+    ]
+   },
+   "rules": []
+  },
+  "nav": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "menu",
+     "menubar",
+     "none",
+     "presentation",
+     "tablist"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "navigation"
+    ]
+   },
+   "rules": []
+  },
+  "noscript": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "object": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application",
+     "document",
+     "img"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "ol": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "directory",
+     "group",
+     "listbox",
+     "menu",
+     "menubar",
+     "none",
+     "presentation",
+     "radiogroup",
+     "tablist",
+     "toolbar",
+     "tree"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "list"
+    ]
+   },
+   "rules": []
+  },
+  "optgroup": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "group"
+    ]
+   },
+   "rules": []
+  },
+  "option": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "option"
+      ]
+     }
+    }
+   ]
+  },
+  "output": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "status"
+    ]
+   },
+   "rules": []
+  },
+  "p": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "paragraph"
+    ]
+   },
+   "rules": []
+  },
+  "picture": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "pre": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "progress": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "progressbar"
+    ]
+   },
+   "rules": []
+  },
+  "q": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "rp": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "rt": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "ruby": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "s": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "deletion"
+    ]
+   },
+   "rules": []
+  },
+  "samp": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "script": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "search": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "form",
+     "group",
+     "none",
+     "presentation",
+     "region"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "search"
+    ]
+   },
+   "rules": []
+  },
+  "section": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "alert",
+     "alertdialog",
+     "application",
+     "banner",
+     "complementary",
+     "contentinfo",
+     "dialog",
+     "document",
+     "feed",
+     "group",
+     "log",
+     "main",
+     "marquee",
+     "navigation",
+     "none",
+     "note",
+     "presentation",
+     "search",
+     "status",
+     "tabpanel"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "region"
+      ]
+     }
+    }
+   ]
+  },
+  "select": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "menu"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "combobox"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "listbox"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "perm": {
+      "k": "list",
+      "roles": [
+       "menu"
+      ]
+     },
+     "imp": {
+      "k": "list",
+      "roles": [
+       "combobox"
+      ]
+     }
+    }
+   ]
+  },
+  "selectedcontent": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     },
+     "imp": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "slot": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "small": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "source": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "span": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "strong": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "strong"
+    ]
+   },
+   "rules": []
+  },
+  "style": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "sub": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "subscript"
+    ]
+   },
+   "rules": []
+  },
+  "summary": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "button"
+    ]
+   },
+   "rules": []
+  },
+  "sup": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "superscript"
+    ]
+   },
+   "rules": []
+  },
+  "table": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "table"
+    ]
+   },
+   "rules": []
+  },
+  "tbody": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "rowgroup"
+    ]
+   },
+   "rules": []
+  },
+  "td": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "cell"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "gridcell"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "template": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "textarea": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "textbox"
+    ]
+   },
+   "rules": []
+  },
+  "tfoot": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "rowgroup"
+    ]
+   },
+   "rules": []
+  },
+  "th": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": [
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "cell"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "gridcell"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "columnheader"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "rowheader"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "columnheader"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "imp": {
+      "k": "list",
+      "roles": [
+       "rowheader"
+      ]
+     }
+    },
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "thead": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "rowgroup"
+    ]
+   },
+   "rules": []
+  },
+  "time": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "time"
+    ]
+   },
+   "rules": []
+  },
+  "title": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "tr": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "row"
+    ]
+   },
+   "rules": [
+    {
+     "preds": null,
+     "perm": {
+      "k": "none"
+     }
+    }
+   ]
+  },
+  "track": {
+   "perm": {
+    "k": "none"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "u": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "generic"
+    ]
+   },
+   "rules": []
+  },
+  "ul": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "directory",
+     "group",
+     "listbox",
+     "menu",
+     "menubar",
+     "none",
+     "presentation",
+     "radiogroup",
+     "tablist",
+     "toolbar",
+     "tree"
+    ]
+   },
+   "imp": {
+    "k": "list",
+    "roles": [
+     "list"
+    ]
+   },
+   "rules": []
+  },
+  "var": {
+   "perm": {
+    "k": "all"
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "video": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "application"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  },
+  "wbr": {
+   "perm": {
+    "k": "list",
+    "roles": [
+     "none",
+     "presentation"
+    ]
+   },
+   "imp": {
+    "k": "none"
+   },
+   "rules": []
+  }
  }
 }

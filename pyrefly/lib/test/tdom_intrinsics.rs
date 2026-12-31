@@ -35,7 +35,7 @@ def html(template: Template) -> Node: ...
         r#"
 import builtins
 from collections.abc import Mapping, Sequence
-from typing import Literal, Required, TypedDict, Unpack
+from typing import Literal, Required, TypedDict, Unpack, overload
 
 type ClassValue = str | Sequence[str | None] | Mapping[str, builtins.object] | None
 
@@ -51,7 +51,7 @@ _Globals = TypedDict("_Globals", {
     "aria-pressed": Literal["true", "false", "mixed"] | None,
     "role": Literal[
         "alert", "button", "checkbox", "dialog", "doc-pagebreak", "generic", "link",
-        "presentation", "switch", "tab"
+        "presentation", "switch", "tab", "heading"
     ] | None,
 }, total=False)
 class GlobalAttrs(_Globals, total=False): ...
@@ -91,8 +91,15 @@ def a(**attrs: Unpack[AAttrs]) -> None: ...
 def img(**attrs: Unpack[ImgAttrs]) -> None: ...
 def div(**attrs: Unpack[GlobalAttrs]) -> None: ...
 # An element function returns the ARIA states the element provides natively.
-def input(**attrs: Unpack[InputAttrs]) -> Literal["aria-checked"]: ...
+def input(**attrs: Unpack[InputAttrs]) -> None: ...
+@overload
+def native_input(*, type: Literal["checkbox"]) -> Literal["aria-checked"]: ...
+@overload
+def native_input(*, type: str = ...) -> None: ...
+def native_input(*, type: str = ...) -> builtins.object: ...
+def button(**attrs: Unpack[GlobalAttrs]) -> None: ...
 def del_(**attrs: Unpack[GlobalAttrs]) -> None: ...
+permitted_base_button = TypedDict("permitted_base_button", {"__perm__": Literal["button", "checkbox", "switch"], "__imp__": Literal["button"]}, total=False)
 
 # The ARIA attributes each role supports and requires; the values are checked above.
 _RoleGlobal = TypedDict("_RoleGlobal", {"aria-label": builtins.object}, total=False)
@@ -698,11 +705,24 @@ html(t'<div role="doc-pagebreak">x</div>')  # E: Missing argument `aria-label` i
 );
 
 testcase!(
-    test_native_state_condition_gap_preserved,
+    test_native_state_condition_depends_on_input_type,
     env(),
     r#"
 from tdom import html
-html(t'<input type="text" role="switch" />')
+html(t'<input type="text" role="switch" />')  # E: Missing argument `aria-checked` in role `switch`
+html(t'<input role="switch" />')  # E: Missing argument `aria-checked` in role `switch`
+html(t'<input type="checkbox" role="switch" />')
+"#,
+);
+
+testcase!(
+    test_permitted_roles_restrict_explicit_role,
+    env(),
+    r#"
+from tdom import html
+html(t'<button role="heading">x</button>')  # E: Role `heading` is not permitted on `<button>`
+html(t'<button role="switch" aria-checked="true">x</button>')
+html(t'<div role="heading">x</div>')
 "#,
 );
 

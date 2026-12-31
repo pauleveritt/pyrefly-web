@@ -80,6 +80,57 @@ def fields(element: str, attrs: dict, skip: set[str]) -> list[tuple[str, str]]:
     return out
 
 
+def str_literal(values: list[str]) -> str:
+    return "Literal[" + ", ".join(json.dumps(v) for v in values) + "]"
+
+
+def spec_type(spec: dict) -> str:
+    if spec["k"] == "all":
+        return "None"
+    if spec["k"] == "none":
+        return "Never"
+    return str_literal(spec["roles"])
+
+
+def pred_type(spec: dict) -> str:
+    if "present" in spec:
+        return "Literal[True]"
+    ty = str_literal(spec["values"])
+    if spec.get("absent"):
+        ty += " | None"
+    return ty
+
+
+def overload_helper(
+    name: str, base_values: list[str] | None, by_type: dict[str, list[str]]
+) -> list[str]:
+    """Overloads of a native-state helper keyed on literal ``type`` and a default."""
+
+    def ret(values: list[str]) -> str:
+        return str_literal(values) if values else "None"
+
+    text_values = by_type.get("text", base_values or [])
+    lines = [
+        f'@overload\ndef {name}(*, type: Literal["text"] = ...) -> {ret(text_values)}: ...\n'
+    ]
+    groups: dict[tuple[str, ...], list[str]] = {}
+    for t, values in sorted(by_type.items()):
+        if t == "text":
+            continue
+        groups.setdefault(tuple(values), []).append(t)
+    for values, types in groups.items():
+        lines.append(
+            f"@overload\ndef {name}(*, type: {str_literal(types)}) -> {ret(list(values))}: ...\n"
+        )
+    all_states: set[str] = set(base_values or [])
+    for values in by_type.values():
+        all_states |= set(values)
+    catch_ret = str_literal(sorted(all_states)) if all_states else "None"
+    lines.append(f"@overload\ndef {name}(*, type: str) -> {catch_ret}: ...\n")
+    lines.append(f"def {name}(*, type: str = ...) -> builtins.object: ...\n\n")
+    return lines
+
+
 def generate(data: dict) -> str:
     globals_ = fields("", data["globals"], SPECIAL) + [("role", "Role")]
     shared = set(data["globals"]) | {"role"} | SPECIAL
@@ -113,6 +164,39 @@ def generate(data: dict) -> str:
             f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
         )
     out += functions
+    for tag, rules in sorted(data.get("native_rules", {}).items()):
+        for i, rule in enumerate(rules):
+            fields_ = [("__out__", str_literal(rule["out"]))]
+            for attr, spec in sorted(rule["preds"].items()):
+                fields_.append((attr, pred_type(spec)))
+            out.append(typed_dict(f"native_rule_{tag}_{i}", fields_))
+    for tag in sorted(data.get("native_by_type", {})):
+        base_native = data["native"].get(tag)
+        out += overload_helper(
+            f"native_{tag}", base_native, data["native_by_type"][tag]
+        )
+    for tag, spec in sorted(data.get("permitted", {}).items()):
+        out.append(
+            typed_dict(
+                f"permitted_base_{tag}",
+                [
+                    ("__perm__", spec_type(spec["perm"])),
+                    ("__imp__", spec_type(spec["imp"])),
+                ],
+            )
+        )
+        for i, rule in enumerate(spec["rules"]):
+            if rule["preds"] is None:
+                # Unresolvable selector: no predicate fields means Unknown below
+                # unless the rule carries a special always-unknown marker.
+                fields_ = [("__unknown__", "Literal[True]")]
+            else:
+                fields_ = [(k, pred_type(v)) for k, v in sorted(rule["preds"].items())]
+            if "perm" in rule:
+                fields_.append(("__perm__", spec_type(rule["perm"])))
+            if "imp" in rule:
+                fields_.append(("__imp__", spec_type(rule["imp"])))
+            out.append(typed_dict(f"permitted_rule_{tag}_{i}", fields_))
     out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)

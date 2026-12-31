@@ -46,6 +46,7 @@ use pyrefly_config::error_kind::ErrorKind;
 use pyrefly_types::callable::Callable;
 use pyrefly_types::callable::Param;
 use pyrefly_types::callable::Params;
+use pyrefly_types::class::Class;
 use pyrefly_types::class::ClassType;
 use pyrefly_types::function::FunctionKind;
 use pyrefly_types::literal::Lit;
@@ -870,11 +871,351 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             _ => None,
         });
         if let Some((role, role_range)) = primary_role {
+            // Native states and permitted roles can depend on `type`. When the
+            // schema provides the helper functions, evaluate them for a literal
+            // `type`, the default overload when omitted, or `str` when non-literal.
+            let type_attr = attrs
+                .iter()
+                .find_map(|(name, value)| name.filter(|n| n.name == "type").map(|_| value));
+            let type_arg: Option<Type> = match type_attr {
+                None => None,
+                Some(v) if is_definitely_omitted_value(v) => None,
+                Some(CallValue::Plain(TypeOrExpr::Type(ty, _))) if matches!(ty, Type::Literal(lit) if matches!(lit.value, Lit::Str(_))) => {
+                    Some((*ty).clone())
+                }
+                Some(_) => Some(self.heap.mk_class_type(self.stdlib.str().clone())),
+            };
+            let native_helper =
+                self.call_schema_helper("native", tag, type_arg.clone(), tag_range, errors);
+            let mut native_states = match &native_helper {
+                Some(t) => literal_string_names(t),
+                None => literal_string_names(&native),
+            };
+            // Native states from attribute/value rules apply only when their
+            // predicates hold (or are unknown via a spread).
+            let has_spread = attrs.iter().any(|(n, _)| n.is_none());
+            for out in self.eval_native_condition_rules(tag, attrs, has_spread) {
+                for state in literal_string_names(&out) {
+                    native_states.insert(state);
+                }
+            }
+            // Resolve permitted roles with ml-spec override order: start from the
+            // base pair, apply matched overrides in order, skip unmatched rules,
+            // and union allowed roles conservatively for unknown conditions.
+            let allowed_set: Option<SmallSet<Name>> = {
+                let closure = || -> Option<SmallSet<Name>> {
+                    let export = self.try_get_from_export(
+                        self.bindings().tdom().intrinsics,
+                        Name::new(format!("permitted_base_{tag}")),
+                    )?;
+                    let Type::ClassDef(base_cls) = export else {
+                        return None;
+                    };
+                    let Type::ClassType(base_typed) = self.instantiate(base_cls) else {
+                        return None;
+                    };
+                    let bp = self.typed_dict_field(&base_typed, &Name::new_static("__perm__"))?;
+                    let bi = self.typed_dict_field(&base_typed, &Name::new_static("__imp__"))?;
+                    let state_owner: Owner<Type> = Owner::new();
+                    let mut cur_perm: &Type = state_owner.push(bp.ty);
+                    let mut cur_imp: &Type = state_owner.push(bi.ty);
+                    let mut extra_allowed: SmallSet<Name> = SmallSet::new();
+                    let mut extra_unrestricted = false;
+                    for i in 0.. {
+                        let Some(r_exp) = self.try_get_from_export(
+                            self.bindings().tdom().intrinsics,
+                            Name::new(format!("permitted_rule_{tag}_{i}")),
+                        ) else {
+                            break;
+                        };
+                        let Type::ClassDef(r_cls) = r_exp else {
+                            continue;
+                        };
+                        let Type::ClassType(r_typed) = self.instantiate(r_cls) else {
+                            continue;
+                        };
+                        let Some(r_meta) = self.get_metadata_for_class(r_cls).typed_dict_metadata()
+                        else {
+                            continue;
+                        };
+                        let p_key = Name::new_static("__perm__");
+                        let i_key = Name::new_static("__imp__");
+                        let rule_perm = self.typed_dict_field(&r_typed, &p_key);
+                        let rule_imp = self.typed_dict_field(&r_typed, &i_key);
+                        match self.eval_rule_predicates(r_cls, &r_typed, attrs, has_spread) {
+                            CondMatch::Unmatched => {}
+                            CondMatch::Matched => {
+                                if r_meta.fields.contains_key(&p_key)
+                                    && let Some(f) = &rule_perm
+                                {
+                                    cur_perm = state_owner.push(f.ty.clone());
+                                }
+                                if r_meta.fields.contains_key(&i_key)
+                                    && let Some(f) = &rule_imp
+                                {
+                                    cur_imp = state_owner.push(f.ty.clone());
+                                }
+                            }
+                            CondMatch::Unknown => {
+                                let h_perm = if r_meta.fields.contains_key(&p_key) {
+                                    rule_perm.as_ref().map_or(cur_perm, |f| &f.ty)
+                                } else {
+                                    cur_perm
+                                };
+                                let h_imp = if r_meta.fields.contains_key(&i_key) {
+                                    rule_imp.as_ref().map_or(cur_imp, |f| &f.ty)
+                                } else {
+                                    cur_imp
+                                };
+                                match allowed_from_pair(h_perm, h_imp) {
+                                    None => extra_unrestricted = true,
+                                    Some(set) => {
+                                        for n in set {
+                                            extra_allowed.insert(n);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    match allowed_from_pair(cur_perm, cur_imp) {
+                        None => None,
+                        Some(mut set) => {
+                            if extra_unrestricted {
+                                None
+                            } else {
+                                for n in extra_allowed {
+                                    set.insert(n);
+                                }
+                                Some(set)
+                            }
+                        }
+                    }
+                };
+                closure()
+            };
+            if let Some(allowed) = allowed_set
+                && !allowed.contains(&Name::new(role))
+            {
+                self.error(
+                    errors,
+                    role_range,
+                    ErrorKind::BadArgumentType,
+                    format!("Role `{role}` is not permitted on `<{tag}>`"),
+                );
+                return true;
+            }
             self.check_role(
-                role, role_range, attrs, declared, &native, opaque_ty, errors,
+                role,
+                role_range,
+                attrs,
+                declared,
+                &native_states,
+                opaque_ty,
+                errors,
             );
         }
         true
+    }
+
+    /// Call an optional schema helper such as `native_input` or
+    /// `permitted_roles_button` with the `type` keyword (`None` uses the helper's
+    /// default `type` overload). Returns its return type when the helper exists
+    /// and the call succeeds without errors.
+    fn call_schema_helper(
+        &self,
+        prefix: &str,
+        tag: &Name,
+        type_ty: Option<Type>,
+        range: TextRange,
+        errors: &ErrorCollector,
+    ) -> Option<Type> {
+        let schema = self.try_get_from_export(
+            self.bindings().tdom().intrinsics,
+            Name::new(format!("{prefix}_{tag}")),
+        )?;
+        let names: Owner<Identifier> = Owner::new();
+        let types: Owner<Type> = Owner::new();
+        let kws: Vec<CallKeyword> = match type_ty {
+            Some(ty) => vec![CallKeyword {
+                range,
+                arg: Some(names.push(Identifier::new(Name::new_static("type"), range))),
+                value: CallValue::Plain(TypeOrExpr::Type(types.push(ty), range)),
+            }],
+            None => Vec::new(),
+        };
+        let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
+        let outcome =
+            self.freeform_call_infer(schema.clone(), &[], &kws, range, range, None, &call_errors);
+        if call_errors.finish().is_empty() {
+            Some(outcome.ty)
+        } else {
+            None
+        }
+    }
+
+    /// Evaluate native condition rule TypedDicts and return their `__out__` field
+    /// types for rules whose predicates match or are unknown (never unmatched).
+    fn eval_native_condition_rules(
+        &self,
+        tag: &Name,
+        attrs: &[(Option<&TdomName>, CallValue)],
+        has_spread: bool,
+    ) -> Vec<Type> {
+        let mut out = Vec::new();
+        for i in 0.. {
+            let Some(export) = self.try_get_from_export(
+                self.bindings().tdom().intrinsics,
+                Name::new(format!("native_rule_{tag}_{i}")),
+            ) else {
+                break;
+            };
+            let Type::ClassDef(cls) = export else {
+                continue;
+            };
+            let Type::ClassType(typed_cls) = self.instantiate(cls) else {
+                continue;
+            };
+            if self.eval_rule_predicates(cls, &typed_cls, attrs, has_spread) != CondMatch::Unmatched
+                && let Some(field) = self.typed_dict_field(&typed_cls, &Name::new_static("__out__"))
+            {
+                out.push(field.ty);
+            }
+        }
+        out
+    }
+
+    /// Evaluate the predicate fields of a rule TypedDict (every field whose name
+    /// does not start with `__`) with three-valued logic: any false predicate makes
+    /// the rule unmatched, otherwise any unknown predicate makes it unknown.
+    /// `__unknown__` marks an unresolvable selector, which is always unknown.
+    fn eval_rule_predicates(
+        &self,
+        cls: &Class,
+        typed_cls: &ClassType,
+        attrs: &[(Option<&TdomName>, CallValue)],
+        has_spread: bool,
+    ) -> CondMatch {
+        let Some(metadata) = self.get_metadata_for_class(cls).typed_dict_metadata() else {
+            return CondMatch::Unknown;
+        };
+        if metadata
+            .fields
+            .contains_key(&Name::new_static("__unknown__"))
+        {
+            return CondMatch::Unknown;
+        }
+        let mut has_unknown = false;
+        for key in metadata.fields.keys() {
+            let key_str = key.as_str();
+            if key_str.starts_with("__") {
+                continue;
+            }
+            let Some(field) = self.typed_dict_field(typed_cls, key) else {
+                has_unknown = true;
+                continue;
+            };
+            let mut allowed_strs: Vec<&str> = Vec::new();
+            let mut presence_only = false;
+            let mut allow_absent = false;
+            for u in field.ty.as_unions() {
+                if let Type::Literal(lit) = u {
+                    match &lit.value {
+                        Lit::Str(s) => allowed_strs.push(s.as_str()),
+                        Lit::Bool(true) => presence_only = true,
+                        _ => {}
+                    }
+                } else if u.is_none() {
+                    allow_absent = true;
+                }
+            }
+            if key_str.starts_with('!') {
+                let attr = Name::new(&key_str[1..]);
+                let found = attrs
+                    .iter()
+                    .find_map(|(n, v)| n.filter(|n| n.name == attr).map(|_| *v));
+                let state = match found {
+                    Some(value) if !is_definitely_omitted_value(&value) => CondMatch::Unmatched,
+                    Some(_) => CondMatch::Matched,
+                    None if has_spread => CondMatch::Unknown,
+                    None => CondMatch::Matched,
+                };
+                if state == CondMatch::Unmatched {
+                    return CondMatch::Unmatched;
+                }
+                if state == CondMatch::Unknown {
+                    has_unknown = true;
+                }
+                continue;
+            }
+            if key_str.starts_with('?') {
+                let attr = Name::new(&key_str[1..]);
+                let found = attrs
+                    .iter()
+                    .find_map(|(n, v)| n.filter(|n| n.name == attr).map(|_| *v));
+                let state = match found {
+                    None if has_spread => CondMatch::Unknown,
+                    None => {
+                        if allow_absent {
+                            CondMatch::Matched
+                        } else {
+                            CondMatch::Unmatched
+                        }
+                    }
+                    Some(value) if is_definitely_omitted_value(&value) => {
+                        if allow_absent {
+                            CondMatch::Matched
+                        } else {
+                            CondMatch::Unmatched
+                        }
+                    }
+                    Some(CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), _))) => {
+                        match &lit.value {
+                            Lit::Str(text) if allowed_strs.contains(&text.as_str()) => {
+                                CondMatch::Matched
+                            }
+                            Lit::Str(_) => CondMatch::Unmatched,
+                            _ => CondMatch::Unknown,
+                        }
+                    }
+                    Some(_) => CondMatch::Unknown,
+                };
+                if state == CondMatch::Unmatched {
+                    return CondMatch::Unmatched;
+                }
+                if state == CondMatch::Unknown {
+                    has_unknown = true;
+                }
+                continue;
+            }
+            let found = attrs
+                .iter()
+                .find_map(|(n, v)| n.filter(|n| &n.name == key).map(|_| *v));
+            let state = match found {
+                None if has_spread => CondMatch::Unknown,
+                None => CondMatch::Unmatched,
+                Some(value) if is_definitely_omitted_value(&value) => CondMatch::Unmatched,
+                Some(_) if presence_only => CondMatch::Matched,
+                Some(CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), _))) => match &lit.value
+                {
+                    Lit::Str(text) if allowed_strs.contains(&text.as_str()) => CondMatch::Matched,
+                    Lit::Str(_) => CondMatch::Unmatched,
+                    _ => CondMatch::Unknown,
+                },
+                Some(_) => CondMatch::Unknown,
+            };
+            if state == CondMatch::Unmatched {
+                return CondMatch::Unmatched;
+            }
+            if state == CondMatch::Unknown {
+                has_unknown = true;
+            }
+        }
+        if has_unknown {
+            CondMatch::Unknown
+        } else {
+            CondMatch::Matched
+        }
     }
 
     /// Check the `aria-*` attributes of an element whose primary role is `role` (the
@@ -892,7 +1233,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         role_range: TextRange,
         attrs: &[(Option<&TdomName>, CallValue)],
         is_aria: impl Fn(&Name) -> bool,
-        native: &Type,
+        native_states: &SmallSet<Name>,
         opaque_ty: &Type,
         errors: &ErrorCollector,
     ) {
@@ -946,14 +1287,14 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 Some(_) => {}
             }
         }
-        for state in native.as_unions() {
-            if let Type::Literal(lit) = state
-                && let Lit::Str(state) = &lit.value
-                && let state = Name::new(state.as_str())
-                && supported(&state)
-                && !seen.contains(&state)
-            {
-                kws.push(self.mapping_keyword(&mappings, state, object_ty.clone(), role_range));
+        for state in native_states {
+            if supported(state) && !seen.contains(state) {
+                kws.push(self.mapping_keyword(
+                    &mappings,
+                    state.clone(),
+                    object_ty.clone(),
+                    role_range,
+                ));
             }
         }
         let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
@@ -1197,6 +1538,61 @@ fn hole_value<'a>(
         }
         _ => TdomValue::Str(interp.range),
     }
+}
+
+/// Whether an attribute value omits the attribute at runtime as `None` (tdom's
+/// `Omit` for optional attributes), either as the literal `None` expression or a
+/// value typed `None`.
+fn is_definitely_omitted_value(value: &CallValue) -> bool {
+    match value {
+        CallValue::Plain(TypeOrExpr::Type(ty, _)) => ty.as_unions().iter().all(|u| {
+            u.is_none() || matches!(u, Type::Literal(lit) if matches!(lit.value, Lit::Bool(false)))
+        }),
+        CallValue::Plain(TypeOrExpr::Expr(e)) => {
+            matches!(e, Expr::NoneLiteral(_)) || matches!(e, Expr::BooleanLiteral(b) if !b.value)
+        }
+        _ => false,
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CondMatch {
+    Matched,
+    Unmatched,
+    Unknown,
+}
+
+/// Allowed explicit roles from resolved `permitted` and `implicit` field types:
+/// `None` = unrestricted, `Some(set)` = finite allowed set (empty = no role).
+fn allowed_from_pair(perm_ty: &Type, imp_ty: &Type) -> Option<SmallSet<Name>> {
+    if perm_ty.is_none() {
+        return None;
+    }
+    let mut set = if perm_ty.is_never() {
+        SmallSet::new()
+    } else {
+        literal_string_names(perm_ty)
+    };
+    if !perm_ty.is_never() && !imp_ty.is_never() {
+        for name in literal_string_names(imp_ty) {
+            set.insert(name);
+        }
+    }
+    Some(set)
+}
+
+/// The string `Literal` values in a type, as names (empty for `None` or non-literals).
+fn literal_string_names(ty: &Type) -> SmallSet<Name> {
+    ty.as_unions()
+        .iter()
+        .filter_map(|ty| match ty {
+            Type::Literal(lit) => match &lit.value {
+                Lit::Str(s) => Some(Name::new(s.as_str())),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
 }
 
 /// An unindexed `**` keyword of the opaque mapping type, which passes spread-like
