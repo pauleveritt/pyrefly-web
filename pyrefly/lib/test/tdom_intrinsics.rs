@@ -677,6 +677,8 @@ def h(role: Literal["heading"]):
     html(t'<button role={role}>x</button>')  # E: Role `heading` is not permitted on `<button>`
 def i(role: Literal["button", "checkbox"]):
     html(t'<div role={role}>x</div>')
+def j(role: Literal["checkbox"] | None):
+    html(t'<div role={role}>x</div>')
 "#,
 );
 

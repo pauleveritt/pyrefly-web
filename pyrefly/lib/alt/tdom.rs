@@ -966,13 +966,15 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             let CallValue::Plain(TypeOrExpr::Type(ty, range)) = value else {
                 return None;
             };
-            let roles = literal_string_names(ty);
-            // A union of roles leaves the role undetermined, so only the schema's
-            // role-name check applies.
-            if roles.len() != 1 {
+            // A union of roles, or a literal with any non-literal member, leaves
+            // the role undetermined, so only the schema's role-name check applies.
+            let [Type::Literal(lit)] = ty.as_unions() else {
                 return None;
-            }
-            let role = roles.iter().next()?.as_str().to_owned();
+            };
+            let Lit::Str(role) = &lit.value else {
+                return None;
+            };
+            let role = role.as_str().to_owned();
             let tokens = role_fallback_tokens(&value);
             let primary = tokens.map_or(role, |t| t[0].to_owned());
             Some((primary, range))
