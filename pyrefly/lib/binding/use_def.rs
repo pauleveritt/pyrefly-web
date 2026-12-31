@@ -21,6 +21,7 @@ use std::sync::Arc;
 use anyhow::anyhow;
 use dupe::Dupe;
 use pyrefly_config::base::InferReturnTypes;
+use pyrefly_config::base::TdomSettings;
 use pyrefly_graph::index::Idx;
 use pyrefly_python::ignore::PhysicalLines;
 use pyrefly_python::module::Module;
@@ -651,6 +652,7 @@ impl UseDefBench {
             false,
             false,
             false,
+            TdomSettings::default(),
         ))
     }
 

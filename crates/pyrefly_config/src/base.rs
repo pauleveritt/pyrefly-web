@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::fmt::Display;
 use std::fmt::Formatter;
+use std::sync::Arc;
 
 use anyhow::anyhow;
 use clap::ValueEnum;
@@ -16,6 +17,7 @@ use enum_iterator::Sequence;
 use enum_iterator::all;
 use pyrefly_python::ignore::Tool;
 use pyrefly_python::ignore::TypeIgnoreUnknownTagBehavior;
+use pyrefly_python::module_name::ModuleName;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_with::skip_serializing_none;
@@ -82,6 +84,62 @@ pub enum RecursionOverflowHandler {
     BreakWithPlaceholder,
     /// Dump debug info to stderr and panic. For debugging stack overflow issues.
     PanicWithDebugInfo,
+}
+
+/// How Pyrefly decides that a t-string is tdom markup.
+#[derive(
+    Debug,
+    PartialEq,
+    Eq,
+    Deserialize,
+    Serialize,
+    Clone,
+    Copy,
+    Default,
+    ValueEnum
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum TdomCheck {
+    /// Check t-strings in modules that import a module listed in `tdom-imports`.
+    #[default]
+    Imports,
+    /// Check any t-string that parses as balanced markup with at least one tag.
+    Markup,
+}
+
+/// The resolved `tdom-*` settings for a module.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct TdomSettings {
+    /// The schema module whose functions declare plain HTML elements and roles.
+    pub intrinsics: ModuleName,
+    /// Modules whose import turns on tdom checking in a module.
+    pub imports: Arc<[ModuleName]>,
+    /// How Pyrefly decides that a t-string is tdom markup.
+    pub check: TdomCheck,
+}
+
+impl Default for TdomSettings {
+    fn default() -> Self {
+        Self {
+            intrinsics: ModuleName::from_str("tdom.intrinsics"),
+            imports: Arc::from([ModuleName::from_str("tdom")]),
+            check: TdomCheck::Imports,
+        }
+    }
+}
+
+impl TdomSettings {
+    /// Whether importing `module` turns on tdom checking in the importing module.
+    pub fn is_trigger(&self, module: ModuleName) -> bool {
+        let module = module.as_str();
+        self.imports.iter().any(|import| {
+            let import = import.as_str();
+            module == import
+                || module
+                    .strip_prefix(import)
+                    .is_some_and(|rest| rest.starts_with('.'))
+        })
+    }
 }
 
 /// Internal configuration struct combining depth limit and handler.
@@ -433,6 +491,17 @@ pub struct ConfigBase {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub infer_param_types_from_docstring: Option<bool>,
 
+    /// Module whose functions declare the attributes of plain HTML elements and ARIA roles.
+    /// Defaults to `tdom.intrinsics`.
+    pub tdom_intrinsics: Option<ModuleName>,
+
+    /// Modules whose import turns on tdom checking in the importing module.
+    /// Defaults to `["tdom"]`.
+    pub tdom_imports: Option<Vec<ModuleName>>,
+
+    /// How Pyrefly decides that a t-string is tdom markup. Defaults to `"imports"`.
+    pub tdom_check: Option<TdomCheck>,
+
     /// Any unknown config items
     #[serde(flatten)]
     pub(crate) extras: ExtraConfigs,
@@ -478,6 +547,9 @@ impl ConfigBase {
             legacy_overload_expansion: Some(false),
             treat_all_caps_as_final: Some(false),
             infer_param_types_from_docstring: Some(false),
+            tdom_intrinsics: Some(ModuleName::from_str("tdom.intrinsics")),
+            tdom_imports: Some(vec![ModuleName::from_str("tdom")]),
+            tdom_check: Some(TdomCheck::Imports),
             type_ignore_unknown_tag_behavior: Some(TypeIgnoreUnknownTagBehavior::Suppress),
             ..Default::default()
         }
@@ -512,6 +584,9 @@ impl ConfigBase {
             legacy_overload_expansion,
             treat_all_caps_as_final,
             infer_param_types_from_docstring,
+            tdom_intrinsics,
+            tdom_imports,
+            tdom_check,
             extras: _,
         } = other;
         macro_rules! fill {
@@ -547,6 +622,9 @@ impl ConfigBase {
             legacy_overload_expansion,
             treat_all_caps_as_final,
             infer_param_types_from_docstring,
+            tdom_intrinsics,
+            tdom_imports,
+            tdom_check,
         );
     }
 

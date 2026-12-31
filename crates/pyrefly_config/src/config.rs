@@ -88,6 +88,7 @@ use crate::base::ExtraConfigs;
 use crate::base::InferReturnTypes;
 use crate::base::Preset;
 use crate::base::RecursionLimitConfig;
+use crate::base::TdomSettings;
 use crate::environment::environment::PythonEnvironment;
 use crate::environment::interpreters::Interpreters;
 use crate::error::ErrorConfig;
@@ -1652,6 +1653,20 @@ impl ConfigFile {
             .settings
             .disable_type_errors_in_ide
             .expect(RESOLVED_SETTING)
+    }
+
+    pub fn tdom_settings(&self, path: &ModulePath) -> TdomSettings {
+        let resolved = self.resolved(path);
+        let settings = &resolved.settings;
+        TdomSettings {
+            intrinsics: settings.tdom_intrinsics.expect(RESOLVED_SETTING),
+            imports: settings
+                .tdom_imports
+                .clone()
+                .expect(RESOLVED_SETTING)
+                .into(),
+            check: settings.tdom_check.expect(RESOLVED_SETTING),
+        }
     }
 
     fn ignore_errors_in_generated_code(&self, path: &ModulePath) -> bool {
@@ -3353,6 +3368,9 @@ mod tests {
                     legacy_generator_send_type: None,
                     treat_all_caps_as_final: None,
                     infer_param_types_from_docstring: None,
+                    tdom_intrinsics: None,
+                    tdom_imports: None,
+                    tdom_check: None,
                 },
                 source_db: Default::default(),
                 fallback_source_db: Default::default(),
@@ -3390,6 +3408,9 @@ mod tests {
                         legacy_generator_send_type: None,
                         treat_all_caps_as_final: None,
                         infer_param_types_from_docstring: None,
+                        tdom_intrinsics: None,
+                        tdom_imports: None,
+                        tdom_check: None,
                     }
                 }],
                 coverage: CoverageConfig {
@@ -4295,6 +4316,9 @@ output-format = "omit-errors"
                 legacy_generator_send_type: None,
                 treat_all_caps_as_final: None,
                 infer_param_types_from_docstring: None,
+                tdom_intrinsics: None,
+                tdom_imports: None,
+                tdom_check: None,
             },
             sub_configs: vec![
                 SubConfig {
@@ -5429,6 +5453,36 @@ output-format = "omit-errors"
     }
 
     #[test]
+    fn test_tdom_settings_defaults_and_overrides() {
+        let config = configure_toml(
+            r#"
+            tdom-intrinsics = "tdom_svcs.intrinsics"
+            tdom-imports = ["tdom", "tdom_svcs"]
+            tdom-check = "markup"
+            "#,
+        );
+        let settings = config.tdom_settings(&test_path("foo.py"));
+        assert_eq!(
+            settings.intrinsics,
+            ModuleName::from_str("tdom_svcs.intrinsics")
+        );
+        assert_eq!(
+            &*settings.imports,
+            &[
+                ModuleName::from_str("tdom"),
+                ModuleName::from_str("tdom_svcs"),
+            ]
+        );
+        assert_eq!(settings.check, crate::base::TdomCheck::Markup);
+
+        let defaults = configure_toml("");
+        assert_eq!(
+            defaults.tdom_settings(&test_path("foo.py")),
+            crate::base::TdomSettings::default()
+        );
+    }
+
+    #[test]
     fn test_sub_config_preset_replaces_root_preset() {
         let config = configure_toml(
             r#"
@@ -6273,6 +6327,9 @@ output-format = "omit-errors"
                 legacy_generator_send_type: None,
                 treat_all_caps_as_final: None,
                 infer_param_types_from_docstring: None,
+                tdom_intrinsics: None,
+                tdom_imports: None,
+                tdom_check: None,
             },
             sub_configs: vec![],
             ..Default::default()
@@ -6320,6 +6377,9 @@ output-format = "omit-errors"
                 legacy_generator_send_type: None,
                 treat_all_caps_as_final: None,
                 infer_param_types_from_docstring: None,
+                tdom_intrinsics: None,
+                tdom_imports: None,
+                tdom_check: None,
             },
             sub_configs: vec![],
             ..Default::default()

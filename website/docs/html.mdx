@@ -19,11 +19,13 @@ attributes. See [tdom Support](tdom.mdx) for component calls.
 
 ## Requirements and activation
 
-Pyrefly requires Python 3.14 or later and a module that imports `tdom`. It also
-requires a `tdom.intrinsics` schema module. This module describes each HTML
-element, its attributes, and the ARIA roles. tdom 0.1.20 does not include this
-module. If the module or an element's schema entry is absent, that element is
-not checked.
+Pyrefly requires Python 3.14 or later and a module that imports `tdom` by
+default; [`tdom-imports`](configuration.mdx#tdom-imports) and
+[`tdom-check`](configuration.mdx#tdom-check) change when checking runs. It also
+requires the schema module named by [`tdom-intrinsics`](configuration.mdx#tdom-intrinsics)
+(`tdom.intrinsics` by default). This module describes each HTML element, its
+attributes, and the ARIA roles. tdom 0.1.20 does not include this module. If the
+module or an element's schema entry is absent, that element is not checked.
 
 Select the `default` preset in `pyrefly.toml`:
 

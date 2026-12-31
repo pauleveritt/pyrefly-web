@@ -9,8 +9,10 @@
 //! t-string as if it were an ordinary keyword call.
 //!
 //! `t'<{Heading} name={x}>kids</{Heading}>'` is treated as `Heading(name=x, children=...)`.
-//! Checking applies only in modules that import tdom.
+//! By default, checking applies in modules that import tdom. The `tdom-imports`
+//! and `tdom-check` settings configure activation.
 
+use pyrefly_config::base::TdomCheck;
 use pyrefly_python::sys_info::PythonVersion;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextSize;
@@ -411,6 +413,89 @@ from string.templatelib import Template
 import tdom
 def Heading(*, name: str) -> Template: ...
 tdom.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_triggers_on_a_wrapper_module,
+    {
+        let mut env = env().with_tdom_imports(&["tdom", "tdom_svcs"]);
+        env.add("tdom_svcs", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+import tdom_svcs
+def Heading(*, name: str) -> Template: ...
+tdom_svcs.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_triggers_on_a_dotted_module,
+    {
+        let mut env = env().with_tdom_imports(&["acme.tdom"]);
+        env.add("acme.tdom", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+import acme.tdom
+def Heading(*, name: str) -> Template: ...
+acme.tdom.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_triggers_on_a_dotted_submodule,
+    {
+        let mut env = env().with_tdom_imports(&["acme.tdom"]);
+        env.add("acme.tdom.helpers", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+import acme.tdom.helpers
+def Heading(*, name: str) -> Template: ...
+acme.tdom.helpers.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_triggers_on_from_import_of_dotted_module,
+    {
+        let mut env = env().with_tdom_imports(&["acme.tdom"]);
+        env.add("acme", "");
+        env.add("acme.tdom", "from tdom import html as html\n");
+        env
+    },
+    r#"
+from string.templatelib import Template
+from acme import tdom
+def Heading(*, name: str) -> Template: ...
+tdom.html(t'<{Heading} name={123}>hello</{Heading}>')  # E: not assignable to parameter `name`
+"#,
+);
+
+testcase!(
+    test_tdom_imports_setting_replaces_the_default,
+    env().with_tdom_imports(&["tdom_svcs"]),
+    r#"
+from string.templatelib import Template
+import tdom
+def Heading(*, name: str) -> Template: ...
+tdom.html(t'<{Heading} name={123}>hello</{Heading}>')
+"#,
+);
+
+testcase!(
+    test_tdom_check_markup_mode_checks_components_without_an_import,
+    env().with_tdom_check(TdomCheck::Markup),
+    r#"
+from string.templatelib import Template
+def Heading(*, name: str) -> Template: ...
+t'<{Heading} name={123}>hello</{Heading}>'  # E: not assignable to parameter `name`
+t'<{Heading} name={123}>hello'
 "#,
 );
 

@@ -20,7 +20,9 @@ ordinary Python calls.
 
 :::note
 tdom support requires Python 3.14 or later. It is automatic in any module that
-imports `tdom`.
+imports `tdom` by default. [`tdom-imports`](configuration.mdx#tdom-imports)
+changes which imports enable it, and [`tdom-check`](configuration.mdx#tdom-check)
+checks every balanced markup t-string.
 :::
 
 ## Component calls
@@ -97,8 +99,9 @@ objects. Pyrefly checks a class against its constructor.
 
 ## Limitations
 
-- Pyrefly checks components only in modules that import `tdom`. A module that
-  builds component t-strings but passes them to tdom elsewhere is not checked.
+- By default, Pyrefly checks components only in modules that import `tdom`.
+  Use [`tdom-imports`](configuration.mdx#tdom-imports) for other trigger modules
+  or [`tdom-check`](configuration.mdx#tdom-check) for markup without an import.
 - For an overloaded component, Pyrefly passes `children` if any overload
   declares it. tdom decides from the implementation's signature.
 - A duplicated attribute is reported as an error, although tdom uses the last

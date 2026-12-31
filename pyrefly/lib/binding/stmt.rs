@@ -2962,7 +2962,7 @@ impl<'a> BindingsBuilder<'a> {
                     // Each module is imported after the names before it are bound.
                     self.scopes.raise_point(Op::Import);
                     let m = ModuleName::from_name(&x.name.id);
-                    self.imports_tdom |= m.first_component() == "tdom";
+                    self.imports_tdom |= self.tdom.is_trigger(m);
                     let bound_name = x
                         .asname
                         .as_ref()
@@ -3057,7 +3057,12 @@ impl<'a> BindingsBuilder<'a> {
                     x.level,
                     x.module.as_ref().map(|x| &x.id),
                 ) {
-                    self.imports_tdom |= m.first_component() == "tdom";
+                    let is_trigger = self.tdom.is_trigger(m)
+                        || x.names.iter().any(|name| {
+                            name.name.id.as_str() != "*"
+                                && self.tdom.is_trigger(m.append(&name.name.id))
+                        });
+                    self.imports_tdom |= is_trigger;
                     self.bind_module_exports(x, m);
                 } else {
                     self.error(

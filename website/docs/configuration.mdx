@@ -1845,6 +1845,41 @@ off by default and is enabled by the [`legacy`](#preset-legacy) preset.
 
 </Since>
 
+<Since version="1.6.0">
+
+### `tdom-intrinsics`
+
+The module whose functions declare the attributes of plain HTML elements and
+ARIA roles in tdom templates. The module is looked up like any Python import,
+so it can come from an installed package. See [HTML Support](html.mdx).
+
+- Type: string module name
+- Default: `"tdom.intrinsics"`
+- Flag equivalent: none
+
+### `tdom-imports`
+
+Modules whose import turns on tdom checking in the importing module. An import
+of a module whose first component is in this list enables checking. See [tdom
+Support](tdom.mdx).
+
+- Type: list of strings
+- Default: `["tdom"]`
+- Flag equivalent: none
+
+### `tdom-check`
+
+How Pyrefly decides that a t-string is tdom markup. `"imports"` checks
+t-strings only in modules that import a module in [`tdom-imports`](#tdom-imports).
+`"markup"` checks any t-string that parses as balanced markup with at least one
+tag, whatever the module imports.
+
+- Type: one of `"imports"`, `"markup"`
+- Default: `"imports"`
+- Flag equivalent: none
+
+</Since>
+
 ### `extra-file-extensions`
 
 Additional file extensions to treat as Python source files. Used for Python
