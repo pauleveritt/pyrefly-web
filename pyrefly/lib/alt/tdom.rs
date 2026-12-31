@@ -870,11 +870,85 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             _ => None,
         });
         if let Some((role, role_range)) = primary_role {
+            // A role's native states and permitted elements can depend on the
+            // element's `type`. When the schema provides the helper functions,
+            // evaluate them for the literal `type` and fall back otherwise.
+            let type_attr = attrs
+                .iter()
+                .find_map(|(name, value)| name.filter(|n| n.name == "type").map(|_| value));
+            let mut type_literal_ty: Option<Type> = None;
+            if let Some(CallValue::Plain(TypeOrExpr::Type(ty, _))) = type_attr
+                && matches!(ty, Type::Literal(lit) if matches!(lit.value, Lit::Str(_)))
+            {
+                type_literal_ty = Some((*ty).clone());
+            }
+            let nonliteral_type = type_attr.is_some() && type_literal_ty.is_none();
+            let native = self
+                .call_schema_helper("native", tag, type_literal_ty.clone(), tag_range, errors)
+                .unwrap_or(native);
+            let permitted = if nonliteral_type {
+                None
+            } else {
+                self.call_schema_helper("permitted_roles", tag, type_literal_ty, tag_range, errors)
+            };
+            if let Some(ret) = permitted {
+                let allowed: Vec<&str> = ret
+                    .as_unions()
+                    .iter()
+                    .filter_map(|ty| match ty {
+                        Type::Literal(lit) => match &lit.value {
+                            Lit::Str(name) => Some(name.as_str()),
+                            _ => None,
+                        },
+                        _ => None,
+                    })
+                    .collect();
+                if !allowed.is_empty() && !allowed.contains(&role) {
+                    self.error(
+                        errors,
+                        role_range,
+                        ErrorKind::BadArgumentType,
+                        format!("Role `{role}` is not permitted on `<{tag}>`"),
+                    );
+                    return true;
+                }
+            }
             self.check_role(
                 role, role_range, attrs, declared, &native, opaque_ty, errors,
             );
         }
         true
+    }
+
+    /// Call an optional schema helper such as `native_input` or
+    /// `permitted_roles_button` with the literal `type` value (or its default
+    /// `type` parameter when omitted). Returns its return type when the helper
+    /// exists and the call succeeds without errors.
+    fn call_schema_helper(
+        &self,
+        prefix: &str,
+        tag: &Name,
+        type_ty: Option<Type>,
+        range: TextRange,
+        errors: &ErrorCollector,
+    ) -> Option<Type> {
+        let schema = self.try_get_from_export(
+            self.bindings().tdom().intrinsics,
+            Name::new(format!("{prefix}_{tag}")),
+        )?;
+        let mappings: Owner<Type> = Owner::new();
+        let kws: Vec<CallKeyword> = match type_ty {
+            Some(ty) => vec![self.mapping_keyword(&mappings, Name::new_static("type"), ty, range)],
+            None => Vec::new(),
+        };
+        let call_errors = ErrorCollector::new(self.module().dupe(), errors.style());
+        let outcome =
+            self.freeform_call_infer(schema.clone(), &[], &kws, range, range, None, &call_errors);
+        if call_errors.finish().is_empty() {
+            Some(outcome.ty)
+        } else {
+            None
+        }
     }
 
     /// Check the `aria-*` attributes of an element whose primary role is `role` (the

@@ -1979,9 +1979,6 @@
   "wbr": {}
  },
  "native": {
-  "button": [
-   "aria-expanded"
-  ],
   "h1": [
    "aria-level"
   ],
@@ -2000,19 +1997,10 @@
   "h6": [
    "aria-level"
   ],
-  "input": [
-   "aria-checked",
-   "aria-valuemax",
-   "aria-valuemin",
-   "aria-valuenow"
-  ],
   "meter": [
    "aria-valuemax",
    "aria-valuemin",
    "aria-valuenow"
-  ],
-  "option": [
-   "aria-selected"
   ],
   "progress": [
    "aria-valuemax",
@@ -2021,5 +2009,528 @@
   "select": [
    "aria-multiselectable"
   ]
+ },
+ "native_by_type": {
+  "input": {
+   "button": [],
+   "checkbox": [
+    "aria-checked"
+   ],
+   "color": [],
+   "date": [],
+   "datetime-local": [],
+   "file": [],
+   "hidden": [],
+   "image": [],
+   "month": [],
+   "number": [
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow"
+   ],
+   "password": [],
+   "radio": [
+    "aria-checked"
+   ],
+   "range": [
+    "aria-valuemax",
+    "aria-valuemin",
+    "aria-valuenow"
+   ],
+   "reset": [],
+   "submit": [],
+   "time": [],
+   "week": []
+  }
+ },
+ "permitted": {
+  "a": {
+   "base": [
+    "button",
+    "checkbox",
+    "link",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "option",
+    "radio",
+    "switch",
+    "tab",
+    "treeitem"
+   ],
+   "types": {}
+  },
+  "article": {
+   "base": [
+    "application",
+    "article",
+    "document",
+    "feed",
+    "main",
+    "none",
+    "presentation",
+    "region"
+   ],
+   "types": {}
+  },
+  "aside": {
+   "base": [
+    "complementary",
+    "feed",
+    "none",
+    "note",
+    "presentation",
+    "region",
+    "search"
+   ],
+   "types": {}
+  },
+  "audio": {
+   "base": [
+    "application"
+   ],
+   "types": {}
+  },
+  "br": {
+   "base": [
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "button": {
+   "base": [
+    "button",
+    "checkbox",
+    "combobox",
+    "gridcell",
+    "link",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "option",
+    "radio",
+    "separator",
+    "slider",
+    "switch",
+    "tab",
+    "treeitem"
+   ],
+   "types": {}
+  },
+  "dialog": {
+   "base": [
+    "alertdialog",
+    "dialog"
+   ],
+   "types": {}
+  },
+  "dl": {
+   "base": [
+    "group",
+    "list",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "dt": {
+   "base": [
+    "listitem"
+   ],
+   "types": {}
+  },
+  "embed": {
+   "base": [
+    "application",
+    "document",
+    "img",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "fieldset": {
+   "base": [
+    "group",
+    "none",
+    "presentation",
+    "radiogroup"
+   ],
+   "types": {}
+  },
+  "figcaption": {
+   "base": [
+    "group",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "footer": {
+   "base": [
+    "contentinfo",
+    "group",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "form": {
+   "base": [
+    "none",
+    "presentation",
+    "search"
+   ],
+   "types": {}
+  },
+  "h1": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "h2": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "h3": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "h4": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "h5": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "h6": {
+   "base": [
+    "heading",
+    "none",
+    "presentation",
+    "tab"
+   ],
+   "types": {}
+  },
+  "header": {
+   "base": [
+    "banner",
+    "group",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "hr": {
+   "base": [
+    "none",
+    "presentation",
+    "separator"
+   ],
+   "types": {}
+  },
+  "html": {
+   "base": [
+    "document",
+    "generic"
+   ],
+   "types": {}
+  },
+  "iframe": {
+   "base": [
+    "application",
+    "document",
+    "img",
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  },
+  "img": {
+   "base": [
+    "button",
+    "checkbox",
+    "img",
+    "link",
+    "math",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "meter",
+    "option",
+    "progressbar",
+    "radio",
+    "scrollbar",
+    "separator",
+    "slider",
+    "switch",
+    "tab",
+    "treeitem"
+   ],
+   "types": {}
+  },
+  "input": {
+   "base": [
+    "combobox",
+    "searchbox",
+    "spinbutton",
+    "textbox"
+   ],
+   "types": {
+    "button": [
+     "button",
+     "checkbox",
+     "combobox",
+     "gridcell",
+     "link",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ],
+    "checkbox": [
+     "checkbox",
+     "menuitemcheckbox",
+     "option",
+     "switch"
+    ],
+    "color": null,
+    "date": null,
+    "datetime-local": null,
+    "file": null,
+    "hidden": null,
+    "image": [
+     "button",
+     "checkbox",
+     "gridcell",
+     "link",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ],
+    "month": null,
+    "number": null,
+    "password": null,
+    "radio": [
+     "menuitemradio",
+     "radio"
+    ],
+    "range": null,
+    "reset": [
+     "button",
+     "checkbox",
+     "combobox",
+     "gridcell",
+     "link",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ],
+    "submit": [
+     "button",
+     "checkbox",
+     "combobox",
+     "gridcell",
+     "link",
+     "menuitem",
+     "menuitemcheckbox",
+     "menuitemradio",
+     "option",
+     "radio",
+     "separator",
+     "slider",
+     "switch",
+     "tab",
+     "treeitem"
+    ],
+    "time": null,
+    "week": null
+   }
+  },
+  "li": {
+   "base": [
+    "listitem",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "none",
+    "option",
+    "presentation",
+    "radio",
+    "separator",
+    "tab",
+    "treeitem"
+   ],
+   "types": {}
+  },
+  "menu": {
+   "base": [
+    "group",
+    "list",
+    "listbox",
+    "menu",
+    "menubar",
+    "none",
+    "presentation",
+    "radiogroup",
+    "tablist",
+    "toolbar",
+    "tree"
+   ],
+   "types": {}
+  },
+  "nav": {
+   "base": [
+    "menu",
+    "menubar",
+    "navigation",
+    "none",
+    "presentation",
+    "tablist"
+   ],
+   "types": {}
+  },
+  "object": {
+   "base": [
+    "application",
+    "document",
+    "img"
+   ],
+   "types": {}
+  },
+  "ol": {
+   "base": [
+    "group",
+    "list",
+    "listbox",
+    "menu",
+    "menubar",
+    "none",
+    "presentation",
+    "radiogroup",
+    "tablist",
+    "toolbar",
+    "tree"
+   ],
+   "types": {}
+  },
+  "search": {
+   "base": [
+    "form",
+    "group",
+    "none",
+    "presentation",
+    "region",
+    "search"
+   ],
+   "types": {}
+  },
+  "section": {
+   "base": [
+    "alert",
+    "alertdialog",
+    "application",
+    "banner",
+    "complementary",
+    "contentinfo",
+    "dialog",
+    "document",
+    "feed",
+    "group",
+    "log",
+    "main",
+    "marquee",
+    "navigation",
+    "none",
+    "note",
+    "presentation",
+    "search",
+    "status",
+    "tabpanel"
+   ],
+   "types": {}
+  },
+  "select": {
+   "base": [
+    "combobox",
+    "menu"
+   ],
+   "types": {}
+  },
+  "ul": {
+   "base": [
+    "group",
+    "list",
+    "listbox",
+    "menu",
+    "menubar",
+    "none",
+    "presentation",
+    "radiogroup",
+    "tablist",
+    "toolbar",
+    "tree"
+   ],
+   "types": {}
+  },
+  "video": {
+   "base": [
+    "application"
+   ],
+   "types": {}
+  },
+  "wbr": {
+   "base": [
+    "none",
+    "presentation"
+   ],
+   "types": {}
+  }
  }
 }

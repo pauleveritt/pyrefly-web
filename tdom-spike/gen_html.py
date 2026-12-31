@@ -80,6 +80,27 @@ def fields(element: str, attrs: dict, skip: set[str]) -> list[tuple[str, str]]:
     return out
 
 
+def str_literal(values: list[str]) -> str:
+    return "Literal[" + ", ".join(json.dumps(v) for v in values) + "]"
+
+
+def overload_helper(name: str, base_values: list[str] | None, by_type: dict[str, list[str] | None]) -> list[str]:
+    """Overloads of a helper keyed on a literal ``type`` attribute and a default ``type`` overload."""
+    lines = []
+    groups: dict[tuple[str, ...] | None, list[str]] = {}
+    for t, values in sorted(by_type.items()):
+        key = tuple(values) if values is not None else None
+        groups.setdefault(key, []).append(t)
+    for values, types in groups.items():
+        ret = str_literal(list(values)) if values else "None"
+        types_lit = str_literal(types)
+        lines.append(f"@overload\ndef {name}(*, type: {types_lit}) -> {ret}: ...\n")
+    base_ret = str_literal(base_values) if base_values else "None"
+    lines.append(f"@overload\ndef {name}(*, type: str = ...) -> {base_ret}: ...\n")
+    lines.append(f"def {name}(*, type: str = ...) -> builtins.object: ...\n\n")
+    return lines
+
+
 def generate(data: dict) -> str:
     globals_ = fields("", data["globals"], SPECIAL) + [("role", "Role")]
     shared = set(data["globals"]) | {"role"} | SPECIAL
@@ -113,6 +134,14 @@ def generate(data: dict) -> str:
             f"def {func}(**attrs: Unpack[{attrs_type}]) -> {returns}: ...\n"
         )
     out += functions
+    for tag in sorted(data.get("native_by_type", {})):
+        base_native = data["native"].get(tag)
+        out += overload_helper(f"native_{tag}", base_native, data["native_by_type"][tag])
+    for tag in sorted(data.get("permitted", {})):
+        spec = data["permitted"][tag]
+        out += overload_helper(
+            f"permitted_roles_{tag}", spec["base"], spec["types"]
+        )
     out.append("# fmt: on\n")
     out.append(END)
     return "".join(out)

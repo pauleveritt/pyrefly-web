@@ -36,7 +36,7 @@ Section numbers below refer to the capture named in the source column.
 | Area | State in this tree | Record | Docs |
 | --- | --- | --- | --- |
 | tdom components | Implemented: a t-string component call is checked as an ordinary Python call. Activation is configurable via `tdom-imports` and `tdom-check`. 85 tests, two of them `bug`-marked. | Components capture §2.1 | [tdom.mdx](website/docs/tdom.mdx) |
-| HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 74 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
+| HTML and ARIA | Implemented: `unknown-html-attribute`, the configurable `tdom-intrinsics` schema module, its generators under `tdom-spike/`, and configurable activation. 75 element tests and 2 LSP tests. | Intrinsics capture §2; design: [2026-12-25-html-intrinsics-design.md](docs/superpowers/specs/2026-12-25-html-intrinsics-design.md) | [html.mdx](website/docs/html.mdx) |
 | CSS | Not implemented here. Published as a draft design that describes behavior this build does not have: `unknown-css-property` and `bad-css-value` exist in neither `error_kind.rs` nor `error_presets.json`. | CSS capture §2.3 | [css.mdx](website/docs/css.mdx) |
 
 The CSS prototype is on `spike/tdom-css` in the original Pyrefly checkout at
@@ -65,9 +65,7 @@ generators, configurable activation (`tdom-intrinsics`, `tdom-imports` and
 
 | # | Work | Source |
 | --- | --- | --- |
-| H5 | Native ARIA states count as provided whatever the element's other attributes are, so `<input type="text" role="switch">` passes. Make them conditional where markuplint gives a condition, such as `input` by `type`. | `INTRINSICS.md` gap 5; Intrinsics capture §7 |
 | H7 | A role given by an interpolation gets only the role-name check. | `INTRINSICS.md` gap 5 |
-| H8 | `permittedRoles` and implicit roles are not checked, so `<button role="heading">` passes. markuplint carries both. | `INTRINSICS.md` gap 5; design non-goals |
 | H9 | The data is ARIA 1.2 (aria-query). ARIA 1.3 changes rules, such as `heading` no longer requiring `aria-level`. | `INTRINSICS.md` gap 6 |
 | H10 | Token lists such as `aria-relevant`, `rel` and `sandbox` are plain `str`. | `INTRINSICS.md` gap 7 |
 | H14 | Run the generated schema module through ty, Pyright and mypy as part of the generator's check. | `INTRINSICS.md` gap 10; Intrinsics capture §7 |

@@ -11,10 +11,10 @@ each attribute's value to one of the kinds gen_html.py knows how to type:
 - ``any``: any text, the empty string included.
 - ``text``: any other microsyntax (URLs, IDs, dates, token lists), as ``str``.
 
-Each element also lists the ARIA states it provides natively, such as an
-``input``'s ``checked`` for ``aria-checked``: markuplint's ``without`` rules that
-replace a state with an attribute, and its ``implicitProperties``. An element that
-provides one under some condition, such as ``input`` of type checkbox, lists it.
+Each element also lists the ARIA states it provides natively: its unconditional
+``properties`` and ``implicitProperties`` plus, under simple ``[type=...]``
+conditions, the states tied to that ``type`` value. It also lists allowed explicit
+roles for elements whose ``permittedRoles`` is a list.
 
 Dropped: SVG and MathML, and elements and attributes markuplint marks obsolete,
 non-standard, or (for elements) experimental proposals. An attribute is
@@ -24,6 +24,7 @@ Usage: python dump_html.py path/to/@markuplint/html-spec/index.json
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -79,20 +80,26 @@ def attrs(spec: dict) -> dict:
     }
 
 
-def native(aria: object, out: set[str]) -> set[str]:
-    """The ARIA states an element's ``aria`` data says it provides natively."""
-    if isinstance(aria, dict):
-        for rule in aria.get("without") or []:
+TYPE_CONDITION = re.compile(r"^\[type=(['\"])([a-zA-Z0-9-]+)\1 i\]$")
+
+
+def property_natives(props: object) -> set[str]:
+    """ARIA states supplied natively by one markuplint ``properties`` block."""
+    out = set()
+    if isinstance(props, dict):
+        for rule in props.get("without") or []:
             if rule.get("alt", {}).get("method") == "set-attr":
                 out.add(rule["name"])
-        if isinstance(aria.get("implicitProperties"), dict):
-            out.update(aria["implicitProperties"])
-        for value in aria.values():
-            native(value, out)
-    elif isinstance(aria, list):
-        for value in aria:
-            native(value, out)
     return out
+
+
+def allowed_roles(aria: dict, fallback_perm: object, fallback_imp: object) -> list[str] | None:
+    """Allowed explicit roles from a markuplint aria block, or None if unrestricted."""
+    perm = aria.get("permittedRoles", fallback_perm)
+    imp = aria.get("implicitRole", fallback_imp)
+    if not isinstance(perm, list):
+        return None
+    return sorted({v for v in perm if isinstance(v, str)} | ({imp} if isinstance(imp, str) else set()))
 
 
 def main() -> None:
@@ -101,6 +108,8 @@ def main() -> None:
     groups = source["def"]["#globalAttrs"]
     elements = {}
     natives = {}
+    native_by_type = {}
+    permitted = {}
     for spec in sorted(source["specs"], key=lambda s: s["name"]):
         if ":" in spec["name"] or any(
             spec.get(k) for k in ("obsolete", "nonStandard", "experimental")
@@ -115,14 +124,41 @@ def main() -> None:
                     for n in (groups[group] if names is True else names)
                 }
         elements[spec["name"]] = attrs(own)
-        if provided := native(spec["aria"], set()):
-            natives[spec["name"]] = sorted(provided)
+        aria = spec["aria"] if isinstance(spec.get("aria"), dict) else {}
+        base_native = property_natives(aria.get("properties"))
+        if isinstance(aria.get("implicitProperties"), dict):
+            base_native |= set(aria["implicitProperties"])
+        if base_native:
+            natives[spec["name"]] = sorted(base_native)
+        conds = aria.get("conditions") if isinstance(aria.get("conditions"), dict) else {}
+        simple_conds = {
+            m.group(2).lower(): cond
+            for key, cond in conds.items()
+            if (m := TYPE_CONDITION.match(key)) and isinstance(cond, dict)
+        }
+        if simple_conds:
+            native_by_type[spec["name"]] = {
+                t: sorted(property_natives(cond.get("properties")))
+                for t, cond in simple_conds.items()
+            }
+        if isinstance(aria.get("permittedRoles"), list):
+            permitted[spec["name"]] = {
+                "base": allowed_roles(aria, None, None),
+                "types": {
+                    t: allowed_roles(
+                        cond, aria.get("permittedRoles"), aria.get("implicitRole")
+                    )
+                    for t, cond in simple_conds.items()
+                },
+            }
     data = {
         "source": f"{package['name']} {package['version']} (MIT)",
         "globals": attrs(groups["#HTMLGlobalAttrs"]),
         "events": attrs(groups["#GlobalEventAttrs"]),
         "elements": elements,
         "native": natives,
+        "native_by_type": native_by_type,
+        "permitted": permitted,
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n")
 
