@@ -720,6 +720,27 @@ html(t'<section role="presentation" aria-label="x"></section>')  # E: No matchin
 );
 
 testcase!(
+    test_role_fallback_list_across_overloads,
+    env_roles(),
+    r#"
+from tdom import html
+html(t'<section role="checkbox region" aria-checked="true"></section>')
+"#,
+);
+
+testcase!(
+    test_role_fallback_list_with_repeated_role,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="switch checkbox" role="bogustoken" aria-checked="true">x</div>')  # E: `bogustoken` is not a valid `role` on `<div>`
+html(t'<div role="switch checkbox" role={3} aria-checked="true">x</div>')  # E: not assignable to parameter `role`
+html(t'<div role={3} role="switch checkbox" aria-checked="true">x</div>')  # E: not assignable to parameter `role`
+html(t'<div role="switch" role="switch checkbox" aria-checked="true">x</div>')
+"#,
+);
+
+testcase!(
     test_role_hyphenated_name_resolves,
     env(),
     r#"

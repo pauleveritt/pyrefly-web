@@ -436,24 +436,8 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // The attributes written as text, by the range a bad value is reported at. A
         // literal that holds an escape gives every byte the literal's range, so two
         // attributes can share a range, and then neither of them may be named.
-        // A `role` fallback list such as "switch checkbox" is typed in the main call
-        // by its first role, which also drives the role's checks.
-        let role_literal = attrs.iter().find_map(|(name, value)| match (name, value) {
-            (Some(name), CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)))
-                if name.name == "role" =>
-            {
-                match &lit.value {
-                    Lit::Str(text) => Some((&name.name, text.as_str(), *range)),
-                    _ => None,
-                }
-            }
-            _ => None,
-        });
-        let fallback_first: Option<&str> = role_literal.and_then(|(_, text, _)| {
-            let mut tokens = text.split_whitespace();
-            let first = tokens.next()?;
-            tokens.next().map(|_| first)
-        });
+        // A literal `role` fallback list such as "switch checkbox" is typed in the
+        // call by its first role, which also drives the primary role's checks.
         let mut texts: SmallMap<TextRange, (&Name, &str)> = SmallMap::new();
         let mut shared: SmallSet<TextRange> = SmallSet::new();
         for (name, value) in attrs {
@@ -466,8 +450,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             let Lit::Str(text) = &lit.value else {
                 continue;
             };
-            let text = if name.name == "role" {
-                fallback_first.unwrap_or(text.as_str())
+            let text = if name.name == "role"
+                && let Some(tokens) = role_fallback_tokens(value)
+            {
+                tokens[0]
             } else {
                 text.as_str()
             };
@@ -587,11 +573,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // an opaque spread, so that only the main call reports a missing attribute.
         let mut seen: SmallSet<&Name> = SmallSet::new();
         let mut repeats: Vec<CallKeyword> = Vec::new();
-        // A `role` fallback list such as "switch checkbox" is typed in the main call by
-        // its first role, which also drives the role's checks. Each token in the list
-        // must be a role the schema names.
-        let fallback_ty = fallback_first
-            .map(|first| mappings.push(Lit::Str(first.to_owned().into()).to_implicit_type()));
+        // Each literal role value (including a repeat) is normalized on its own;
+        // fallback tokens are checked against the role names of every overload.
+        let mut bad_role_tokens: Vec<(&str, TextRange)> = Vec::new();
+        let mut role_keywords: Option<Vec<Name>> = None;
         for (name, value) in attrs {
             let Some(name) = name else {
                 continue;
@@ -617,8 +602,35 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 continue;
             }
             let value = if name.name == "role"
-                && let Some(ty) = fallback_ty
+                && let Some(tokens) = role_fallback_tokens(value)
             {
+                let keywords = role_keywords.get_or_insert_with(|| {
+                    let mut keywords: Vec<Name> = Vec::new();
+                    for field in typed_dicts
+                        .iter()
+                        .filter_map(|td| self.typed_dict_field(td, &Name::new_static("role")))
+                    {
+                        for ty in field.ty.as_unions() {
+                            if let Type::Literal(lit) = ty
+                                && let Lit::Str(role) = &lit.value
+                            {
+                                let role = Name::new(role.as_str());
+                                if !keywords.contains(&role) {
+                                    keywords.push(role);
+                                }
+                            }
+                        }
+                    }
+                    keywords
+                });
+                for bad in tokens
+                    .iter()
+                    .copied()
+                    .filter(|token| !keywords.contains(&Name::new(token)))
+                {
+                    bad_role_tokens.push((bad, value.range()));
+                }
+                let ty = mappings.push(Lit::Str(tokens[0].to_owned().into()).to_implicit_type());
                 CallValue::Plain(TypeOrExpr::Type(ty, value.range()))
             } else {
                 *value
@@ -649,35 +661,15 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         for keyword in repeats {
             check(&[opaque(), keyword]);
         }
-        if let Some((role_name, text, role_range)) = role_literal
-            && fallback_first.is_some()
-            && let Some(role_field) = typed_dicts
-                .iter()
-                .find_map(|td| self.typed_dict_field(td, role_name))
-        {
-            let keywords: Vec<Name> = role_field
-                .ty
-                .as_unions()
-                .iter()
-                .filter_map(|ty| match ty {
-                    Type::Literal(lit) => match &lit.value {
-                        Lit::Str(role) => Some(Name::new(role.as_str())),
-                        _ => None,
-                    },
-                    _ => None,
-                })
-                .collect();
-            for bad in text
-                .split_whitespace()
-                .filter(|token| !keywords.contains(&Name::new(token)))
-            {
+        if let Some(keywords) = &role_keywords {
+            for (bad, range) in bad_role_tokens {
                 let nearest = best_suggestion(
                     &Name::new(bad),
                     keywords.iter().map(|k| Candidate::measured(k, 0)),
                 );
                 errors
                     .error_builder(
-                        role_range,
+                        range,
                         ErrorKind::BadArgumentType,
                         format!("`{bad}` is not a valid `role` on `<{tag}>`"),
                     )
@@ -685,8 +677,19 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     .emit();
             }
         }
-        let primary_role =
-            role_literal.map(|(_, text, range)| (fallback_first.unwrap_or(text), range));
+        let primary_role = attrs.iter().find_map(|(name, value)| match (name, value) {
+            (Some(name), value) if name.name == "role" => match value {
+                CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)) => match &lit.value {
+                    Lit::Str(text) => {
+                        let tokens = role_fallback_tokens(value);
+                        Some((tokens.as_ref().map_or(text.as_str(), |t| t[0]), *range))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            },
+            _ => None,
+        });
         if let Some((role, role_range)) = primary_role {
             self.check_role(
                 role, role_range, attrs, declared, &native, opaque_ty, errors,
@@ -902,6 +905,19 @@ impl Ranged for HtmlAtom<'_> {
             HtmlAtom::Hole(interp) => interp.range,
         }
     }
+}
+
+/// The space-separated tokens of a literal `role` fallback list with at least two
+/// roles, as in `role="switch checkbox"`. A single-role value is not a fallback list.
+fn role_fallback_tokens<'a>(value: &'a CallValue<'a>) -> Option<Vec<&'a str>> {
+    let CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), _)) = value else {
+        return None;
+    };
+    let Lit::Str(text) = &lit.value else {
+        return None;
+    };
+    let tokens: Vec<&str> = text.split_whitespace().collect();
+    (tokens.len() > 1).then_some(tokens)
 }
 
 /// The elements that have no end tag, as tdom lists them.
