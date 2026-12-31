@@ -2088,69 +2088,96 @@ fn expr_definitely_empty(expr: &Expr) -> bool {
 /// entities and numeric references). Unknown references are left as written,
 /// matching Python's HTML parser.
 fn decode_html_entities(text: &str) -> String {
+    // Match Python's HTMLParser attribute decoding (attr_charref): numeric refs
+    // (no semicolon required), exact HTML5 named refs with or without `;`, and
+    // no decoding when a named ref is followed by `=`.
     if !text.contains('&') {
         return text.to_owned();
     }
+    let bytes = text.as_bytes();
     let mut out = String::new();
-    let mut rest = text;
-    while let Some(i) = rest.find('&') {
-        out.push_str(&rest[..i]);
-        let after = &rest[i + 1..];
-        // A reference name stops at `;`, `&`, `<`, `#`, or whitespace, so a bare
-        // `&` before a real reference (e.g. `Foo & Bar &copy;`) does not swallow
-        // the reference that follows.
-        if let Some(rest_after_hash) = after.strip_prefix('#') {
-            let hex = rest_after_hash.starts_with(['x', 'X']);
-            let digits = if hex {
-                &rest_after_hash[1..]
-            } else {
-                rest_after_hash
-            };
-            let n = digits
-                .bytes()
-                .take_while(|b| {
-                    if hex {
-                        b.is_ascii_hexdigit()
-                    } else {
-                        b.is_ascii_digit()
-                    }
-                })
-                .count();
-            if n > 0
-                && digits.as_bytes().get(n) == Some(&b';')
-                && let Some(ch) = (if hex {
-                    u32::from_str_radix(&digits[..n], 16).ok()
-                } else {
-                    digits[..n].parse::<u32>().ok()
-                })
-                .and_then(char::from_u32)
-            {
-                out.push(ch);
-                rest = &digits[n + 1..];
-                continue;
-            }
-            out.push('&');
-            rest = after;
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] != b'&' {
+            let ch = text[i..].chars().next().expect("index at char boundary");
+            out.push(ch);
+            i += ch.len_utf8();
             continue;
         }
-        let mut n = 0;
-        for ch in after.chars() {
-            if ch == ';' || ch == '&' || ch == '<' || ch == '#' || ch.is_whitespace() || n >= 32 {
-                break;
+        let j = i + 1;
+        if j < bytes.len() && bytes[j] == b'#' {
+            let mut k = j + 1;
+            let hex = bytes.get(k).is_some_and(|b| *b == b'x' || *b == b'X');
+            if hex {
+                k += 1;
             }
-            n += ch.len_utf8();
+            let start = k;
+            while k < bytes.len()
+                && (if hex {
+                    bytes[k].is_ascii_hexdigit()
+                } else {
+                    bytes[k].is_ascii_digit()
+                })
+            {
+                k += 1;
+            }
+            if k > start {
+                let digit_end = k;
+                if matches!(bytes.get(k), Some(b';') | Some(b'=')) {
+                    k += 1;
+                }
+                let digits = &text[start..digit_end];
+                let num = if hex {
+                    u32::from_str_radix(digits, 16).ok()
+                } else {
+                    digits.parse::<u32>().ok()
+                };
+                if let Some(num) = num {
+                    if let Some(repl) = html_entities::invalid_charref(num) {
+                        out.push_str(repl);
+                    } else if (0xD800..=0xDFFF).contains(&num) || num > 0x10FFFF {
+                        out.push('\u{FFFD}');
+                    } else if html_entities::is_invalid_codepoint(num) {
+                        // Replaced with nothing.
+                    } else if let Some(ch) = char::from_u32(num) {
+                        out.push(ch);
+                    } else {
+                        out.push('\u{FFFD}');
+                    }
+                    i = k;
+                    continue;
+                }
+            }
+            out.push('&');
+            i += 1;
+            continue;
         }
-        if after.as_bytes().get(n) == Some(&b';')
-            && let Some(decoded) = html_entities::lookup(&after[..n])
-        {
-            out.push_str(decoded);
-            rest = &after[n + 1..];
+        if j < bytes.len() && bytes[j].is_ascii_alphabetic() {
+            let mut k = j + 1;
+            while k < bytes.len() && bytes[k].is_ascii_alphanumeric() {
+                k += 1;
+            }
+            let mut end = k;
+            let mut followed_by_eq = false;
+            if bytes.get(end) == Some(&b';') {
+                end += 1;
+            } else if bytes.get(end) == Some(&b'=') {
+                end += 1;
+                followed_by_eq = true;
+            }
+            let key = &text[i + 1..end];
+            if !followed_by_eq && let Some(decoded) = html_entities::lookup(key) {
+                out.push_str(decoded);
+                i = end;
+                continue;
+            }
+            out.push_str(&text[i..end]);
+            i = end;
             continue;
         }
         out.push('&');
-        rest = after;
+        i += 1;
     }
-    out.push_str(rest);
     out
 }
 
