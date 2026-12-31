@@ -7,13 +7,20 @@
 
 use std::sync::LazyLock;
 
-/// The version of this Pyrefly build.
+/// The fork's semver build label appended to `--version` output.
+pub const FORK_BUILD_LABEL: &str = "+web.1";
+
+/// The version of this fork's Pyrefly build.
 ///
-/// On crates.io, Pyrefly `M.m.p` is published as `0.0.N` with `N = 1_000_000 * M + 1_000 * m + p`,
-/// to signal that the library API is unstable. This value undoes that mapping, so that every build
-/// of a release reports the same version.
-pub static VERSION: LazyLock<String> =
-    LazyLock::new(|| from_crate_version(env!("CARGO_PKG_VERSION")));
+/// On crates.io, Pyrefly `M.m.p` is published as `0.0.N` with `N = 1_000_000 * M + 1_000 * m + p`.
+/// `from_crate_version` undoes that mapping, and `FORK_BUILD_LABEL` marks the fork build.
+pub static VERSION: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "{}{}",
+        from_crate_version(env!("CARGO_PKG_VERSION")),
+        FORK_BUILD_LABEL
+    )
+});
 
 fn from_crate_version(version: &str) -> String {
     let Some(rest) = version.strip_prefix("0.0.") else {
@@ -40,5 +47,14 @@ mod tests {
         ] {
             assert_eq!(from_crate_version(crate_version), version);
         }
+        assert_eq!(
+            VERSION.as_str(),
+            format!(
+                "{}{}",
+                from_crate_version(env!("CARGO_PKG_VERSION")),
+                FORK_BUILD_LABEL
+            )
+        );
+        assert!(VERSION.contains("+web."));
     }
 }

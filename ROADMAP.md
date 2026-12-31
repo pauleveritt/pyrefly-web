@@ -163,16 +163,3 @@ The checker is in this tree. Its remaining work is the gaps below.
 
 Not verified for components: Windows and Linux beyond the release workflow's
 smoke test, and any wheel other than macOS arm64.
-
-## Release and packaging
-
-From the review of the pyrefly-web build. Check each against
-[.github/workflows/web_release.yml](.github/workflows/web_release.yml) before
-changing it. Localpowers is the first project to install this build, so these
-items land before its web-app work can measure anything.
-
-| # | Work | Source |
-| --- | --- | --- |
-| R4 | `pyrefly --version` looks like an upstream build. | Components capture §6 |
-| R5 | The README's "unknown attributes" could read as Python attribute access. | Components capture §6 |
-| R6 | The arm64 smoke test cannot catch a wrong jemalloc page size. | Components capture §6 |

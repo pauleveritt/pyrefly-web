@@ -5,12 +5,11 @@
 
 """Check that the fork's two versions agree before a release is built.
 
-The Python distribution version in `pyrefly/pyproject.toml` is the upstream
-version in `pyrefly/Cargo.toml` with a `+web.N` local label on it. This checks
-that the label is present and well formed, and that the versions agree once
-both are in PEP 440 form, which `scripts/version_helpers.py` owns. A rebase
-that moves one and not the other, or a version that lost the fork's label,
-fails here.
+The Cargo version in `pyrefly/Cargo.toml` is the upstream base version, and the
+Python distribution version in `pyrefly/pyproject.toml` adds a `+web.N` label.
+`FORK_BUILD_LABEL` in `crates/pyrefly_util/src/version.rs` is what
+`pyrefly --version` appends. This checks that all three carry the same base
+version and the same `web.N` label.
 """
 
 import re
@@ -28,15 +27,18 @@ from version_helpers import to_pypi  # noqa: E402
 LOCAL_LABEL = re.compile(r"^web\.[0-9]+$")
 
 
-def problem(cargo: str, pyproject: str) -> str | None:
-    """Why the two versions do not agree, or `None` when they do."""
-    base, plus, label = pyproject.partition("+")
+def problem(cargo: str, pyproject: str, rust_label: str) -> str | None:
+    """Why the three versions do not agree, or `None` when they do."""
+    py_base, plus, py_label = pyproject.partition("+")
     if not plus:
         return f"{pyproject} has no `+web.N` label"
-    if not LOCAL_LABEL.fullmatch(label):
-        return f"{pyproject} has the label `{label}`, not `web.N`"
+    if not LOCAL_LABEL.fullmatch(py_label):
+        return f"{pyproject} has the label `{py_label}`, not `web.N`"
+    expected_rust_label = f"+{py_label}"
+    if rust_label != expected_rust_label:
+        return f"Rust FORK_BUILD_LABEL `{rust_label}` does not match `+{py_label}`"
     try:
-        same = to_pypi(cargo) == to_pypi(base)
+        same = to_pypi(cargo) == to_pypi(py_base)
     except ValueError as error:
         return str(error)
     if not same:
@@ -51,14 +53,28 @@ def read_version(path: Path, *keys: str) -> str:
     return table
 
 
+def read_rust_label(path: Path) -> str:
+    match = re.search(
+        r'^pub const FORK_BUILD_LABEL: &str = "([^"]+)"',
+        path.read_text(),
+        flags=re.MULTILINE,
+    )
+    if not match:
+        raise ValueError("FORK_BUILD_LABEL not found in version.rs")
+    return match.group(1)
+
+
 def main() -> int:
     cargo = read_version(ROOT / "pyrefly" / "Cargo.toml", "package", "version")
     pyproject = read_version(ROOT / "pyrefly" / "pyproject.toml", "project", "version")
-    message = problem(cargo, pyproject)
+    rust_label = read_rust_label(
+        ROOT / "crates" / "pyrefly_util" / "src" / "version.rs"
+    )
+    message = problem(cargo, pyproject, rust_label)
     if message:
         print(message)
         return 1
-    print(f"{pyproject} matches the Cargo version {cargo}")
+    print(f"{pyproject} matches Cargo {cargo} and Rust label {rust_label}")
     return 0
 
 

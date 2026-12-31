@@ -20,10 +20,11 @@
 > ```
 >
 > It installs the `pyrefly` command, so uninstall the official `pyrefly` from
-> the same environment first. `pyrefly --version` shows the upstream version it
-> is based on. Give your project a `pyrefly.toml` or a `[tool.pyrefly]` table in
-> `pyproject.toml`: without one, Pyrefly uses a minimal preset that reports
-> unknown attributes but not missing or wrongly typed ones.
+> the same environment first. `pyrefly --version` shows the fork version with
+> its `+web.N` label (for example `1.6.0-dev.5+web.1`). Give your project a
+> `pyrefly.toml` or a `[tool.pyrefly]` table in `pyproject.toml`: without one,
+> Pyrefly uses a minimal preset that reports unknown HTML attributes on tdom
+> elements but not missing or wrongly typed component arguments.
 
 # Pyrefly: A fast type checker and language server for Python with powerful IDE features
 

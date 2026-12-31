@@ -1129,8 +1129,8 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                     allow_absent = true;
                 }
             }
-            if key_str.starts_with('!') {
-                let attr = Name::new(&key_str[1..]);
+            if let Some(rest) = key_str.strip_prefix('!') {
+                let attr = Name::new(rest);
                 let found = attrs
                     .iter()
                     .find_map(|(n, v)| n.filter(|n| n.name == attr).map(|_| *v));
@@ -1148,8 +1148,8 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 }
                 continue;
             }
-            if key_str.starts_with('?') {
-                let attr = Name::new(&key_str[1..]);
+            if let Some(rest) = key_str.strip_prefix('?') {
+                let attr = Name::new(rest);
                 let found = attrs
                     .iter()
                     .find_map(|(n, v)| n.filter(|n| n.name == attr).map(|_| *v));

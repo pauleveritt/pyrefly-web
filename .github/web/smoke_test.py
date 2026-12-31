@@ -12,6 +12,7 @@ environment's scripts directory on PATH. It exits 1 if any check fails.
 """
 
 import importlib.metadata
+import os
 import subprocess
 import sys
 import tempfile
@@ -75,24 +76,59 @@ def check_tdom_component() -> str | None:
     return None
 
 
-def check_cli(args: list[str]) -> str | None:
-    """Run a command and report its whole output when it fails."""
+def version_label_problem(output: str, expected: str) -> str | None:
+    """Require the `+web.N` local label in `pyrefly --version` output."""
+    label = expected.partition("+")[2]
+    if not label or f"+{label}" not in output:
+        return f"expected `+{label}` label in version output, got: {output!r}"
+    return None
+
+
+def page_size_problem(jemalloc_page: int, os_page: int) -> str | None:
+    """Require jemalloc's arena page size to be a power of two at least OS size."""
+    if jemalloc_page <= 0 or (jemalloc_page & (jemalloc_page - 1)) != 0:
+        return f"jemalloc page size {jemalloc_page} is not a positive power of two"
+    if jemalloc_page < os_page:
+        return (
+            f"jemalloc page size {jemalloc_page} is smaller than OS page size {os_page}"
+        )
+    return None
+
+
+def check_version_command(args: list[str], expected: str) -> str | None:
     result = run(args)
+    output = result.stdout + result.stderr
+    if result.returncode:
+        return f"exit code {result.returncode}:\n{output}"
+    return version_label_problem(result.stdout, expected)
+
+
+def check_jemalloc_page_size() -> str | None:
+    """Catch a wrong compiled jemalloc page size on jemalloc platforms."""
+    result = run(["pyrefly", "__jemalloc-page-size"])
     if result.returncode:
         return f"exit code {result.returncode}:\n{result.stdout}{result.stderr}"
-    return None
+    try:
+        page = int(result.stdout.strip())
+    except ValueError:
+        return f"unexpected page-size output: {result.stdout!r}"
+    return page_size_problem(page, os.sysconf("SC_PAGESIZE"))
 
 
 def main() -> int:
     expected = sys.argv[1]
     checks = {
-        "pyrefly --version": lambda: check_cli(["pyrefly", "--version"]),
-        "python -m pyrefly --version": lambda: check_cli(
-            [sys.executable, "-m", "pyrefly", "--version"]
+        "pyrefly --version": lambda: check_version_command(
+            ["pyrefly", "--version"], expected
+        ),
+        "python -m pyrefly --version": lambda: check_version_command(
+            [sys.executable, "-m", "pyrefly", "--version"], expected
         ),
         "versions": lambda: check_versions(expected),
         "tdom component error": check_tdom_component,
     }
+    if sys.platform != "win32":
+        checks["jemalloc page size"] = check_jemalloc_page_size
     failed = False
     for name, check in checks.items():
         problem = check()
