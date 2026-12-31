@@ -103,7 +103,7 @@ pub enum TdomCheck {
     /// Check t-strings in modules that import a module listed in `tdom-imports`.
     #[default]
     Imports,
-    /// Check any t-string that parses as balanced markup with at least one tag.
+    /// Check t-strings with balanced markup, a tag, and no leading literal text.
     Markup,
 }
 

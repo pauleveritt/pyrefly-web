@@ -33,16 +33,17 @@ def html(template: Template) -> Node: ...
     env.add(
         "tdom.intrinsics",
         r#"
+import builtins
 from collections.abc import Mapping, Sequence
 from typing import Literal, Required, TypedDict, Unpack
 
-type ClassValue = str | Sequence[str | None] | Mapping[str, object] | None
+type ClassValue = str | Sequence[str | None] | Mapping[str, builtins.object] | None
 
 _Globals = TypedDict("_Globals", {
     "class": ClassValue,
-    "style": str | Mapping[str, object] | None,
-    "data": Mapping[str, object] | None,
-    "aria": Mapping[str, object] | None,
+    "style": str | Mapping[str, builtins.object] | None,
+    "data": Mapping[str, builtins.object] | None,
+    "aria": Mapping[str, builtins.object] | None,
     "id": str | None,
     "title": str | None,
     "aria-label": str | None,
@@ -79,6 +80,13 @@ _ImgOwn = TypedDict("_ImgOwn", {
 }, total=False)
 class ImgAttrs(GlobalAttrs, _ImgOwn, total=False): ...
 
+_ObjectOwn = TypedDict("_ObjectOwn", {
+    "type": str | None,
+    "name": str | None,
+}, total=False)
+class ObjectAttrs(GlobalAttrs, _ObjectOwn, total=False): ...
+
+def object(**attrs: Unpack[ObjectAttrs]) -> None: ...
 def a(**attrs: Unpack[AAttrs]) -> None: ...
 def img(**attrs: Unpack[ImgAttrs]) -> None: ...
 def div(**attrs: Unpack[GlobalAttrs]) -> None: ...
@@ -87,17 +95,17 @@ def input(**attrs: Unpack[InputAttrs]) -> Literal["aria-checked"]: ...
 def del_(**attrs: Unpack[GlobalAttrs]) -> None: ...
 
 # The ARIA attributes each role supports and requires; the values are checked above.
-_RoleGlobal = TypedDict("_RoleGlobal", {"aria-label": object}, total=False)
-_RoleCheckboxOwn = TypedDict("_RoleCheckboxOwn", {"aria-checked": Required[object]}, total=False)
+_RoleGlobal = TypedDict("_RoleGlobal", {"aria-label": builtins.object}, total=False)
+_RoleCheckboxOwn = TypedDict("_RoleCheckboxOwn", {"aria-checked": Required[builtins.object]}, total=False)
 class _RoleCheckbox(_RoleGlobal, _RoleCheckboxOwn, total=False): ...
-_RoleButtonOwn = TypedDict("_RoleButtonOwn", {"aria-pressed": object}, total=False)
+_RoleButtonOwn = TypedDict("_RoleButtonOwn", {"aria-pressed": builtins.object}, total=False)
 class _RoleButton(_RoleGlobal, _RoleButtonOwn, total=False): ...
 _RoleGeneric = TypedDict("_RoleGeneric", {}, total=False)
 def role_checkbox(**attrs: Unpack[_RoleCheckbox]) -> None: ...
 def role_button(**attrs: Unpack[_RoleButton]) -> None: ...
 def role_generic(**attrs: Unpack[_RoleGeneric]) -> None: ...
 def role_switch(**attrs: Unpack[_RoleCheckbox]) -> None: ...
-_RoleDocPagebreak = TypedDict("_RoleDocPagebreak", {"aria-label": Required[object]}, total=False)
+_RoleDocPagebreak = TypedDict("_RoleDocPagebreak", {"aria-label": Required[builtins.object]}, total=False)
 def role_doc_pagebreak(**attrs: Unpack[_RoleDocPagebreak]) -> None: ...
 "#,
     );
@@ -783,5 +791,50 @@ testcase!(
 t'<a hreff="x">a</a>'  # E: Unknown attribute `hreff`
 t'<a hreff="x">a'
 t'plain text, no tags'
+"#,
+);
+
+testcase!(
+    test_markup_mode_skips_prose_before_first_tag,
+    env().with_tdom_check(TdomCheck::Markup),
+    r#"
+def f(n: int):
+    t"expected <img {n}> got"
+    t'3 < 5 and <a hreff="x">link</a>'
+    t'<a hreff="x">really markup</a>'  # E: Unknown attribute `hreff`
+    t'  <a hreff="y">also markup</a>'  # E: Unknown attribute `hreff`
+    t'<!-- comment --><a hreff="z">after comment</a>'  # E: Unknown attribute `hreff`
+"#,
+);
+
+testcase!(
+    test_role_fallback_list_checks_primary_role,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="switch checkbox" aria-checked="true">x</div>')
+html(t'<div role="button checkbox">x</div>')
+html(t'<div role="checkbox button">x</div>')  # E: Missing argument `aria-checked` in role `checkbox`
+html(t'<div role="switch checkbox">x</div>')  # E: Missing argument `aria-checked` in role `switch`
+"#,
+);
+
+testcase!(
+    test_role_fallback_list_rejects_unknown_token,
+    env(),
+    r#"
+from tdom import html
+html(t'<div role="switch bogustoken" aria-checked="true">x</div>')  # E: `bogustoken` is not a valid `role` on `<div>`
+"#,
+);
+
+testcase!(
+    test_intrinsic_object_data_uses_special_mapping,
+    env(),
+    r#"
+from tdom import html
+def f(m: dict[str, object]):
+    html(t'<object data={m}></object>')
+    html(t'<object data={3}></object>')  # E: not assignable to parameter `data`
 "#,
 );

@@ -1871,8 +1871,8 @@ Support](tdom.mdx).
 
 How Pyrefly decides that a t-string is tdom markup. `"imports"` checks
 t-strings only in modules that import a module in [`tdom-imports`](#tdom-imports).
-`"markup"` checks any t-string that parses as balanced markup with at least one
-tag, whatever the module imports.
+`"markup"` checks a t-string with balanced markup, at least one tag, and no
+literal text before the first tag, whatever the module imports.
 
 - Type: one of `"imports"`, `"markup"`
 - Default: `"imports"`

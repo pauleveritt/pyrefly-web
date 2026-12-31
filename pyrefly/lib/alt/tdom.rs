@@ -167,9 +167,10 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         if tdom.check == TdomCheck::Imports && !self.bindings().imports_tdom() {
             return SmallSet::new();
         }
-        let (tags, consumed, balanced) = parse_tags(x);
-        // In `markup` mode a t-string that is not balanced markup is not checked.
-        if tdom.check == TdomCheck::Markup && (tags.is_empty() || !balanced) {
+        let (tags, consumed, balanced, leading_text) = parse_tags(x);
+        // In `markup` mode a t-string that is not balanced markup, or whose markup
+        // follows literal prose, is not checked.
+        if tdom.check == TdomCheck::Markup && (tags.is_empty() || !balanced || leading_text) {
             return SmallSet::new();
         }
         let template_ty = self.heap.mk_class_type(template.clone());
@@ -435,6 +436,24 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // The attributes written as text, by the range a bad value is reported at. A
         // literal that holds an escape gives every byte the literal's range, so two
         // attributes can share a range, and then neither of them may be named.
+        // A `role` fallback list such as "switch checkbox" is typed in the main call
+        // by its first role, which also drives the role's checks.
+        let role_literal = attrs.iter().find_map(|(name, value)| match (name, value) {
+            (Some(name), CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)))
+                if name.name == "role" =>
+            {
+                match &lit.value {
+                    Lit::Str(text) => Some((&name.name, text.as_str(), *range)),
+                    _ => None,
+                }
+            }
+            _ => None,
+        });
+        let fallback_first: Option<&str> = role_literal.and_then(|(_, text, _)| {
+            let mut tokens = text.split_whitespace();
+            let first = tokens.next()?;
+            tokens.next().map(|_| first)
+        });
         let mut texts: SmallMap<TextRange, (&Name, &str)> = SmallMap::new();
         let mut shared: SmallSet<TextRange> = SmallSet::new();
         for (name, value) in attrs {
@@ -447,7 +466,12 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             let Lit::Str(text) = &lit.value else {
                 continue;
             };
-            if texts.insert(*range, (&name.name, text.as_str())).is_some() {
+            let text = if name.name == "role" {
+                fallback_first.unwrap_or(text.as_str())
+            } else {
+                text.as_str()
+            };
+            if texts.insert(*range, (&name.name, text)).is_some() {
                 shared.insert(*range);
             }
         }
@@ -563,6 +587,11 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         // an opaque spread, so that only the main call reports a missing attribute.
         let mut seen: SmallSet<&Name> = SmallSet::new();
         let mut repeats: Vec<CallKeyword> = Vec::new();
+        // A `role` fallback list such as "switch checkbox" is typed in the main call by
+        // its first role, which also drives the role's checks. Each token in the list
+        // must be a role the schema names.
+        let fallback_ty = fallback_first
+            .map(|first| mappings.push(Lit::Str(first.to_owned().into()).to_implicit_type()));
         for (name, value) in attrs {
             let Some(name) = name else {
                 continue;
@@ -587,12 +616,19 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                 value.infer(self, errors);
                 continue;
             }
+            let value = if name.name == "role"
+                && let Some(ty) = fallback_ty
+            {
+                CallValue::Plain(TypeOrExpr::Type(ty, value.range()))
+            } else {
+                *value
+            };
             let range = name.range.cover(value.range());
             let keyword = if name.exact {
                 CallKeyword {
                     range,
                     arg: Some(names.push(Identifier::new(name.name.clone(), name.range))),
-                    value: *value,
+                    value,
                 }
             } else {
                 self.mapping_keyword(
@@ -613,40 +649,71 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         for keyword in repeats {
             check(&[opaque(), keyword]);
         }
-        self.check_role(attrs, declared, &native, opaque_ty, errors);
+        if let Some((role_name, text, role_range)) = role_literal
+            && fallback_first.is_some()
+            && let Some(role_field) = typed_dicts
+                .iter()
+                .find_map(|td| self.typed_dict_field(td, role_name))
+        {
+            let keywords: Vec<Name> = role_field
+                .ty
+                .as_unions()
+                .iter()
+                .filter_map(|ty| match ty {
+                    Type::Literal(lit) => match &lit.value {
+                        Lit::Str(role) => Some(Name::new(role.as_str())),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+                .collect();
+            for bad in text
+                .split_whitespace()
+                .filter(|token| !keywords.contains(&Name::new(token)))
+            {
+                let nearest = best_suggestion(
+                    &Name::new(bad),
+                    keywords.iter().map(|k| Candidate::measured(k, 0)),
+                );
+                errors
+                    .error_builder(
+                        role_range,
+                        ErrorKind::BadArgumentType,
+                        format!("`{bad}` is not a valid `role` on `<{tag}>`"),
+                    )
+                    .with_detail_from(|| Some(format!("Did you mean `{}`?", nearest?)))
+                    .emit();
+            }
+        }
+        let primary_role =
+            role_literal.map(|(_, text, range)| (fallback_first.unwrap_or(text), range));
+        if let Some((role, role_range)) = primary_role {
+            self.check_role(
+                role, role_range, attrs, declared, &native, opaque_ty, errors,
+            );
+        }
         true
     }
 
-    /// Check the `aria-*` attributes of an element whose `role` is written as text, as
-    /// in `<div role="checkbox" aria-checked="true">`, as a keyword call of
-    /// `role_<role>` in `tdom.intrinsics`, whose `**attrs` declares the states and
-    /// properties the role supports and requires. A role with no such function, such as
-    /// an invalid one the element's own call reports, is not checked. `is_aria` tells
-    /// the attributes the element declares, which the element's call has checked.
-    /// `native` is a `Literal` of the states the element provides natively, such as
-    /// `"aria-checked"` for `<input type="checkbox" role="switch">`, which count as
-    /// written when the role supports them.
+    /// Check the `aria-*` attributes of an element whose primary role is `role` (the
+    /// first token of a literal `role` value), as in `<div role="checkbox">`, as a
+    /// keyword call of `role_<role>` in `tdom.intrinsics`, whose `**attrs` declares the
+    /// states and properties the role supports and requires. A role with no such
+    /// function, such as an invalid one the element's own call reports, is not checked.
+    /// `is_aria` tells the attributes the element declares, which the element's call
+    /// has checked. `native` is a `Literal` of the states the element provides
+    /// natively, such as `"aria-checked"` for `<input type="checkbox" role="switch">`,
+    /// which count as written when the role supports them.
     fn check_role(
         &self,
+        role: &str,
+        role_range: TextRange,
         attrs: &[(Option<&TdomName>, CallValue)],
         is_aria: impl Fn(&Name) -> bool,
         native: &Type,
         opaque_ty: &Type,
         errors: &ErrorCollector,
     ) {
-        let Some((role, role_range)) = attrs.iter().find_map(|(name, value)| match (name, value) {
-            (Some(name), CallValue::Plain(TypeOrExpr::Type(Type::Literal(lit), range)))
-                if name.name == "role" =>
-            {
-                match &lit.value {
-                    Lit::Str(role) => Some((role.as_str(), *range)),
-                    _ => None,
-                }
-            }
-            _ => None,
-        }) else {
-            return;
-        };
         let export = Name::new(format!("role_{}", role.replace('-', "_")));
         let Some(schema) = self.try_get_from_export(self.bindings().tdom().intrinsics, export)
         else {
@@ -946,14 +1013,15 @@ fn hole_value<'a>(
 /// Scan a t-string as HTML and return its start tags, components and plain
 /// elements alike, including nested and sibling ones, the ranges of the
 /// expressions they consume (callees and the interpolations that `hole_value`
-/// consumes), and whether its tags balance as tdom's parser requires: every start
+/// consumes), whether its tags balance as tdom's parser requires (every start
 /// tag that is not void or self-closing is closed, innermost first, by an end tag
-/// with its name, or `</{...}>` for a component.
+/// with its name, or `</{...}>` for a component), and whether non-whitespace
+/// literal text precedes its first tag.
 ///
 /// As in HTML, `<` starts a tag only when it is immediately followed by `/`, `!`,
 /// an ASCII letter, or an interpolation; otherwise it is text. Comments and the
 /// content of a raw-text element such as `<script>` are text.
-fn parse_tags(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>, bool) {
+fn parse_tags(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>, bool, bool) {
     let mut atoms: Vec<HtmlAtom> = Vec::new();
     for e in x.value.elements() {
         match e {
@@ -983,9 +1051,14 @@ fn parse_tags(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>, bool) 
     // The open tags, innermost last: an element's name, or `None` for a component.
     let mut open: Vec<Option<Vec<u8>>> = Vec::new();
     let mut balanced = true;
+    let mut leading_text = false;
     let mut k = 0;
     while k < atoms.len() {
         if !matches!(atoms[k], HtmlAtom::Ch(b'<', _)) {
+            if tags.is_empty() && matches!(atoms[k], HtmlAtom::Ch(c, _) if !c.is_ascii_whitespace())
+            {
+                leading_text = true;
+            }
             k += 1;
             continue;
         }
@@ -1049,7 +1122,7 @@ fn parse_tags(x: &ExprTString) -> (Vec<TdomTag<'_>>, SmallSet<TextRange>, bool) 
             }
         }
     }
-    (tags, consumed, balanced && open.is_empty())
+    (tags, consumed, balanced && open.is_empty(), leading_text)
 }
 
 /// The lowercased tag name starting at `k`. As in HTML, it runs until whitespace,
