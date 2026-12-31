@@ -47,127 +47,9 @@ use crate::alt::tdom::string_literal_atoms;
 use crate::error::collector::ErrorCollector;
 
 /// The kinds of token a CSS value may contain, named by `CSSVocabulary` markers.
-/// Dimensions come first, in the order a unit is suggested for a bare number.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
-    Length,
-    Percentage,
-    Time,
-    Angle,
-    Flex,
-    Resolution,
-    Frequency,
-    Number,
-    Integer,
-    /// Names no list can hold, such as `<custom-ident>` or a font family.
-    Ident,
-    /// A quoted string. Only named in messages: strings are never checked.
-    String,
-}
+mod tables;
 
-const KINDS: [(&str, Kind); 11] = [
-    ("<length>", Kind::Length),
-    ("<percentage>", Kind::Percentage),
-    ("<time>", Kind::Time),
-    ("<angle>", Kind::Angle),
-    ("<flex>", Kind::Flex),
-    ("<resolution>", Kind::Resolution),
-    ("<frequency>", Kind::Frequency),
-    ("<number>", Kind::Number),
-    ("<integer>", Kind::Integer),
-    ("<ident>", Kind::Ident),
-    ("<string>", Kind::String),
-];
-
-impl Kind {
-    /// How messages name the kind, and the unit of its example value, if it has one.
-    fn describe(self) -> (&'static str, Option<&'static str>) {
-        match self {
-            Kind::Length => ("a length", Some("px")),
-            Kind::Percentage => ("a percentage", Some("%")),
-            Kind::Time => ("a time", Some("ms")),
-            Kind::Angle => ("an angle", Some("deg")),
-            Kind::Flex => ("a fraction of the free space", Some("fr")),
-            Kind::Resolution => ("a resolution", Some("dppx")),
-            Kind::Frequency => ("a frequency", Some("hz")),
-            Kind::Number => ("a number", None),
-            Kind::Integer => ("a whole number", None),
-            Kind::Ident => ("a name", None),
-            Kind::String => ("a quoted string", None),
-        }
-    }
-}
-
-/// CSS units and the kind of dimension each measures.
-const UNITS: [(&str, Kind); 63] = [
-    ("%", Kind::Percentage),
-    ("px", Kind::Length),
-    ("em", Kind::Length),
-    ("rem", Kind::Length),
-    ("ex", Kind::Length),
-    ("rex", Kind::Length),
-    ("ch", Kind::Length),
-    ("rch", Kind::Length),
-    ("cap", Kind::Length),
-    ("rcap", Kind::Length),
-    ("ic", Kind::Length),
-    ("ric", Kind::Length),
-    ("lh", Kind::Length),
-    ("rlh", Kind::Length),
-    ("vw", Kind::Length),
-    ("vh", Kind::Length),
-    ("vi", Kind::Length),
-    ("vb", Kind::Length),
-    ("vmin", Kind::Length),
-    ("vmax", Kind::Length),
-    ("svw", Kind::Length),
-    ("svh", Kind::Length),
-    ("svi", Kind::Length),
-    ("svb", Kind::Length),
-    ("svmin", Kind::Length),
-    ("svmax", Kind::Length),
-    ("lvw", Kind::Length),
-    ("lvh", Kind::Length),
-    ("lvi", Kind::Length),
-    ("lvb", Kind::Length),
-    ("lvmin", Kind::Length),
-    ("lvmax", Kind::Length),
-    ("dvw", Kind::Length),
-    ("dvh", Kind::Length),
-    ("dvi", Kind::Length),
-    ("dvb", Kind::Length),
-    ("dvmin", Kind::Length),
-    ("dvmax", Kind::Length),
-    ("cqw", Kind::Length),
-    ("cqh", Kind::Length),
-    ("cqi", Kind::Length),
-    ("cqb", Kind::Length),
-    ("cqmin", Kind::Length),
-    ("cqmax", Kind::Length),
-    ("cm", Kind::Length),
-    ("mm", Kind::Length),
-    ("q", Kind::Length),
-    ("in", Kind::Length),
-    ("pt", Kind::Length),
-    ("pc", Kind::Length),
-    ("s", Kind::Time),
-    ("ms", Kind::Time),
-    ("deg", Kind::Angle),
-    ("grad", Kind::Angle),
-    ("rad", Kind::Angle),
-    ("turn", Kind::Angle),
-    ("fr", Kind::Flex),
-    ("dpi", Kind::Resolution),
-    ("dpcm", Kind::Resolution),
-    ("dppx", Kind::Resolution),
-    ("x", Kind::Resolution),
-    ("hz", Kind::Frequency),
-    ("khz", Kind::Frequency),
-];
-
-/// The keywords every CSS property accepts as its whole value. Errors leave them out
-/// of the values they list, since they never fix a typo.
-const CSS_WIDE_KEYWORDS: [&str; 5] = ["inherit", "initial", "unset", "revert", "revert-layer"];
+use tables::{CSS_WIDE_KEYWORDS, KINDS, Kind, UNITS};
 
 /// The most keywords an error lists. Authors copy from the list, so it stays short;
 /// the suggestion carries the likely fix.
@@ -177,6 +59,7 @@ const MAX_LISTED_KEYWORDS: usize = 12;
 pub(crate) struct CssSchema<'a> {
     properties: &'a ClassType,
     vocabulary: Option<&'a ClassType>,
+    deprecated: Option<&'a ClassType>,
 }
 
 /// What a property's value text may contain, from its `CSSVocabulary` field.
@@ -273,23 +156,20 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                         _ => return false,
                     }
                 }
+                let source = self.module().contents();
                 for (item, key) in dict.items.iter().zip(keys) {
-                    let value_ty = self.expr_infer(&item.value, errors);
                     consumed.insert(key.range);
                     consumed.insert(item.value.range());
-                    self.expr_infer(
-                        item.key
-                            .as_ref()
-                            .expect("string literal key collected above"),
-                        errors,
-                    );
+                    if let Some(k) = &item.key {
+                        self.expr_infer(k, errors);
+                    }
                     let Some((prop, field_ty, vocab)) =
                         self.css_property(css, key.value.to_str(), key.range, errors)
                     else {
                         continue;
                     };
                     if let Expr::StringLiteral(text) = &item.value {
-                        let atoms = string_literal_atoms(text);
+                        let atoms = string_literal_atoms(source, text);
                         self.check_css_value(
                             &prop,
                             &field_ty,
@@ -298,23 +178,52 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
                             &SmallMap::new(),
                             errors,
                         );
-                    } else if let Some(msg) = self.css_type_problem(
-                        &prop,
-                        &field_ty,
-                        vocab.as_ref(),
-                        &value_ty,
-                        Some(&item.value),
-                        false,
-                        true,
-                    ) {
-                        self.error(errors, item.value.range(), ErrorKind::BadCssValue, msg);
+                    } else if let Expr::FString(f) = &item.value {
+                        let atoms = interpolated_atoms(f.value.elements());
+                        let mut holes = SmallMap::new();
+                        for atom in &atoms {
+                            if let HtmlAtom::Hole(interp) = atom {
+                                consumed.insert(interp.expression.range());
+                                holes.insert(
+                                    interp.range,
+                                    self.expr_infer(&interp.expression, errors),
+                                );
+                            }
+                        }
+                        self.check_css_value(
+                            &prop,
+                            &field_ty,
+                            vocab.as_ref(),
+                            &atoms,
+                            &holes,
+                            errors,
+                        );
+                    } else {
+                        let value_ty = self.expr_infer(&item.value, errors);
+                        if let Some(msg) = self.css_type_problem(
+                            &prop,
+                            &field_ty,
+                            vocab.as_ref(),
+                            &value_ty,
+                            Some(&item.value),
+                            false,
+                            true,
+                        ) {
+                            self.error(errors, item.value.range(), ErrorKind::BadCssValue, msg);
+                        }
                     }
                 }
                 true
             }
             TdomValue::Expr(e @ Expr::StringLiteral(lit)) => {
                 self.expr_infer(e, errors);
-                self.check_css_text(css, &string_literal_atoms(lit), consumed, errors);
+                let source_text = self.module().contents();
+                self.check_css_text(
+                    css,
+                    &string_literal_atoms(source_text, lit),
+                    consumed,
+                    errors,
+                );
                 true
             }
             TdomValue::Expr(Expr::FString(f)) => {
@@ -329,6 +238,35 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
             TdomValue::Css(atoms, _) => {
                 self.check_css_text(css, atoms, consumed, errors);
                 true
+            }
+            TdomValue::Expr(e) => {
+                let ty = self.expr_infer(e, errors);
+                if let Some((_, val_ty)) = self.unwrap_mapping_for_unpacking(&ty) {
+                    let str_ty = self.heap.mk_class_type(self.stdlib.str().clone());
+                    let float_ty = self.heap.mk_class_type(self.stdlib.float().clone());
+                    // Only flag unions with members outside the schema's accepted
+                    // style value types (str, float/int, None), so valid unions
+                    // such as str | int still fall through cleanly.
+                    let has_outside = val_ty.as_unions().iter().any(|m| {
+                        !(m.is_any()
+                            || m.is_none()
+                            || self.is_subset_eq(m, &str_ty)
+                            || self.is_subset_eq(m, &float_ty))
+                    });
+                    if val_ty.as_unions().len() > 1 && has_outside {
+                        self.error(
+                            errors,
+                            value.range(),
+                            ErrorKind::BadCssValue,
+                            format!(
+                                "A style mapping with values of type `{}` includes values that are not CSS strings or numbers. Use strings with units such as \"10px\", numbers for number properties, or narrow the mapping's value type",
+                                self.display(val_ty)
+                            ),
+                        );
+                        return true;
+                    }
+                }
+                false
             }
             _ => false,
         }
@@ -347,6 +285,7 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         Some(CssSchema {
             properties: unpacked("css_properties")?,
             vocabulary: unpacked("css_vocabulary"),
+            deprecated: unpacked("css_deprecated"),
         })
     }
 
@@ -424,6 +363,23 @@ impl<'ctx, 'answer, Ans: LookupAnswer> AnswersSolver<'ctx, 'answer, Ans> {
         }
         let lower = Name::new(name.to_ascii_lowercase());
         if let Some(field) = self.typed_dict_field(css.properties, &lower) {
+            if let Some(dep) = css.deprecated
+                && let Some(dfield) = self.typed_dict_field(dep, &lower)
+                && let Some(repl) = dfield.ty.as_unions().iter().find_map(|m| match m {
+                    Type::Literal(lit) => match &lit.value {
+                        Lit::Str(name) => Some(name.as_str()),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+            {
+                self.error(
+                    errors,
+                    range,
+                    ErrorKind::Deprecated,
+                    format!("CSS property `{name}` is deprecated; write `{repl}` instead"),
+                );
+            }
             let vocab = self.css_vocabulary(css, &lower);
             return Some((lower, field.ty, vocab));
         }
