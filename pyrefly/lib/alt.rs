@@ -40,6 +40,7 @@ mod specials;
 mod sqlalchemy;
 mod subscript;
 mod tdom;
+mod tdom_css;
 pub(crate) mod traits;
 mod type_level_dsl;
 mod type_lookup;

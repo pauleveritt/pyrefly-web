@@ -1,0 +1,354 @@
+"""Generate the CSS block of intrinsics.py from mdn-data.
+
+Usage: python gen_css.py [--check] <mdn-data package dir> [intrinsics.py]
+
+Two TypedDicts come out, both keyed by property name and generated from the value
+grammars in mdn-data's ``css/properties.json``, with ``<name>`` and ``<'property'>``
+references expanded through ``css/syntaxes.json``:
+
+``CSSProperties`` -- the Python values tdom renders correctly:
+
+- a grammar of keywords only (``static | relative | ...``) gives a closed
+  ``Literal[...]``, plus the CSS-wide keywords;
+- a grammar in which a lone ``<number>`` or ``<integer>`` is a complete value
+  (``opacity``, ``z-index``, ``flex``, but not ``rotate`` or ``font``) also accepts
+  ``float`` or ``int``, which tdom renders without a unit;
+- anything else is ``str``.
+
+``CSSVocabulary`` -- what the property's value text may contain, as a ``Literal`` of
+its keywords (lowercased) plus markers for the kinds of token it takes: ``<length>``,
+``<percentage>``, ``<number>``, ``<integer>``, ``<time>``, ``<angle>``,
+``<frequency>``, ``<resolution>``, ``<flex>``, ``<string>``, and ``<ident>`` when it also takes
+identifiers no list can hold (``<custom-ident>``, font family names, anything this
+generator does not know). The checker uses it to name the right unit and to reject
+a misspelled keyword in a multi-token value.
+
+Every ``CSSProperties`` field also accepts ``None``, which tdom omits. Obsolete
+properties such as ``grid-gap`` are kept: browsers still honor them.
+"""
+
+import json
+import re
+import sys
+from functools import cache
+from pathlib import Path
+
+BEGIN = "# BEGIN GENERATED CSS (gen_css.py; do not edit)\n"
+END = "# END GENERATED CSS\n"
+
+# Token kinds the checker understands. Any other leaf type may hold identifiers.
+KINDS = {
+    "length",
+    "percentage",
+    "number",
+    "integer",
+    "time",
+    "angle",
+    "frequency",
+    "resolution",
+    "flex",
+    "string",
+}
+# Leaf types that hold no bare identifier or number, so they add no marker.
+INERT = {"url", "hex-color", "dashed-ident"}
+# Leaf types mdn-data names but does not define, and the kind they stand for.
+ALIASES = {"x": "number", "y": "number"}
+# Values browsers accept that mdn-data 2.39.0 does not list yet, or no longer lists.
+EXTRA_KEYWORDS = {
+    "appearance": ["base-select"],
+    "overflow": ["overlay"],
+    "overflow-x": ["overlay"],
+    "overflow-y": ["overlay"],
+    "word-break": ["break-word"],
+    # Legacy SVG values, which browsers map to the modern ones.
+    "writing-mode": ["lr", "lr-tb", "rl", "tb", "tb-rl"],
+}
+
+ARGS = [a for a in sys.argv[1:] if a != "--check"]
+CHECK = "--check" in sys.argv[1:]
+mdn = Path(ARGS[0]) / "css"
+properties = json.loads((mdn / "properties.json").read_text())
+syntaxes = json.loads((mdn / "syntaxes.json").read_text())
+
+TOKEN = re.compile(
+    r"\s*(\|\||\||&&|\[|\]|<'[^']+'>|<[^>]+>|[A-Za-z-][A-Za-z0-9-]*\(|"
+    r"[A-Za-z-][A-Za-z0-9-]*|'[^']*'|\{[^}]*\}|[?*+#!,/()]|[^\s])"
+)
+
+
+def grammar(quoted: bool, name: str) -> str | None:
+    """The grammar a reference names: a property's for ``<'p'>``, else a syntax's."""
+    table = properties if quoted else syntaxes
+    return table.get(name, {}).get("syntax")
+
+
+@cache
+def parse(syntax: str):
+    """Parse a value definition into nodes: ``("|" | "||" | "&&" | "seq", [nodes])``,
+    ``("kw", word)``, ``("ref", quoted, name)``, ``("func",)``, ``("comma",)``, ``("lit",)``, or
+    ``("group", node)``; each wrapped as ``(node, min, max)`` repetitions."""
+    tokens = [t for t in TOKEN.findall(syntax)]
+    pos = 0
+
+    def peek():
+        return tokens[pos] if pos < len(tokens) else None
+
+    def take():
+        nonlocal pos
+        pos += 1
+        return tokens[pos - 1]
+
+    def multiplier(node):
+        lo, hi = 1, 1
+        while peek() and (peek() in "?*+#!" or peek().startswith("{")):
+            m = take()
+            if m == "?":
+                lo, hi = 0, 1
+            elif m == "*":
+                lo, hi = 0, 9
+            elif m in "+#":
+                lo, hi = 1, 9
+            elif m.startswith("{"):
+                parts = m[1:-1].split(",")
+                lo = int(parts[0])
+                hi = 9 if len(parts) > 1 else lo
+        return (node, lo, hi)
+
+    def component():
+        t = take()
+        if t == "[":
+            inner = alternatives()
+            assert take() == "]", syntax
+            return multiplier(("group", inner))
+        if t.endswith("("):
+            depth = 1
+            while depth and peek() is not None:
+                u = take()
+                depth += u.endswith("(") - (u == ")")
+            return multiplier(("func",))
+        if t.startswith("<"):
+            quoted = t.startswith("<'")
+            name = re.sub(r" \[.*\]", "", t.strip("<>'"))
+            if name.endswith("()"):
+                return multiplier(("func",))
+            return multiplier(("ref", quoted, name))
+        if re.fullmatch(r"[A-Za-z-][A-Za-z0-9-]*", t):
+            return multiplier(("kw", t.lower()))
+        return multiplier(("comma",) if t == "," else ("lit",))
+
+    def level(ops, below):
+        def parse_level():
+            parts = [below()]
+            while peek() == ops:
+                take()
+                parts.append(below())
+            return parts[0] if len(parts) == 1 else ((ops, parts), 1, 1)
+
+        return parse_level
+
+    def seq():
+        parts = []
+        while peek() not in (None, "]", "|", "||", "&&"):
+            parts.append(component())
+        return parts[0] if len(parts) == 1 else (("seq", parts), 1, 1)
+
+    alternatives = level("|", level("||", level("&&", seq)))
+    node = alternatives()
+    return node
+
+
+def expand(quoted: bool, name: str):
+    text = grammar(quoted, name)
+    return parse(text) if text else None
+
+
+def lone(rep, seen=()) -> frozenset:
+    """The keywords, and ``<number>`` or ``<integer>``, that alone form a complete value."""
+    node, lo, hi = rep
+    if lo > 1 or hi < 1:
+        return frozenset()
+    kind = node[0]
+    if kind == "kw":
+        return frozenset([node[1]])
+    if kind == "ref":
+        key = (node[1], node[2])
+        return frozenset() if key in seen else lone_ref(key, seen + (key,))
+    if kind == "group":
+        return lone(node[1], seen)
+    if kind in ("|", "||"):
+        return frozenset().union(*(lone(p, seen) for p in node[1]))
+    if kind in ("&&", "seq"):
+        parts = node[1]
+        found = frozenset()
+        for i, p in enumerate(parts):
+            if all(optional(q) for j, q in enumerate(parts) if j != i):
+                found |= lone(p, seen)
+        return found
+    return frozenset()
+
+
+def lone_ref(key, seen) -> frozenset:
+    quoted, name = key
+    if not quoted and name in ("number", "integer"):
+        return frozenset([f"<{name}>"])
+    node = expand(quoted, name)
+    return lone(node, seen) if node else frozenset()
+
+
+def optional(rep) -> bool:
+    node, lo, _ = rep
+    # A comma next to an omitted component is omitted too (`<bg-layer>#? , <final-bg-layer>`).
+    if lo == 0 or node[0] == "comma":
+        return True
+    if node[0] == "group":
+        return optional(node[1])
+    if node[0] in ("seq", "&&"):
+        return all(optional(p) for p in node[1])
+    if node[0] in ("|", "||"):
+        return any(optional(p) for p in node[1])
+    return False
+
+
+@cache
+def vocabulary(quoted: bool, name: str) -> frozenset:
+    """The keywords and token-kind markers a reference's values may contain."""
+    name = ALIASES.get(name, name) if not quoted else name
+    if not quoted and name in KINDS:
+        return frozenset([f"<{name}>"])
+    node = expand(quoted, name)
+    if node is None:
+        return frozenset() if name in INERT else frozenset(["<ident>"])
+    return words(node)
+
+
+def words(rep, seen=()) -> frozenset:
+    node = rep[0]
+    kind = node[0]
+    if kind == "kw":
+        return frozenset([node[1]])
+    if kind == "ref":
+        key = (node[1], node[2] if node[1] else ALIASES.get(node[2], node[2]))
+        if key in seen:
+            return frozenset()
+        if not key[0] and key[1] in KINDS:
+            return frozenset([f"<{key[1]}>"])
+        sub = expand(*key)
+        if sub is None:
+            return frozenset() if key[1] in INERT else frozenset(["<ident>"])
+        return words(sub, seen + (key,))
+    if kind == "group":
+        return words(node[1], seen)
+    if kind in ("|", "||", "&&", "seq"):
+        return frozenset().union(*(words(p, seen) for p in node[1]))
+    return frozenset()
+
+
+def closed_keywords(rep) -> list[str] | None:
+    """The keywords of a grammar that is only ``|``-separated keywords and plain
+    references to such grammars, or None."""
+    node, lo, hi = rep
+    if (lo, hi) != (1, 1):
+        return None
+    if node[0] == "kw":
+        return [node[1]]
+    if node[0] == "ref":
+        sub = expand(node[1], node[2])
+        return closed_keywords(sub) if sub else None
+    if node[0] == "|":
+        out = []
+        for p in node[1]:
+            inner = closed_keywords(p)
+            if inner is None:
+                return None
+            out += inner
+        return out
+    return None
+
+
+def literal(words) -> str:
+    return "Literal[" + ", ".join(json.dumps(w) for w in words) + "]"
+
+
+def field_type(name: str, node) -> str:
+    keywords = closed_keywords(node)
+    if keywords is not None:
+        return f"{literal(dict.fromkeys(keywords + EXTRA_KEYWORDS.get(name, [])))} | _CssWide | None"
+    found = lone(node)
+    if "<number>" in found:
+        return "str | float | None"
+    if "<integer>" in found:
+        return "str | int | None"
+    return "str | None"
+
+
+props, vocab = [], []
+for name, data in sorted(properties.items()):
+    if "syntax" not in data:
+        continue
+    node = parse(data["syntax"])
+    # `display` combines outside and inside keywords (`inline flex`); the checker's
+    # vocabulary rule handles it, so its Python type stays open.
+    props.append(
+        f"    {json.dumps(name)}: {'str | None' if name == 'display' else field_type(name, node)},\n"
+    )
+    # A keyword valid only beside other tokens (`safe` in `safe center`) is marked
+    # `+safe`: the checker accepts it but does not list it as a value to write.
+    complete = lone(node) | set(EXTRA_KEYWORDS.get(name, []))
+    vocab_words = sorted(
+        w if w.startswith("<") or w in complete else f"+{w}"
+        for w in words(node) | set(EXTRA_KEYWORDS.get(name, []))
+    )
+    # A grammar of literal characters only (`0 | 1`) has no vocabulary to check.
+    if vocab_words:
+        vocab.append(f"    {json.dumps(name)}: {literal(vocab_words)},\n")
+
+
+def build_block() -> str:
+    lines = [
+        BEGIN,
+        "# fmt: off\n",
+        'type _CssWide = Literal["inherit", "initial", "unset", "revert", "revert-layer"]\n',
+        'CSSProperties = TypedDict("CSSProperties", {\n',
+        *props,
+        "}, total=False)\n",
+        'CSSVocabulary = TypedDict("CSSVocabulary", {\n',
+        *vocab,
+        "}, total=False)\n",
+        "\n",
+        "def css_properties(**props: Unpack[CSSProperties]) -> None:\n",
+        '    """The declarations a `style` dict or string may contain, one per property."""\n',
+        "\n",
+        "def css_vocabulary(**props: Unpack[CSSVocabulary]) -> None:\n",
+        '    """The keywords and token kinds each property\'s value text may contain."""\n',
+        "# fmt: on\n",
+        END,
+    ]
+    return "".join(lines)
+
+
+def update_text(text: str, block: str) -> str:
+    if BEGIN in text and END in text:
+        head, rest = text.split(BEGIN, 1)
+        tail = rest.split(END, 1)[1]
+        return head + block + tail
+    # Insert before _TdomSpecial, which references CSSProperties in `style`.
+    marker = "_TdomSpecial = TypedDict("
+    idx = text.index(marker)
+    return text[:idx] + block + "\n\n" + text[idx:]
+
+
+def main() -> int:
+    target = Path(ARGS[1]) if len(ARGS) > 1 else Path(__file__).parent / "intrinsics.py"
+    updated = update_text(target.read_text(), build_block())
+    if CHECK:
+        if updated != target.read_text():
+            print("intrinsics.py CSS block is out of date; run gen_css.py")
+            return 1
+        return 0
+    target.write_text(updated)
+    print(f"wrote {len(props)} properties to {target}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -37,11 +37,56 @@ import builtins
 from collections.abc import Mapping, Sequence
 from typing import Literal, Required, TypedDict, Unpack, overload
 
+type _CssWide = Literal["inherit", "initial", "unset", "revert", "revert-layer"]
+CSSProperties = TypedDict("CSSProperties", {
+    "align-items": str | None,
+    "background-color": str | None,
+    "color": str | None,
+    "cursor": str | None,
+    "display": str | None,
+    "font-family": str | None,
+    "margin": str | None,
+    "margin-top": str | None,
+    "opacity": str | float | None,
+    "position": Literal["static", "relative", "absolute"] | _CssWide | None,
+    "right": str | None,
+    "anchor-name": str | None,
+    "content": str | None,
+    "top": str | None,
+    "rotate": str | None,
+    "transition-duration": str | None,
+    "width": str | None,
+    "z-index": str | int | None,
+}, total=False)
+_Colors = Literal["black", "blue", "currentcolor", "red", "transparent", "white"]
+CSSVocabulary = TypedDict("CSSVocabulary", {
+    "align-items": Literal["+safe", "+unsafe", "baseline", "center", "end", "flex-end", "flex-start", "normal", "start", "stretch"],
+    "background-color": _Colors,
+    "color": _Colors,
+    "cursor": Literal["auto", "default", "move", "pointer", "text"],
+    "display": Literal["block", "contents", "flex", "flow-root", "grid", "inline", "inline-block", "none"],
+    "font-family": Literal["<ident>", "monospace", "sans-serif", "serif"],
+    "margin": Literal["<length>", "<percentage>", "auto"],
+    "margin-top": Literal["<length>", "<percentage>", "auto"],
+    "opacity": Literal["<number>", "<percentage>"],
+    "position": Literal["absolute", "relative", "static"],
+    "right": Literal["<length>", "<percentage>", "auto"],
+    "anchor-name": Literal["none"],
+    "content": Literal["<string>", "none", "normal"],
+    "top": Literal["<length>", "<percentage>", "auto"],
+    "rotate": Literal["<angle>", "<number>", "none", "x", "y", "z"],
+    "transition-duration": Literal["<time>"],
+    "width": Literal["<length>", "<percentage>", "auto", "fit-content", "max-content", "min-content"],
+    "z-index": Literal["<integer>", "auto"],
+}, total=False)
+def css_properties(**props: Unpack[CSSProperties]) -> None: ...
+def css_vocabulary(**props: Unpack[CSSVocabulary]) -> None: ...
+
 type ClassValue = str | Sequence[str | None] | Mapping[str, builtins.object] | None
 
 _Globals = TypedDict("_Globals", {
     "class": ClassValue,
-    "style": str | Mapping[str, builtins.object] | None,
+    "style": str | CSSProperties | Mapping[str, str | float | None] | None,
     "data": Mapping[str, builtins.object] | None,
     "aria": Mapping[str, builtins.object] | None,
     "id": str | None,
