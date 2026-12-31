@@ -87,3 +87,18 @@ html(t'<button commandfor="x" command={False} role="combobox" aria-controls="p">
 html(t'<input type="checkbox" aria-pressed={False} role="button" />')  # E: Role `button` is not permitted on `<input>`
 "#,
 );
+
+testcase!(
+    test_real_schema_css_rules,
+    env(),
+    r#"
+from tdom import html
+html(t'<div style="position: absolue"></div>')  # E: is not a valid value for CSS property `position`
+html(t'<div style="transition-duration: 200px"></div>')  # E: is a length, but CSS property `transition-duration` takes a time
+html(t'<div style="z-index: 1.5"></div>')  # E: takes a whole number
+html(t'<div style="colr: red"></div>')  # E: Unknown CSS property `colr`
+html(t'<div style={ {"width": 100} }></div>')  # E: got the number `100`
+html(t'<div style="width: 10px; opacity: 0.5; transition-duration: 200ms"></div>')
+html(t'<div style="-webkit-user-select: none; --brand: seafoam"></div>')
+"#,
+);
