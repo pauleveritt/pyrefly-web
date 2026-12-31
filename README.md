@@ -6,25 +6,34 @@
 > [pauleveritt/pyrefly-web](https://github.com/pauleveritt/pyrefly-web/issues),
 > not upstream.
 >
-> Install a release without a Rust toolchain. Replace `<tag>` with a tag from the
-> [releases page](https://github.com/pauleveritt/pyrefly-web/releases):
+> ### Install pyrefly-web
+>
+> Download the wheel for your platform from the
+> [latest release](https://github.com/pauleveritt/pyrefly-web/releases/tag/web-v1.6.0.dev5%2Bweb.2)
+> (macOS arm64/x86_64, Linux arm64/x86_64, Windows x86_64), or install it
+> directly without a Rust toolchain:
 >
 > ```
-> uv tool install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
+> uv tool install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/web-v1.6.0.dev5+web.2
 > ```
 >
-> In a virtual environment, use pip against the same link:
+> In a virtual environment, use pip against the same link, or point pip at a
+> downloaded wheel:
 >
 > ```
-> pip install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/<tag>
+> pip install pyrefly-web --no-index --find-links https://github.com/pauleveritt/pyrefly-web/releases/expanded_assets/web-v1.6.0.dev5+web.2
+> pip install /path/to/pyrefly_web-1.6.0.dev5+web.2-py3-none-<platform>.whl
 > ```
 >
-> It installs the `pyrefly` command, so uninstall the official `pyrefly` from
-> the same environment first. `pyrefly --version` shows the fork version with
-> its `+web.N` label (for example `1.6.0-dev.5+web.1`). Give your project a
-> `pyrefly.toml` or a `[tool.pyrefly]` table in `pyproject.toml`: without one,
-> Pyrefly uses a minimal preset that reports unknown HTML attributes on tdom
-> elements but not missing or wrongly typed component arguments.
+> Replace the tag with a newer `web-v...` tag from the
+> [releases page](https://github.com/pauleveritt/pyrefly-web/releases) when
+> one is published. Both commands install the `pyrefly` command, so uninstall
+> the official `pyrefly` from the same environment first. `pyrefly --version`
+> shows the fork version with its `+web.N` label (for example
+> `1.6.0-dev.5+web.2`). Give your project a `pyrefly.toml` or a `[tool.pyrefly]`
+> table in `pyproject.toml`: without one, Pyrefly uses a minimal preset that
+> reports unknown HTML attributes on tdom elements but not missing or wrongly
+> typed component arguments.
 
 # Pyrefly: A fast type checker and language server for Python with powerful IDE features
 

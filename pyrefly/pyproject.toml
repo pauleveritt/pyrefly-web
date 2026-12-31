@@ -17,7 +17,7 @@ upstream = "https://github.com/pyrefly-org/pyrefly"
 [project]
 name = "pyrefly-web"
 description = "Unofficial Pyrefly build that type-checks tdom components. Not affiliated with the Pyrefly project."
-version = "1.6.0.dev5+web.1"
+version = "1.6.0.dev5+web.2"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}

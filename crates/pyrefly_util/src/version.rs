@@ -8,7 +8,7 @@
 use std::sync::LazyLock;
 
 /// The fork's semver build label appended to `--version` output.
-pub const FORK_BUILD_LABEL: &str = "+web.1";
+pub const FORK_BUILD_LABEL: &str = "+web.2";
 
 /// The version of this fork's Pyrefly build.
 ///
