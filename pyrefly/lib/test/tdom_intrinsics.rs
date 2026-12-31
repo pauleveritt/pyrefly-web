@@ -524,6 +524,31 @@ html(t'<a href={1}></a>')  # E: Argument `Literal[1]` is not assignable to param
 );
 
 testcase!(
+    test_typed_dict_spread_unknown_keys_reported,
+    env(),
+    r#"
+from typing import TypedDict
+from tdom import html
+class Link(TypedDict):
+    href: str
+    hreff: str
+def f(link: Link):
+    html(t'<a {link}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+    attrs = {"href": "/x", "hreff": "/y"}
+    html(t'<a {attrs}>x</a>')  # E: Unknown attribute `hreff` on `<a>`
+"#,
+);
+
+testcase!(
+    test_non_literal_role_with_literal_attr_shared_range,
+    env(),
+    r#"
+from tdom import html
+html(t'<a rel="author" role="button &amp;">x\ty</a>')  # E: Argument `str` is not assignable to parameter `role`
+"#,
+);
+
+testcase!(
     test_typed_dict_spread_is_checked,
     env(),
     r#"
@@ -714,8 +739,9 @@ from tdom import html
 html(t'<section role="checkbox" aria-checked="true" id="x"></section>')
 html(t'<section role="region" aria-label="Main"></section>')
 html(t'<section></section>')
-html(t'<section role="checkbox"></section>')  # E: No matching overload found for `<section>`
-html(t'<section role="presentation" aria-label="x"></section>')  # E: No matching overload found for `<section>`
+html(t'<section role="checkbox"></section>')  # E: Missing argument `aria-checked` in `<section>`
+html(t'<section role="presentation" aria-label="x"></section>')  # E: Unexpected keyword argument `aria-label` in `<section>`
+html(t'<section role="checkbox" aria-checked={1}></section>')  # E: is not assignable to parameter `aria-checked`
 "#,
 );
 
