@@ -122,6 +122,7 @@ pyrefly_lsp_test = { path = "../crates/pyrefly_lsp_test" }
 
 [target.'cfg(all(any(target_os = "linux", target_os = "macos"), not(any(target_arch = "arm", target_arch = "powerpc64"))))'.dependencies]
 tikv-jemallocator = "0.8.0"
+tikv-jemalloc-sys = "0.8.0"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 backtrace-on-stack-overflow = { version = "0.3", optional = true }

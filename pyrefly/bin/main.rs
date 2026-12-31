@@ -76,6 +76,10 @@ enum Command {
         shell: Shell,
     },
 
+    /// Print jemalloc's arena page size (internal smoke-test check).
+    #[command(name = "__jemalloc-page-size", hide = true)]
+    JemallocPageSize,
+
     /// The commands shared with every other Pyrefly frontend.
     #[command(flatten)]
     Standard(Box<StandardCommand>),
@@ -123,6 +127,40 @@ fn completion_command() -> ClapCommand {
     without_hidden(&Args::command())
 }
 
+/// jemalloc's configured arena page size in bytes, read via `mallctl`.
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    not(any(target_arch = "arm", target_arch = "powerpc64")),
+    not(fbcode_build)
+))]
+fn jemalloc_page_size() -> anyhow::Result<usize> {
+    let mut page_size: usize = 0;
+    let mut len = std::mem::size_of::<usize>();
+    let ret = unsafe {
+        tikv_jemalloc_sys::mallctl(
+            c"arenas.page".as_ptr(),
+            (&mut page_size as *mut usize).cast(),
+            &mut len,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    if ret != 0 {
+        anyhow::bail!("mallctl(arenas.page) failed with code {ret}");
+    }
+    Ok(page_size)
+}
+
+/// Stub on targets where jemalloc is not the global allocator.
+#[cfg(not(all(
+    any(target_os = "linux", target_os = "macos"),
+    not(any(target_arch = "arm", target_arch = "powerpc64")),
+    not(fbcode_build)
+)))]
+fn jemalloc_page_size() -> anyhow::Result<usize> {
+    anyhow::bail!("jemalloc is not linked on this target")
+}
+
 /// Run based on the command line arguments.
 async fn run() -> anyhow::Result<ExitCode> {
     let expanded_args = get_args_expanded(args_os())?;
@@ -131,6 +169,10 @@ async fn run() -> anyhow::Result<ExitCode> {
     args.common.init(false);
     let thread_count = args.common.thread_count();
     let status = match args.command {
+        Command::JemallocPageSize => {
+            println!("{}", jemalloc_page_size()?);
+            return Ok(ExitCode::SUCCESS);
+        }
         Command::Completion { shell } => {
             // Buffer generation so stdout errors are returned instead of panicking.
             let mut script = Vec::new();

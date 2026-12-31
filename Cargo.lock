@@ -2342,6 +2342,7 @@ dependencies = [
  "tempfile",
  "thin-vec",
  "thiserror 2.0.21",
+ "tikv-jemalloc-sys",
  "tikv-jemallocator",
  "tokio",
  "toml",
